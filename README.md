@@ -9,7 +9,7 @@ The repository is public so GitHub Actions rendering is free. It holds small fil
 ```
 engine/                     shared renderer (do not copy per episode)
   engine.py                 layers, camera moves, parallax, ambient motion, colour grade, narration timing
-  prims.py                  drawing library: skies, ridges, ground, buildings, figures, maps, text, chapter maps
+  prims.py                  drawing library: skies, ridges, ground, buildings, figures, animals, trees, ice, maps, charts, text, chapter maps
   video.py                  timeline and command line (list, still, sheet, range, chunk)
   contact.py                contact sheet builder
   stitch.sh                 joins rendered pieces and adds the narration untouched

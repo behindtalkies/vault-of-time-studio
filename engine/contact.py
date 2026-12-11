@@ -10,7 +10,7 @@ for page in range((len(TL.sc) + COLS * ROWS - 1) // (COLS * ROWS)):
     W, H = COLS * (TW + 16) + 16, ROWS * (TH + CAP + 12) + 60
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(surf)
     P.col(c, (12, 15, 20)); c.paint()
-    P.text(c, 'Ancient Structures We Still Can’t Explain — scene contact sheet %d' % (page + 1), 16, 36, 22, (200, 200, 190), 1)
+    P.text(c, '%s — scene contact sheet %d' % (os.path.basename(os.path.normpath(folder)).replace('-', ' ').title(), page + 1), 16, 36, 22, (200, 200, 190), 1)
     arr = np.ndarray((H, W, 4), np.uint8, surf.get_data())
     for k, d in enumerate(TL.sc[page * COLS * ROWS:(page + 1) * COLS * ROWS]):
         x = 16 + (k % COLS) * (TW + 16); y = 56 + (k // COLS) * (TH + CAP + 12)

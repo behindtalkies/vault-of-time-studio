@@ -546,7 +546,7 @@ def _land():
     return _LAND
 
 
-def chapter_map(S, lon0, lat0, k, site, site_name, num, title, where, when, y0, y1, places=(), extra=(), wrap=False):
+def chapter_map(S, lon0, lat0, k, site, site_name, num, title, where, when, y0, y1, places=(), extra=(), wrap=False, bp=False):
     """Opening map: dim ocean + land, site marker, chapter title and a small timeline marker."""
     cl = math.cos(math.radians(lat0))
 
@@ -598,7 +598,7 @@ def chapter_map(S, lon0, lat0, k, site, site_name, num, title, where, when, y0, 
         text(c, num.upper(), 130, 806, 21, (150, 160, 150), 0.8, spacing=7)
     text(c, title, 128, 866, 54, TEXT, 0.9)
     text(c, where, 130, 906, 25, (160, 166, 152), 0.8, italic=True)
-    timeline(c, 132, 968, 560, y0, y1, when)
+    (timeline_bp if bp else timeline)(c, 132, 968, 560, y0, y1, when)
 
 
 def timeline(c, x, y, w, y0, y1, when):
@@ -752,3 +752,552 @@ def facade(c, x, base, w, h, rgb, cols=4, seed=0):
     block(c, x - w * 0.47, base - h * 0.7, w * 0.94, h * 0.08, rgb, seed + 9, j=0.0, tex=False)
     fillp(c, [(x - w * 0.47, base - h * 0.7), (x, base - h * 0.95), (x + w * 0.47, base - h * 0.7)], mix(rgb, (0, 0, 0), 0.15))
     col(c, (5, 5, 6)); c.rectangle(x - w * 0.08, base - h * 0.4, w * 0.16, h * 0.4); c.fill()
+
+
+# ---- Ice Age helpers (added for the Younger Dryas episode) -------------------
+ICE = (112, 140, 154)
+ICED = (40, 60, 76)
+SNOW = (84, 104, 116)
+
+
+def timeline_bp(c, x, y, w, y0, y1, when):
+    """Timeline in years before present (20,000 years ago -> today); y0, y1 are years ago."""
+    A = 20000.0
+    fx = lambda ya: x + (A - ya) / A * w
+    line(c, [(x, y), (x + w, y)], (130, 142, 136), 1.4, 0.7)
+    for ya in range(0, 20001, 5000):
+        line(c, [(fx(ya), y - 5), (fx(ya), y + 5)], (130, 142, 136), 1.2, 0.7)
+    text(c, '20,000 years ago', x, y + 30, 16, (130, 142, 136), 0.7)
+    text(c, '10,000', fx(10000), y + 30, 16, (130, 142, 136), 0.7, align='c')
+    text(c, 'today', x + w, y + 30, 16, (130, 142, 136), 0.7, align='r')
+    a, b = fx(max(y0, y1)), fx(min(y0, y1))
+    if b - a < 6:
+        m = (a + b) / 2; a, b = m - 3, m + 3
+    line(c, [(a, y), (b, y)], (200, 150, 90), 7, 0.9)
+    halo(c, (a + b) / 2, y, 26, (200, 150, 90), 0.35)
+    text(c, when, (a + b) / 2, y - 20, 21, (200, 170, 124), 0.9, align='c')
+
+
+def geo_map(S, lon0, lat0, k, places=(), wrap=False, land=((34, 52, 58), (26, 42, 48)), sea=((9, 17, 28), (13, 25, 38)), mist=True):
+    """Plain dim map (ocean, graticule, land).  Returns proj(lon, lat) -> design x, y so a scene can
+    draw ice sheets, lakes, routes and markers on later layers."""
+    cl = math.cos(math.radians(lat0))
+
+    def proj(lon, lat):
+        d = lon - lon0
+        if wrap:
+            d = (d + 180) % 360 - 180
+        return 960 + d * k * cl, 540 - (lat - lat0) * k
+    c = S.new(0.3)
+    sky(c, sea[0], sea[1], yh=1350)
+    step = 10 if k < 60 else (5 if k < 160 else 1)
+    lon = math.floor((lon0 - 2400 / (k * cl)) / step) * step
+    while lon < lon0 + 2400 / (k * cl):
+        x = proj(lon, 0)[0]; line(c, [(x, Y0), (x, Y1)], (60, 90, 104), 1, 0.16); lon += step
+    lat = math.floor((lat0 - 1400 / k) / step) * step
+    while lat < lat0 + 1400 / k:
+        y = proj(0, lat)[1]; line(c, [(X0, y), (X1, y)], (60, 90, 104), 1, 0.16); lat += step
+    c = S.new(0.55)
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    for rings in _land():
+        pts0 = [proj(*p) for p in rings[0]]
+        xs = [p[0] for p in pts0]; ys = [p[1] for p in pts0]
+        if max(xs) < X0 or min(xs) > X1 or max(ys) < Y0 or min(ys) > Y1:
+            continue
+        if wrap and (max(xs) - min(xs)) > 2600:
+            continue
+        for ring in rings:
+            poly(c, [proj(*p) for p in ring])
+        lgrad(c, 0, 0, 0, 1080, [(0, land[0]), (1, land[1])]); c.fill_preserve()
+        col(c, (74, 108, 112), 0.55); c.set_line_width(1.6); c.stroke()
+    c.set_fill_rule(cairo.FILL_RULE_WINDING)
+    for (lo, la, s, sz) in places:
+        x, y = proj(lo, la); text(c, s, x, y, sz, (120, 138, 136), 0.55, italic=True, align='c', spacing=2)
+    if mist:
+        S.drift('mist', 0.95, -200, 1300, (90, 120, 130), 0.08, v=(5, 1.5), scale=420)
+    return proj
+
+
+def blob(c, pts, rgb, a=1.0, edge=None, tension=0.5, lw=2.0):
+    """Smooth closed shape through points (ice sheets and lakes on maps, pools, shadows)."""
+    n = len(pts)
+    c.move_to(*pts[0])
+    for i in range(n):
+        p0, p1, p2, p3 = pts[(i - 1) % n], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]
+        c.curve_to(p1[0] + (p2[0] - p0[0]) * tension / 3, p1[1] + (p2[1] - p0[1]) * tension / 3,
+                   p2[0] - (p3[0] - p1[0]) * tension / 3, p2[1] - (p3[1] - p1[1]) * tension / 3, p2[0], p2[1])
+    c.close_path(); col(c, rgb, a)
+    if edge:
+        c.fill_preserve(); col(c, edge, min(1.0, a + 0.2)); c.set_line_width(lw); c.stroke()
+    else:
+        c.fill()
+
+
+def marker(S, c, x, y, name=None, depth=0.8, size=26, dx=24, dy=9, glow=True):
+    c.new_path()
+    col(c, (196, 150, 92), 0.9); c.arc(x, y, 6, 0, 6.2832); c.fill()
+    col(c, (196, 150, 92), 0.45); c.set_line_width(1.5); c.arc(x, y, 15, 0, 6.2832); c.stroke()
+    if name:
+        text(c, name, x + dx, y + dy, size, TEXT, 0.85)
+    if glow:
+        S.glow(x, y, 90, (200, 140, 70), depth, strength=0.3, flicker=0.3, rate=0.45)
+
+
+def flow(c, pts, rgb, w=5, a=0.7, head=20):
+    """Smooth open arrow through points (currents, meltwater routes, winds)."""
+    c.move_to(*pts[0])
+    n = len(pts)
+    for i in range(n - 1):
+        p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, n - 1)]
+        c.curve_to(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1])
+    col(c, rgb, a); c.set_line_width(w); c.stroke()
+    (x0, y0), (x1, y1) = pts[-2], pts[-1]
+    ang = math.atan2(y1 - y0, x1 - x0)
+    fillp(c, [(x1 + head * 0.5 * math.cos(ang), y1 + head * 0.5 * math.sin(ang)), (x1 - head * math.cos(ang - 0.45), y1 - head * math.sin(ang - 0.45)),
+              (x1 - head * math.cos(ang + 0.45), y1 - head * math.sin(ang + 0.45))], rgb, a)
+
+
+def vista(S, kind='night', yh=700, seed=1, far=(24, 38, 50), mid=(16, 26, 32), moonpos=None, sun=None, stars=300, clouds=0.2,
+          amp=60, jag=0.0, mist=None, r=32, crescent=0.0, midamp=None):
+    """Sky + far ridge + middle ground in one call.  Returns (middle-ground context, its height function)."""
+    night(S, kind, moonpos=moonpos, r=r, crescent=crescent, yh=yh + 40, stars=stars, clouds=clouds, sun=sun)
+    c = S.new(0.42); ridge(c, yh - 40, amp, seed, far, mix(far, (0, 0, 0), 0.35), freq=1 / 900, jag=jag)
+    c2 = S.new(0.68); f = ridge(c2, yh + 40, amp * 0.4 if midamp is None else midamp, seed + 1, mid, mix(mid, (0, 0, 0), 0.5), freq=1 / 1100)
+    if mist:
+        S.drift('mist', 0.75, yh - 60, yh + 170, mist, 0.18, v=(5, 0))
+    return c2, f
+
+
+def fore(S, y=985, seed=2, rgb=(7, 11, 14), grass_rgb=None, n=500, h=30, amp=24):
+    c = S.new(1.0); f = ridge(c, y, amp, seed, rgb, freq=1 / 700)
+    if grass_rgb:
+        grass(c, X0, X1, y - 4, n, grass_rgb, h, seed)
+    return c, f
+
+
+def snowfall(S, amount=0.2, v=(4, 20), depth=1.0, rgb=(176, 190, 198)):
+    S.drift('dust', depth, -260, 1340, rgb, amount, v=v)
+
+
+def icewall(c, x0, x1, top, base, seed=0, rgb=ICE, dark=ICED, jag=26, lit=0.0):
+    """Front of an ice sheet or glacier: a tall pale cliff with a broken top and crevasse shadows."""
+    r = random.Random(seed)
+    f = top if callable(top) else (lambda x: top)
+    pts, x = [], x0
+    while x < x1:
+        pts.append((x, f(x) + r.uniform(-jag, jag))); x += r.uniform(30, 90)
+    pts.append((x1, f(x1)))
+    poly(c, [(x0, base)] + pts + [(x1, base)])
+    ymin = min(p[1] for p in pts)
+    lgrad(c, 0, ymin, 0, base, [(0, mix(rgb, (190, 205, 210), lit)), (0.5, mix(rgb, dark, 0.5)), (1, dark)]); c.fill()
+    c.save(); poly(c, [(x0, base)] + pts + [(x1, base)]); c.clip()
+    for (px, py) in pts[1:-1]:
+        w = r.uniform(4, 16)
+        fillp(c, [(px - w, py), (px + w * 0.4, py), (px + r.uniform(-10, 10), py + (base - py) * r.uniform(0.3, 0.9))], (10, 22, 32), r.uniform(0.2, 0.5))
+        line(c, [(px + w, py + 4), (px + w + r.uniform(-6, 6), py + (base - py) * r.uniform(0.2, 0.6))], (170, 195, 205), 1.6, 0.18)
+    for i in range(7):
+        y = ymin + (base - ymin) * (i + r.uniform(0.1, 0.9)) / 7
+        line(c, [(x0, y), (x1, y + r.uniform(-20, 20))], (170, 195, 205), r.uniform(1, 3), 0.07)
+    c.restore()
+    line(c, pts, (170, 195, 205), 2.2, 0.35)
+    return pts
+
+
+def floe(c, x, y, w, h, seed=0, rgb=ICE):
+    """Iceberg or ice floe sitting in water."""
+    c.new_path()
+    r = random.Random(seed)
+    n = 6
+    pts = [(x - w / 2, y)] + [(x - w / 2 + w * (i + r.uniform(0.2, 0.8)) / n, y - h * r.uniform(0.35, 1.0)) for i in range(n)] + [(x + w / 2, y)]
+    poly(c, pts); lgrad(c, x - w / 2, y - h, x + w / 2, y, [(0, mix(rgb, (190, 205, 210), 0.25)), (1, ICED)]); c.fill()
+    fillp(c, [(x - w / 2, y), (x + w / 2, y), (x + w * 0.4, y + h * 0.22), (x - w * 0.4, y + h * 0.22)], ICED, 0.35)
+
+
+def tree(c, x, base, h, kind='spruce', rgb=(9, 15, 16), seed=0):
+    """Small silhouette tree: 'spruce', 'pine', 'birch' (thin, open crown), 'oak' (round crown), 'bare', 'shrub'."""
+    c.new_path()
+    r = random.Random(seed * 131 + int(x))
+    col(c, rgb)
+    if kind in ('spruce', 'pine'):
+        c.rectangle(x - h * 0.02, base - h * 0.2, h * 0.04, h * 0.2); c.fill()
+        n = 6 if kind == 'spruce' else 4
+        for i in range(n):
+            y0 = base - h * (0.12 + 0.8 * i / n); w = h * (0.2 if kind == 'spruce' else 0.26) * (1 - i / (n + 0.6)); hh = h * (1.25 / n)
+            fillp(c, [(x - w * r.uniform(0.85, 1.1), y0), (x + r.uniform(-1, 1), y0 - hh * 1.5), (x + w * r.uniform(0.85, 1.1), y0)], rgb)
+    elif kind == 'shrub':
+        for i in range(5):
+            c.arc(x + r.uniform(-0.5, 0.5) * h, base - r.uniform(0.2, 0.6) * h, h * r.uniform(0.25, 0.45), 0, 6.2832); c.fill()
+    else:
+        c.set_line_width(max(1.5, h * (0.045 if kind == 'oak' else 0.025)))
+        lean = r.uniform(-0.06, 0.06) * h
+        c.move_to(x, base); c.curve_to(x, base - h * 0.4, x + lean, base - h * 0.6, x + lean, base - h * (0.62 if kind == 'oak' else 0.95)); c.stroke()
+        c.set_line_width(max(1.0, h * 0.012))
+        for i in range(9 if kind != 'oak' else 6):
+            u = r.uniform(0.35, 0.9); a = r.choice((-1, 1)) * r.uniform(0.5, 1.1); l = h * r.uniform(0.12, 0.3)
+            bx, by = x + lean * u, base - h * u
+            c.move_to(bx, by); c.line_to(bx + math.sin(a) * l, by - math.cos(a) * l); c.stroke()
+            if kind == 'birch':
+                col(c, rgb, 0.55); c.arc(bx + math.sin(a) * l, by - math.cos(a) * l, h * r.uniform(0.05, 0.09), 0, 6.2832); c.fill(); col(c, rgb)
+        if kind == 'oak':
+            for i in range(9):
+                c.arc(x + lean + r.uniform(-0.3, 0.3) * h, base - h * r.uniform(0.6, 0.95), h * r.uniform(0.14, 0.24), 0, 6.2832); c.fill()
+
+
+def woods(c, x0, x1, f, n, hmin, hmax, kind='spruce', rgb=(9, 15, 16), seed=0, dy=4):
+    r = random.Random(seed)
+    xs = sorted(r.uniform(x0, x1) for _ in range(n))
+    for i, x in enumerate(xs):
+        k = kind if isinstance(kind, str) else r.choice(kind)
+        tree(c, x, (f(x) if callable(f) else f) + dy, r.uniform(hmin, hmax), k, mix(rgb, (0, 0, 0), r.uniform(0, 0.3)), seed + i)
+
+
+def beast(c, kind, x, base, h, rgb=(9, 13, 17), flip=False, a=1.0, tusk=(120, 124, 112)):
+    """Ice Age animal silhouettes, facing right, standing on `base`, about `h` tall at the shoulder or head:
+    mammoth, mastodon, bison, horse, reindeer, sloth, sabertooth, wolf, glyptodont, gazelle, sheep."""
+    c.new_path()
+    c.save(); c.translate(x, base)
+    if flip:
+        c.scale(-1, 1)
+    s = h / 100.0; c.scale(s, s); col(c, rgb, a)
+
+    def legs(xs, top, w=9, knee=0.0):
+        for lx in xs:
+            c.move_to(lx - w / 2, top); c.line_to(lx - w / 2 + knee, top * 0.45); c.line_to(lx - w / 2, 0); c.line_to(lx + w / 2, 0)
+            c.line_to(lx + w / 2 + knee, top * 0.45); c.line_to(lx + w / 2, top); c.close_path(); c.fill()
+    if kind in ('mammoth', 'mastodon'):
+        if kind == 'mastodon':
+            c.scale(1.18, 0.86)
+        c.move_to(-66, -48); c.curve_to(-64, -70, -40, -80, -12, -90 if kind == 'mammoth' else -80)
+        c.curve_to(0, -92 if kind == 'mammoth' else -80, 8, -84, 14, -86)
+        c.curve_to(18, -106 if kind == 'mammoth' else -94, 40, -108 if kind == 'mammoth' else -94, 46, -84)
+        c.curve_to(52, -66, 54, -40, 46, -16); c.curve_to(44, -8, 50, -4, 54, -8); c.curve_to(54, 2, 38, 4, 36, -12)
+        c.curve_to(40, -34, 36, -48, 28, -52); c.curve_to(24, -44, 22, -40, 20, -36); c.line_to(-40, -34); c.curve_to(-56, -34, -62, -40, -66, -48); c.fill()
+        legs([-50, -33, 7, 24], -42, w=15)
+        c.set_line_width(1.6)
+        for i in range(22):
+            lx = -60 + i * 3.8; c.move_to(lx, -36); c.line_to(lx - 2, -24 - (i * 7) % 6); c.stroke()
+        c.move_to(-66, -50); c.curve_to(-74, -44, -72, -30, -70, -24); c.stroke()
+        col(c, tusk, a); c.set_line_width(4.6 if kind == 'mammoth' else 4.0)
+        if kind == 'mammoth':
+            c.move_to(34, -58); c.curve_to(40, -22, 62, -14, 74, -34); c.curve_to(78, -44, 72, -52, 66, -50); c.stroke()
+        else:
+            c.move_to(34, -56); c.curve_to(46, -40, 64, -36, 82, -44); c.stroke()
+    elif kind == 'bison':
+        c.move_to(-64, -62); c.curve_to(-40, -70, -16, -74, 0, -92); c.curve_to(10, -104, 26, -102, 34, -86)
+        c.curve_to(44, -80, 56, -72, 62, -58); c.curve_to(70, -46, 68, -32, 60, -26); c.curve_to(54, -24, 50, -30, 46, -28)
+        c.curve_to(44, -16, 38, -14, 34, -24); c.curve_to(26, -24, 20, -26, 14, -30); c.line_to(-50, -32); c.curve_to(-64, -36, -68, -50, -64, -62); c.fill()
+        legs([-54, -42, 6, 18], -36, w=9)
+        c.set_line_width(3.2); c.move_to(52, -68); c.curve_to(56, -80, 64, -84, 68, -76); c.stroke()
+        c.set_line_width(2.2); c.move_to(-64, -60); c.curve_to(-74, -52, -72, -36, -76, -26); c.stroke()
+    elif kind == 'horse':
+        c.move_to(-50, -62); c.curve_to(-30, -72, 10, -70, 24, -66); c.curve_to(30, -84, 40, -98, 50, -104); c.line_to(56, -110); c.line_to(57, -100)
+        c.curve_to(68, -92, 74, -84, 70, -78); c.line_to(60, -80); c.curve_to(54, -70, 48, -52, 34, -42); c.line_to(-40, -40); c.curve_to(-52, -44, -54, -54, -50, -62); c.fill()
+        legs([-42, -30, 20, 30], -46, w=6)
+        c.set_line_width(3.5); c.move_to(-50, -60); c.curve_to(-62, -52, -62, -30, -58, -18); c.stroke()
+        c.set_line_width(4); c.move_to(26, -70); c.curve_to(32, -88, 40, -98, 48, -104); c.stroke()
+    elif kind in ('reindeer', 'gazelle'):
+        c.move_to(-44, -62); c.curve_to(-20, -70, 10, -68, 24, -62); c.curve_to(30, -74, 34, -84, 40, -92); c.line_to(54, -90); c.line_to(58, -82); c.line_to(44, -80)
+        c.curve_to(40, -64, 36, -50, 26, -42); c.line_to(-36, -40); c.curve_to(-46, -44, -48, -54, -44, -62); c.fill()
+        legs([-38, -28, 16, 24], -46, w=4.5)
+        c.set_line_width(2.2)
+        if kind == 'reindeer':
+            for sx in (0, 6):
+                c.move_to(40 + sx, -92); c.curve_to(30 + sx, -116, 14 + sx, -128, 6 + sx, -144); c.stroke()
+                c.move_to(30 + sx, -116); c.line_to(40 + sx, -134); c.stroke(); c.move_to(20 + sx, -126); c.line_to(28 + sx, -146); c.stroke()
+                c.move_to(42 + sx, -94); c.curve_to(52 + sx, -102, 60 + sx, -100, 64 + sx, -108); c.stroke()
+        else:
+            c.move_to(42, -92); c.curve_to(40, -108, 44, -116, 38, -126); c.stroke(); c.move_to(46, -92); c.curve_to(46, -108, 50, -116, 46, -126); c.stroke()
+    elif kind == 'sloth':
+        c.move_to(-34, 0); c.curve_to(-50, -30, -40, -70, -14, -96); c.curve_to(-8, -116, 12, -124, 22, -112); c.curve_to(34, -108, 36, -98, 26, -94)
+        c.curve_to(22, -84, 24, -60, 20, -40); c.curve_to(18, -20, 22, -8, 24, 0); c.close_path(); c.fill()
+        c.set_line_width(11); c.move_to(6, -84); c.curve_to(26, -92, 40, -104, 48, -122); c.stroke()
+        c.set_line_width(9); c.move_to(-2, -76); c.curve_to(18, -74, 34, -80, 44, -92); c.stroke()
+        c.set_line_width(12); c.move_to(-34, -6); c.curve_to(-60, -2, -76, 0, -90, -6); c.stroke()
+    elif kind in ('sabertooth', 'wolf'):
+        c.move_to(-50, -52); c.curve_to(-30, -62, 10, -62, 24, -64); c.curve_to(30, -72, 40, -78, 50, -76); c.line_to(52, -84); c.line_to(57, -76)
+        c.curve_to(66, -72, 72, -66, 70, -60); c.line_to(56, -56); c.curve_to(48, -50, 40, -40, 30, -36); c.line_to(-40, -34); c.curve_to(-50, -38, -54, -44, -50, -52); c.fill()
+        legs([-42, -32, 18, 28], -40, w=6 if kind == 'sabertooth' else 4.5)
+        c.set_line_width(4 if kind == 'wolf' else 5)
+        if kind == 'wolf':
+            c.move_to(-50, -50); c.curve_to(-64, -46, -70, -34, -74, -24); c.stroke()
+        else:
+            c.move_to(-50, -50); c.curve_to(-58, -52, -60, -58, -58, -62); c.stroke()
+            col(c, tusk, a); fillp(c, [(60, -58), (65, -58), (62, -42)], tusk, a)
+    elif kind == 'glyptodont':
+        c.save(); c.scale(1, 0.72); c.arc(0, -52, 52, 3.1416, 0); c.line_to(52, -30); c.line_to(-52, -30); c.close_path(); c.fill(); c.restore()
+        c.move_to(44, -40); c.curve_to(60, -44, 70, -36, 68, -26); c.curve_to(60, -22, 50, -24, 44, -28); c.fill()
+        c.set_line_width(9); c.move_to(-48, -30); c.curve_to(-66, -26, -78, -16, -86, -8); c.stroke()
+        legs([-30, -14, 22, 36], -26, w=9)
+    elif kind == 'sheep':
+        c.save(); c.scale(1, 0.62); c.arc(0, -94, 40, 0, 6.2832); c.fill(); c.restore()
+        c.move_to(30, -70); c.line_to(48, -84); c.line_to(58, -74); c.line_to(44, -62); c.fill()
+        legs([-24, -14, 14, 24], -44, w=4.5)
+    c.restore()
+
+
+def herd(c, kind, pts, h, rgb=(9, 13, 17), seed=0, flip=False, var=0.18, **kw):
+    r = random.Random(seed)
+    for (x, y) in sorted(pts, key=lambda p: p[1]):
+        beast(c, kind, x, y, h * r.uniform(1 - var, 1 + var), mix(rgb, (0, 0, 0), r.uniform(0, 0.3)), flip=flip, **kw)
+
+
+def dryas(c, x, y, s, a=1.0, leaves=True):
+    """Dryas octopetala: a low flower with eight pale petals and small scalloped leaves."""
+    c.new_path()
+    if leaves:
+        for i, (dx, rot) in enumerate([(-1.5, -0.9), (1.4, 0.8), (-0.7, -0.35), (0.8, 0.4)]):
+            c.save(); c.translate(x + dx * s * 0.5, y + s * 1.25); c.rotate(rot); c.scale(0.42, 1)
+            col(c, (36, 58, 44), a); c.arc(0, 0, s * 0.62, 0, 6.2832); c.fill()
+            line(c, [(0, -s * 0.6), (0, s * 0.6)], (70, 96, 74), 1.2, 0.6 * a); c.restore()
+        line(c, [(x, y), (x + s * 0.06, y + s * 1.4)], (44, 66, 48), max(1.5, s * 0.07), a)
+    for i in range(8):
+        c.save(); c.translate(x, y); c.rotate(i * 6.2832 / 8); c.scale(0.46, 1)
+        rgrad(c, 0, -s * 0.52, 0, s * 0.56, [(0, (176, 180, 164), a), (1, (120, 130, 122), a)])
+        c.arc(0, -s * 0.52, s * 0.48, 0, 6.2832); c.fill(); c.restore()
+    halo(c, x, y, s * 0.42, (190, 160, 80), 0.5 * a)
+    col(c, (170, 136, 62), a); c.arc(x, y, s * 0.2, 0, 6.2832); c.fill()
+
+
+def strata(c, x, y, w, h, layers, seed=0, wav=6.0, texture=True):
+    """Cross-section of layered ground.  layers = [(thickness fraction, rgb), ...] from the top down.
+    Returns [(y_top, y_bottom)] for each layer."""
+    r = random.Random(seed)
+    tot = sum(l[0] for l in layers); yy = y; out = []
+    ph = r.uniform(0, 6)
+    wave = lambda xx, k: wav * math.sin(xx / 170.0 + ph + k * 1.7) + wav * 0.5 * math.sin(xx / 61.0 + k)
+    c.save(); c.rectangle(x, y, w, h); c.clip()
+    for k, l in enumerate(layers):
+        hh = h * l[0] / tot
+        top = [(xx, yy + (wave(xx, k) if k else 0)) for xx in range(int(x), int(x + w) + 12, 12)]
+        poly(c, top + [(x + w, y + h), (x, y + h)]); lgrad(c, 0, yy, 0, yy + hh, [(0, mix(l[1], (200, 200, 190), 0.06)), (1, mix(l[1], (0, 0, 0), 0.25))]); c.fill()
+        if texture:
+            speckle(c, x, yy, x + w, yy + hh, int(w * hh / 900), mix(l[1], (0, 0, 0), 0.5), 0.4, 2.2, seed + k)
+            speckle(c, x, yy, x + w, yy + hh, int(w * hh / 2400), mix(l[1], (200, 200, 190), 0.3), 0.3, 1.6, seed + k + 50)
+        out.append((yy, yy + hh)); yy += hh
+    c.restore()
+    return out
+
+
+def varves(c, x, y, w, h, n, pale=(92, 92, 78), dark=(34, 34, 32), seed=0, rough=0.0, vertical=False):
+    """Yearly pairs of pale and dark layers (lake mud) or summer / winter bands (ice)."""
+    r = random.Random(seed)
+    c.save(); c.rectangle(x, y, w, h); c.clip()
+    L = w if vertical else h
+    t = 0.0
+    while t < L:
+        d = L / n * r.uniform(0.7, 1.3)
+        for k, rgb in enumerate((pale, dark)):
+            col(c, mix(rgb, (0, 0, 0), r.uniform(0, 0.15 + rough)))
+            if vertical:
+                c.rectangle(x + t + k * d * 0.5, y, d * 0.5 + 0.6, h)
+            else:
+                c.rectangle(x, y + t + k * d * 0.5, w, d * 0.5 + 0.6)
+            c.fill()
+        t += d
+    c.restore()
+
+
+def icecore(c, x, y, w, h, n=26, seed=0, dust=0.0):
+    """A length of ice core lying on its side, with faint yearly banding."""
+    varves(c, x, y, w, h, n, pale=mix((96, 122, 136), (120, 110, 90), dust), dark=mix((58, 82, 98), (80, 72, 58), dust), seed=seed, vertical=True)
+    lgrad(c, 0, y, 0, y + h, [(0, (200, 220, 226), 0.30), (0.3, (200, 220, 226), 0.04), (0.75, (0, 0, 0), 0.05), (1, (0, 0, 0), 0.5)]); c.rectangle(x, y, w, h); c.fill()
+    for xx in (x, x + w):
+        c.save(); c.translate(xx, y + h / 2); c.scale(0.18, 1); col(c, (70, 96, 110)); c.arc(0, 0, h / 2, 0, 6.2832); c.fill()
+        col(c, (150, 176, 186), 0.4); c.set_line_width(4); c.arc(0, 0, h / 2, 0, 6.2832); c.stroke(); c.restore()
+    speckle(c, x, y, x + w, y + h, int(w * h / 1500), (190, 210, 216), 0.35, 1.8, seed + 3)
+
+
+def pollen(c, kind, x, y, r, a=1.0):
+    """Pollen grain under the microscope: 'pine' (two air sacs), 'birch' (three pores), 'grass' (one pore), 'herb' (spiny)."""
+    c.new_path()
+    base = {'pine': (112, 104, 62), 'birch': (104, 108, 70), 'grass': (92, 104, 78), 'herb': (110, 92, 66)}[kind]
+    if kind == 'pine':
+        for sx in (-1, 1):
+            rgrad(c, x + sx * r * 0.72, y + r * 0.3, 0, r * 0.62, [(0, mix(base, (190, 190, 150), 0.25), a), (1, mix(base, (0, 0, 0), 0.4), a)])
+            c.arc(x + sx * r * 0.72, y + r * 0.3, r * 0.62, 0, 6.2832); c.fill()
+    if kind == 'herb':
+        col(c, mix(base, (0, 0, 0), 0.2), a); c.set_line_width(max(1.2, r * 0.07))
+        for i in range(18):
+            an = i * 6.2832 / 18; c.move_to(x + math.cos(an) * r * 0.8, y + math.sin(an) * r * 0.8); c.line_to(x + math.cos(an) * r * 1.16, y + math.sin(an) * r * 1.16); c.stroke()
+    rgrad(c, x - r * 0.3, y - r * 0.3, 0, r * 1.3, [(0, mix(base, (200, 200, 160), 0.3), a), (1, mix(base, (0, 0, 0), 0.5), a)])
+    c.save(); c.translate(x, y); c.scale(1, 0.86 if kind != 'birch' else 1.0); c.arc(0, 0, r * (0.8 if kind == 'pine' else 0.9), 0, 6.2832); c.fill(); c.restore()
+    col(c, mix(base, (0, 0, 0), 0.6), 0.8 * a)
+    if kind == 'birch':
+        for i in range(3):
+            an = -1.57 + i * 2.094; c.arc(x + math.cos(an) * r * 0.84, y + math.sin(an) * r * 0.84, r * 0.15, 0, 6.2832); c.fill()
+    elif kind == 'grass':
+        c.arc(x + r * 0.3, y - r * 0.2, r * 0.14, 0, 6.2832); c.fill()
+
+
+def scope(c, cx, cy, r, rgb=(30, 36, 34)):
+    """Round microscope field: lit disc with a dark surround (draw the specimen on a later layer)."""
+    c.new_path()
+    col(c, (4, 6, 8)); c.rectangle(X0, Y0, X1 - X0, Y1 - Y0); c.fill()
+    rgrad(c, cx, cy, r * 0.2, r, [(0, mix(rgb, (120, 130, 110), 0.35)), (0.85, rgb), (1, mix(rgb, (0, 0, 0), 0.7))])
+    c.arc(cx, cy, r, 0, 6.2832); c.fill()
+    col(c, (90, 100, 96), 0.4); c.set_line_width(3); c.arc(cx, cy, r + 2, 0, 6.2832); c.stroke()
+
+
+def axes(c, x, y, w, h, xl=None, yl=None, rgb=(130, 142, 136)):
+    line(c, [(x, y), (x, y + h), (x + w, y + h)], rgb, 1.6, 0.7)
+    if xl:
+        text(c, xl, x + w, y + h + 34, 20, rgb, 0.75, align='r', italic=True)
+    if yl:
+        text(c, yl, x, y - 16, 20, rgb, 0.75, italic=True)
+
+
+def curve(S, depth, pts, rgb, at0, at1, w=4.0, parts=14, a=0.9):
+    """A chart line that draws itself between two scene times, in `parts` short pieces."""
+    t0, t1 = S.time(at0), S.time(at1)
+    n = len(pts)
+    for k in range(parts):
+        i0 = (n - 1) * k // parts; i1 = (n - 1) * (k + 1) // parts
+        if i1 <= i0:
+            continue
+        c = S.new(depth, at=t0 + (t1 - t0) * k / parts, fade=max(0.6, (t1 - t0) / parts * 1.5))
+        line(c, pts[i0:i1 + 1], rgb, w, a)
+
+
+def streak(c, x0, y0, x1, y1, rgb=(190, 150, 96), w=5.0, a=0.6):
+    """Faint tapering streak of light across the sky (head at x1, y1)."""
+    n = 26
+    for i in range(n):
+        u0, u1 = i / n, (i + 1) / n
+        line(c, [(x0 + (x1 - x0) * u0, y0 + (y1 - y0) * u0), (x0 + (x1 - x0) * u1, y0 + (y1 - y0) * u1)], rgb, 0.6 + w * u1, a * u1 ** 1.6)
+    halo(c, x1, y1, w * 9, rgb, a * 0.7)
+    col(c, mix(rgb, (220, 210, 190), 0.5), min(1.0, a * 1.3)); c.arc(x1, y1, w * 0.8, 0, 6.2832); c.fill()
+
+
+def point(c, x, y, h, kind='clovis', rgb=(86, 84, 78), seed=0, rot=0.0):
+    """Flaked stone point, tip up, centred on x, y: 'clovis' (short flute), 'folsom' (long flute), 'stemmed', 'tanged' (small arrow tip)."""
+    r = random.Random(seed)
+    c.save(); c.translate(x, y); c.rotate(rot)
+    w = h * {'clovis': 0.3, 'folsom': 0.34, 'stemmed': 0.3, 'tanged': 0.36}[kind]
+    L = [(0, -h / 2), (w * 0.34, -h * 0.28), (w * 0.5, 0), (w * 0.47, h * 0.3)]
+    if kind in ('clovis', 'folsom'):
+        R = L + [(w * 0.42, h / 2), (0, h * 0.455), (-w * 0.42, h / 2)]
+    elif kind == 'stemmed':
+        R = L + [(w * 0.2, h * 0.34), (w * 0.17, h / 2), (-w * 0.17, h / 2), (-w * 0.2, h * 0.34)]
+    else:
+        R = [(0, -h / 2), (w * 0.5, h * 0.12), (w * 0.14, h * 0.2), (w * 0.1, h / 2), (-w * 0.1, h / 2), (-w * 0.14, h * 0.2), (-w * 0.5, h * 0.12)]
+        L = []
+    pts = R + [(-px, py) for (px, py) in reversed(L[1:])] if L else R
+    poly(c, pts); lgrad(c, -w / 2, -h / 2, w / 2, h / 2, [(0, mix(rgb, (190, 195, 185), 0.35)), (0.5, rgb), (1, mix(rgb, (0, 0, 0), 0.45))]); c.fill()
+    c.save(); poly(c, pts); c.clip()
+    for i in range(int(16 + h / 14)):                      # flake scars running in from both edges
+        yy = -h / 2 + h * (i + r.uniform(0, 1)) / (16 + h / 14); sx = r.choice((-1, 1))
+        ex = sx * w * 0.5 * min(1.0, (yy + h / 2) / (h * 0.5) + 0.15)
+        c.move_to(ex, yy); c.curve_to(ex * 0.6, yy + h * 0.01, ex * 0.3, yy + h * 0.03, sx * w * r.uniform(0.0, 0.1), yy + h * r.uniform(0.02, 0.06))
+        col(c, (0, 0, 0) if i % 2 else (200, 205, 195), 0.28 if i % 2 else 0.16); c.set_line_width(max(1.0, h * 0.008)); c.stroke()
+    if kind in ('clovis', 'folsom'):
+        fl = h * (0.34 if kind == 'clovis' else 0.8)
+        poly(c, [(-w * 0.15, h / 2), (-w * 0.13, h / 2 - fl * 0.8), (0, h / 2 - fl), (w * 0.13, h / 2 - fl * 0.8), (w * 0.15, h / 2)])
+        lgrad(c, -w * 0.15, 0, w * 0.15, 0, [(0, (0, 0, 0), 0.4), (0.5, (190, 195, 185), 0.16), (1, (0, 0, 0), 0.25)]); c.fill()
+    c.restore()
+    poly(c, pts); col(c, (2, 4, 6), 0.6); c.set_line_width(1.4); c.stroke()
+    c.restore()
+
+
+def roundhut(c, x, base, w, h, rgb=(40, 36, 30), stone=(60, 62, 58), seed=0, door=True):
+    """Small round dwelling: low ring of stones, brushwood and reed roof."""
+    r = random.Random(seed)
+    c.move_to(x - w / 2, base - h * 0.18); c.curve_to(x - w * 0.42, base - h * 1.05, x + w * 0.42, base - h * 1.05, x + w / 2, base - h * 0.18); c.close_path()
+    lgrad(c, x - w / 2, 0, x + w / 2, 0, [(0, mix(rgb, (150, 130, 100), 0.18)), (1, mix(rgb, (0, 0, 0), 0.5))]); c.fill()
+    c.set_line_width(1.2)
+    for i in range(int(w / 5)):
+        xx = x - w / 2 + w * (i + 0.5) / int(w / 5); col(c, (0, 0, 0), 0.25)
+        c.move_to(xx, base - h * 0.2); c.line_to(x + (xx - x) * 0.25, base - h * (0.8 + r.uniform(0, 0.15))); c.stroke()
+    n = max(5, int(w / 16))
+    for i in range(n):
+        boulder(c, x - w / 2 + w * (i + 0.5) / n, base - h * 0.1, w / n * 1.15, h * 0.26, mix(stone, (0, 0, 0), r.uniform(0, 0.3)), seed + i, tex=False)
+    if door:
+        col(c, (5, 6, 7)); c.move_to(x - w * 0.09, base - h * 0.04); c.curve_to(x - w * 0.09, base - h * 0.5, x + w * 0.09, base - h * 0.5, x + w * 0.09, base - h * 0.04); c.fill()
+
+
+def cereal(c, x0, x1, y, n, hmin, hmax, rgb=(34, 34, 22), ear=(66, 58, 32), seed=0, yj=14):
+    """Stand of wild or sown cereal: thin stalks with a leaning ear."""
+    r = random.Random(seed); c.set_line_width(1.5)
+    for i in range(n):
+        x = r.uniform(x0, x1); yy = y + r.uniform(-yj, yj); h = r.uniform(hmin, hmax); l = r.uniform(4, 16)
+        col(c, mix(rgb, (0, 0, 0), r.uniform(0, 0.4))); c.move_to(x, yy); c.curve_to(x, yy - h * 0.6, x + l * 0.6, yy - h * 0.9, x + l, yy - h); c.stroke()
+        col(c, mix(ear, (0, 0, 0), r.uniform(0, 0.3)), 0.95); c.save(); c.translate(x + l, yy - h); c.rotate(0.5); c.scale(1, 3.4); c.arc(0, 0, max(1.6, h * 0.028), 0, 6.2832); c.fill(); c.restore()
+
+
+def reeds(c, x0, x1, y, n, h, rgb=(12, 18, 16), seed=0):
+    r = random.Random(seed); c.set_line_width(2.0)
+    for i in range(n):
+        x = r.uniform(x0, x1); hh = h * r.uniform(0.5, 1.0); l = r.uniform(-10, 10)
+        col(c, mix(rgb, (0, 0, 0), r.uniform(0, 0.4))); c.move_to(x, y + r.uniform(0, 8)); c.curve_to(x, y - hh * 0.5, x + l * 0.5, y - hh * 0.8, x + l, y - hh); c.stroke()
+        if i % 3 == 0:
+            c.save(); c.translate(x + l, y - hh); c.scale(1, 4); c.arc(0, 0, 2.4, 0, 6.2832); c.fill(); c.restore()
+
+
+def skinboat(c, x, y, w, rgb=(14, 16, 16), crew=2, bow=True):
+    """Low skin boat with seated figures (one may hold a bow)."""
+    h = w * 0.1
+    c.move_to(x - w / 2, y - h); c.curve_to(x - w * 0.3, y + h * 0.9, x + w * 0.3, y + h * 0.9, x + w / 2, y - h); c.close_path(); col(c, rgb); c.fill()
+    for i in range(crew):
+        fx = x - w * 0.2 + i * w * 0.4 / max(1, crew - 1) if crew > 1 else x
+        c.set_line_width(w * 0.05); c.move_to(fx, y - h * 0.6); c.line_to(fx + w * 0.01, y - h * 2.6); c.stroke(); c.arc(fx + w * 0.012, y - h * 3.1, w * 0.024, 0, 6.2832); c.fill()
+        if bow and i == crew - 1:
+            c.set_line_width(1.6); c.arc(fx + w * 0.07, y - h * 2.2, w * 0.085, -1.25, 1.25); c.stroke()
+            c.move_to(fx + w * 0.1, y - h * 3.0); c.line_to(fx + w * 0.1, y - h * 1.4); c.stroke()
+        else:
+            c.set_line_width(1.8); c.move_to(fx, y - h * 2.2); c.line_to(fx - w * 0.07, y + h * 0.6); c.stroke()
+
+
+def bowman(c, x, base, h, rgb=(8, 10, 12), flip=False):
+    figure(c, x, base, h, rgb, 'push', flip)
+    s = -1 if flip else 1
+    col(c, rgb); c.set_line_width(max(1.2, h * 0.03))
+    c.arc(x + s * h * 0.3, base - h * 0.68, h * 0.3, -1.2 if s > 0 else 3.1416 - 1.2, 1.2 if s > 0 else 3.1416 + 1.2); c.stroke()
+    line(c, [(x - s * h * 0.05, base - h * 0.68), (x + s * h * 0.62, base - h * 0.68)], rgb, max(1.0, h * 0.02))
+
+
+def arrowshaft(c, x0, y, L, rgb=(96, 80, 56), tip=(96, 96, 90), joint=0.78):
+    """Two-part arrow lying flat: main shaft, shorter foreshaft, small tanged flint tip (pointing right)."""
+    w = max(3.0, L * 0.012)
+    line(c, [(x0, y), (x0 + L * joint, y)], rgb, w)
+    line(c, [(x0 + L * joint, y), (x0 + L * 0.95, y)], mix(rgb, (150, 140, 110), 0.25), w * 0.85)
+    line(c, [(x0 + L * joint - 3, y - w), (x0 + L * joint - 3, y + w)], (30, 26, 20), 2.5, 0.8)
+    for k in range(5):
+        line(c, [(x0 + L * 0.93 + k * 3, y - w * 0.7), (x0 + L * 0.93 + k * 3, y + w * 0.7)], (40, 34, 26), 1.4, 0.8)
+    fillp(c, [(x0 + L * 0.95, y - w * 1.6), (x0 + L, y), (x0 + L * 0.95, y + w * 1.6)], tip)
+    for k in range(3):
+        fillp(c, [(x0 + k * L * 0.02, y), (x0 + L * 0.05 + k * L * 0.02, y - w * 2.4), (x0 + L * 0.07 + k * L * 0.02, y)], (60, 62, 58), 0.6)
+
+
+def drillcamp(c, x, base, h, rgb=(10, 14, 18)):
+    """Drilling camp on an ice sheet: lattice tower, cable, hut and a dome tent."""
+    w = h * 0.22
+    line(c, [(x - w, base), (x - w * 0.25, base - h), (x + w * 0.25, base - h), (x + w, base)], rgb, max(2.0, h * 0.02))
+    for i in range(1, 6):
+        u = i / 6.0; ww = w * (1 - 0.75 * u)
+        line(c, [(x - ww, base - h * u), (x + ww, base - h * u)], rgb, 1.5)
+        line(c, [(x - ww, base - h * u), (x + w * (1 - 0.75 * (u - 1 / 6.0)), base - h * (u - 1 / 6.0))], rgb, 1.2)
+    line(c, [(x, base - h), (x, base)], rgb, 1.6)
+    col(c, rgb); c.rectangle(x + w * 1.8, base - h * 0.2, h * 0.34, h * 0.2); c.fill()
+    c.arc(x - w * 3.2, base, h * 0.17, 3.1416, 0); c.fill()
+    figure(c, x + w * 1.3, base, h * 0.14, rgb)
+
+
+def imagined(S, s='an imagined scene', x=1790, y=1030):
+    """Soft label for scenes that picture something no one recorded."""
+    c = S.new(0, at=1.0, fade=2.5, screen=True)
+    text(c, s, x, y, 21, (150, 156, 144), 0.6, italic=True, align='r')
+
+
+def panel(S, top=(6, 10, 16), bot=(14, 22, 30), dust=0.10, glow=None):
+    """Quiet dark backdrop for charts, sections and close-ups, with slow drifting motes."""
+    c = S.new(0.25); sky(c, top, bot, yh=1350)
+    if glow:
+        halo(c, glow[0], glow[1], glow[2], glow[3] if len(glow) > 3 else (60, 90, 104), 0.35)
+    if dust:
+        S.drift('dust', 1.0, -260, 1340, (150, 160, 160), dust, v=(4, -1.5))
+    return c
+
+
+def water(S, c, y0, y1, rgb=(14, 34, 44), rgb2=(6, 14, 18), x0=X0, x1=X1, depth=0.7, shine=(110, 150, 160), n=90, seed=0, amax=0.4):
+    """Flat body of water between y0 and y1 on context c, with slow shimmer above it."""
+    lgrad(c, 0, y0, 0, y1, [(0, rgb), (1, rgb2)]); c.rectangle(x0, y0, x1 - x0, y1 - y0); c.fill()
+    shimmer(S, depth, [(x0, y0 + 4), (x1, y0 + 4), (x1, y1), (x0, y1)], shine, n=n, seed=seed, amax=amax)
