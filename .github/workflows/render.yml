@@ -1,6 +1,6 @@
 name: Render episode
 # Starts when episodes/<episode>/render.json is pushed to main, or by hand from the Actions tab.
-# render.json: {"episode": "<name>", "title": "<video file name>", "jobs": 20, "fps": 30, "crf": 23}
+# render.json: {"episode": "<name>", "title": "<video file name>", "jobs": 20, "fps": 30, "crf": 23}  (optional "pieces", default 60)
 # Renders episodes/<episode> in parallel pieces, joins them, adds the narration untouched,
 # and attaches the finished MP4 to the GitHub release "ep-<episode>" (the release must already
 # hold <episode>-full-64k-mono.mp3). Nothing large is ever committed to the repository.
@@ -17,7 +17,7 @@ on:
         description: File name of the finished video (without .mp4)
         required: false
       jobs:
-        description: Parallel machines (each renders 2 pieces)
+        description: Machines at once (max 20 on the free plan); the video is cut into 60 pieces that they share
         required: true
         default: "20"
       fps:
@@ -40,6 +40,7 @@ jobs:
       jobs: ${{ steps.m.outputs.jobs }}
       fps: ${{ steps.m.outputs.fps }}
       crf: ${{ steps.m.outputs.crf }}
+      pieces: ${{ steps.m.outputs.pieces }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,8 +65,10 @@ jobs:
               cfg = json.load(open(f))
           ep = cfg['episode']; title = cfg.get('title') or ep
           jobs = int(cfg.get('jobs', 20)); fps = int(cfg.get('fps', 30)); crf = int(cfg.get('crf', 23))
+          pieces = int(cfg.get('pieces', 60))
           print('episode=' + ep); print('title=' + title); print('jobs=%d' % jobs); print('fps=%d' % fps); print('crf=%d' % crf)
-          print('matrix=' + json.dumps(list(range(jobs))))
+          print('pieces=%d' % pieces)
+          print('matrix=' + json.dumps(list(range(pieces))))
           PY
   render:
     needs: plan
@@ -73,6 +76,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      max-parallel: 20
       matrix:
         job: ${{ fromJson(needs.plan.outputs.matrix) }}
     env:
@@ -86,15 +90,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg python3-cairo python3-opencv python3-numpy
           mkdir -p ~/.fonts && cp engine/fonts/* ~/.fonts/ && fc-cache -f
-      - name: Render two pieces in parallel
+      - name: Render one piece
         run: |
-          J=${{ needs.plan.outputs.jobs }}; K=${{ matrix.job }}; N=$((J*2))
-          for p in $((K*2)) $((K*2+1)); do
-            /usr/bin/python3 engine/video.py "episodes/${{ needs.plan.outputs.episode }}" chunk "$p" "$N" chunks &
-          done
-          wait
+          /usr/bin/python3 engine/video.py "episodes/${{ needs.plan.outputs.episode }}" chunk "${{ matrix.job }}" "${{ needs.plan.outputs.pieces }}" chunks
           ls -la chunks
-          [ "$(ls chunks/chunk_*.mp4 | wc -l)" -eq 2 ]
       - uses: actions/upload-artifact@v4
         with:
           name: piece-${{ matrix.job }}
@@ -118,7 +117,7 @@ jobs:
       - name: Join and add the narration (audio copied untouched)
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          engine/stitch.sh "episodes/${{ needs.plan.outputs.episode }}" chunks "${{ needs.plan.outputs.title }}.mp4" "$(( ${{ needs.plan.outputs.jobs }} * 2 ))"
+          engine/stitch.sh "episodes/${{ needs.plan.outputs.episode }}" chunks "${{ needs.plan.outputs.title }}.mp4" "${{ needs.plan.outputs.pieces }}"
       - name: Attach the video to the release
         run: gh release upload "ep-${{ needs.plan.outputs.episode }}" "${{ needs.plan.outputs.title }}.mp4" --clobber
       - uses: actions/upload-artifact@v4
