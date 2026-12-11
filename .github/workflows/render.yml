@@ -1,17 +1,21 @@
 name: Render episode
-# Started by hand (Actions tab > Render episode > Run workflow) or through the REST API.
+# Starts when episodes/<episode>/render.json is pushed to main, or by hand from the Actions tab.
+# render.json: {"episode": "<name>", "title": "<video file name>", "jobs": 20, "fps": 30, "crf": 23}
 # Renders episodes/<episode> in parallel pieces, joins them, adds the narration untouched,
 # and attaches the finished MP4 to the GitHub release "ep-<episode>" (the release must already
 # hold <episode>-full-64k-mono.mp3). Nothing large is ever committed to the repository.
 on:
+  push:
+    branches: [main]
+    paths: ["episodes/*/render.json"]
   workflow_dispatch:
     inputs:
       episode:
         description: Folder name under episodes/
-        required: true
+        required: false
       title:
         description: File name of the finished video (without .mp4)
-        required: true
+        required: false
       jobs:
         description: Parallel machines (each renders 2 pieces)
         required: true
@@ -26,17 +30,43 @@ on:
         default: "23"
 permissions:
   contents: write
-concurrency:
-  group: render-${{ inputs.episode }}
-  cancel-in-progress: false
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
+      episode: ${{ steps.m.outputs.episode }}
+      title: ${{ steps.m.outputs.title }}
+      jobs: ${{ steps.m.outputs.jobs }}
+      fps: ${{ steps.m.outputs.fps }}
+      crf: ${{ steps.m.outputs.crf }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - id: m
-        run: echo "matrix=$(python3 -c "import json;print(json.dumps(list(range(int('${{ inputs.jobs }}')))))")" >> "$GITHUB_OUTPUT"
+        env:
+          IN_EP: ${{ inputs.episode }}
+          IN_TITLE: ${{ inputs.title }}
+          IN_JOBS: ${{ inputs.jobs }}
+          IN_FPS: ${{ inputs.fps }}
+          IN_CRF: ${{ inputs.crf }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, subprocess
+          cfg = {}
+          if os.environ.get('IN_EP'):
+              cfg = dict(episode=os.environ['IN_EP'], title=os.environ.get('IN_TITLE') or os.environ['IN_EP'],
+                         jobs=os.environ.get('IN_JOBS') or 20, fps=os.environ.get('IN_FPS') or 30, crf=os.environ.get('IN_CRF') or 23)
+          else:
+              ch = subprocess.run(['git', 'diff', '--name-only', 'HEAD~1', 'HEAD'], capture_output=True, text=True).stdout.split()
+              f = [x for x in ch if x.endswith('/render.json')][0]
+              cfg = json.load(open(f))
+          ep = cfg['episode']; title = cfg.get('title') or ep
+          jobs = int(cfg.get('jobs', 20)); fps = int(cfg.get('fps', 30)); crf = int(cfg.get('crf', 23))
+          print('episode=' + ep); print('title=' + title); print('jobs=%d' % jobs); print('fps=%d' % fps); print('crf=%d' % crf)
+          print('matrix=' + json.dumps(list(range(jobs))))
+          PY
   render:
     needs: plan
     runs-on: ubuntu-latest
@@ -46,8 +76,8 @@ jobs:
       matrix:
         job: ${{ fromJson(needs.plan.outputs.matrix) }}
     env:
-      FPS: ${{ inputs.fps }}
-      CRF: ${{ inputs.crf }}
+      FPS: ${{ needs.plan.outputs.fps }}
+      CRF: ${{ needs.plan.outputs.crf }}
       PRESET: medium
     steps:
       - uses: actions/checkout@v4
@@ -58,9 +88,9 @@ jobs:
           mkdir -p ~/.fonts && cp engine/fonts/* ~/.fonts/ && fc-cache -f
       - name: Render two pieces in parallel
         run: |
-          J=${{ inputs.jobs }}; K=${{ matrix.job }}; N=$((J*2))
+          J=${{ needs.plan.outputs.jobs }}; K=${{ matrix.job }}; N=$((J*2))
           for p in $((K*2)) $((K*2+1)); do
-            /usr/bin/python3 engine/video.py "episodes/${{ inputs.episode }}" chunk "$p" "$N" chunks &
+            /usr/bin/python3 engine/video.py "episodes/${{ needs.plan.outputs.episode }}" chunk "$p" "$N" chunks &
           done
           wait
           ls -la chunks
@@ -71,7 +101,7 @@ jobs:
           path: chunks/chunk_*.mp4
           retention-days: 1
   stitch:
-    needs: render
+    needs: [plan, render]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -84,15 +114,15 @@ jobs:
           path: chunks
           merge-multiple: true
       - name: Get the narration from the release
-        run: gh release download "ep-${{ inputs.episode }}" --pattern "*-full-64k-mono.mp3" --dir "episodes/${{ inputs.episode }}"
+        run: gh release download "ep-${{ needs.plan.outputs.episode }}" --pattern "*-full-64k-mono.mp3" --dir "episodes/${{ needs.plan.outputs.episode }}"
       - name: Join and add the narration (audio copied untouched)
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          engine/stitch.sh "episodes/${{ inputs.episode }}" chunks "${{ inputs.title }}.mp4" "$(( ${{ inputs.jobs }} * 2 ))"
+          engine/stitch.sh "episodes/${{ needs.plan.outputs.episode }}" chunks "${{ needs.plan.outputs.title }}.mp4" "$(( ${{ needs.plan.outputs.jobs }} * 2 ))"
       - name: Attach the video to the release
-        run: gh release upload "ep-${{ inputs.episode }}" "${{ inputs.title }}.mp4" --clobber
+        run: gh release upload "ep-${{ needs.plan.outputs.episode }}" "${{ needs.plan.outputs.title }}.mp4" --clobber
       - uses: actions/upload-artifact@v4
         with:
-          name: render-check-${{ inputs.episode }}
-          path: episodes/${{ inputs.episode }}/render-check
+          name: render-check-${{ needs.plan.outputs.episode }}
+          path: episodes/${{ needs.plan.outputs.episode }}/render-check
           retention-days: 7

@@ -1,0 +1,26 @@
+name: Ingest narration
+# Push a branch named inbox/<episode> containing episodes/<episode>/<episode>-full-64k-mono.mp3.
+# This creates (or updates) release ep-<episode> with that audio file, then deletes the inbox branch,
+# so the audio never stays in the repository.
+on:
+  push:
+    branches: ["inbox/**"]
+permissions:
+  contents: write
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move audio to the release
+        run: |
+          EP="${GITHUB_REF_NAME#inbox/}"
+          F=$(ls episodes/$EP/*-full-64k-mono.mp3 | head -1)
+          [ -s "$F" ] || { echo "no audio in episodes/$EP"; exit 1; }
+          gh release view "ep-$EP" >/dev/null 2>&1 || gh release create "ep-$EP" --title "$EP" --notes "Narration input and finished video for episodes/$EP" --target main
+          gh release upload "ep-$EP" "$F" --clobber
+          gh release view "ep-$EP" --json assets --jq '.assets[].name'
+      - name: Delete the inbox branch
+        run: git push origin --delete "$GITHUB_REF_NAME"
