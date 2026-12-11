@@ -1301,3 +1301,303 @@ def water(S, c, y0, y1, rgb=(14, 34, 44), rgb2=(6, 14, 18), x0=X0, x1=X1, depth=
     """Flat body of water between y0 and y1 on context c, with slow shimmer above it."""
     lgrad(c, 0, y0, 0, y1, [(0, rgb), (1, rgb2)]); c.rectangle(x0, y0, x1 - x0, y1 - y0); c.fill()
     shimmer(S, depth, [(x0, y0 + 4), (x1, y0 + 4), (x1, y1), (x0, y1)], shine, n=n, seed=seed, amax=amax)
+
+
+# ---- early cities and monuments (added for the How Many Civilizations episode) ------------
+def ziggurat(c, cx, base, w, h, rgb, tiers=3, seed=0, shrine=True, stair=True, lit=0.22, taper=0.72):
+    """Stepped platform seen from the front: temple tower, platform mound or stepped pyramid."""
+    th = h / (tiers + (0.6 if shrine else 0.0))
+    for i in range(tiers):
+        ww = w * (1 - taper * i / tiers); y = base - th * (i + 1)
+        lgrad(c, cx - ww / 2, 0, cx + ww / 2, 0, [(0, mix(rgb, (220, 214, 196), lit)), (0.45, rgb), (1, mix(rgb, (0, 0, 0), 0.55))])
+        poly(c, [(cx - ww / 2 - th * 0.14, y + th), (cx - ww / 2, y), (cx + ww / 2, y), (cx + ww / 2 + th * 0.14, y + th)]); c.fill()
+        line(c, [(cx - ww / 2, y), (cx + ww / 2, y)], mix(rgb, (230, 224, 206), 0.35), 1.4, 0.5)
+    top = base - th * tiers
+    if stair:
+        sw = w * 0.085
+        fillp(c, [(cx - sw, base), (cx - sw * 0.45, top), (cx + sw * 0.45, top), (cx + sw, base)], mix(rgb, (0, 0, 0), 0.32))
+        n = tiers * 6
+        for i in range(1, n):
+            y = base - (base - top) * i / n; k = 1 - 0.55 * i / n
+            line(c, [(cx - sw * k, y), (cx + sw * k, y)], (0, 0, 0), 1, 0.25)
+    if shrine:
+        ww = w * (1 - taper) * 0.62
+        block(c, cx - ww / 2, top - th * 0.6, ww, th * 0.6, mix(rgb, (220, 214, 196), 0.1), seed, j=0.0, tex=False)
+        col(c, (4, 6, 8)); c.rectangle(cx - ww * 0.1, top - th * 0.38, ww * 0.2, th * 0.38); c.fill()
+    return top
+
+
+def mound(c, cx, base, w, h, rgb, top=0.45, lit=0.18):
+    """Flat-topped earthen mound."""
+    c.move_to(cx - w / 2, base); c.curve_to(cx - w * 0.38, base - h * 0.2, cx - w * top * 0.62, base - h, cx - w * top / 2, base - h)
+    c.line_to(cx + w * top / 2, base - h); c.curve_to(cx + w * top * 0.62, base - h, cx + w * 0.38, base - h * 0.2, cx + w / 2, base); c.close_path()
+    lgrad(c, cx - w / 2, base - h, cx + w / 2, base, [(0, mix(rgb, (200, 196, 170), lit)), (0.5, rgb), (1, mix(rgb, (0, 0, 0), 0.55))]); c.fill()
+
+
+def flatroofs(c, x0, x1, base, rows, rgb, seed=0, hw=(70, 130), hh=(40, 80), rise=34, ladders=True, hatch=True):
+    """Honeycomb town of flat-roofed mudbrick houses with no streets, drawn back to front.
+    Returns the roof centres [(x, y)] so figures, ladders and lamps can be placed."""
+    r = random.Random(seed); roofs = []
+    for row in range(rows - 1, -1, -1):
+        y = base - row * rise; x = x0 - r.uniform(0, 60)
+        while x < x1:
+            w = r.uniform(*hw); h = r.uniform(*hh) * (1 - 0.06 * row); sh = mix(rgb, (0, 0, 0), r.uniform(0.0, 0.25))
+            lgrad(c, 0, y - h, 0, y, [(0, mix(sh, (0, 0, 0), 0.25)), (1, mix(sh, (0, 0, 0), 0.6))]); c.rectangle(x, y - h, w - 2, h); c.fill()
+            d = 16
+            fillp(c, [(x, y - h), (x + d, y - h - d * 0.9), (x + w - 2 + d, y - h - d * 0.9), (x + w - 2, y - h)], mix(sh, (214, 200, 170), 0.16))
+            fillp(c, [(x + w - 2, y - h), (x + w - 2 + d, y - h - d * 0.9), (x + w - 2 + d, y - d * 0.9), (x + w - 2, y)], mix(sh, (0, 0, 0), 0.72))
+            cx, cy = x + w / 2 + d / 2, y - h - d * 0.45
+            if hatch and r.random() < 0.7:
+                fillp(c, [(cx - 9, cy + 3), (cx - 3, cy - 4), (cx + 9, cy - 4), (cx + 3, cy + 3)], (3, 4, 5))
+                if ladders and r.random() < 0.6:
+                    line(c, [(cx - 2, cy), (cx + 5, cy - 26)], (30, 24, 16), 1.6); line(c, [(cx + 4, cy), (cx + 11, cy - 26)], (30, 24, 16), 1.6)
+            roofs.append((cx, cy)); x += w
+    return roofs
+
+
+def roundtower(c, x, base, w, h, rgb, seed=0, taper=0.78):
+    """Round tower of rough stone, slightly narrower at the top."""
+    r = random.Random(seed); wt = w * taper
+    pts = [(x - w / 2, base), (x - wt / 2, base - h), (x + wt / 2, base - h), (x + w / 2, base)]
+    poly(c, pts); lgrad(c, x - w / 2, 0, x + w / 2, 0, [(0, mix(rgb, (200, 196, 180), 0.22)), (0.4, rgb), (1, mix(rgb, (0, 0, 0), 0.6))]); c.fill()
+    c.save(); poly(c, pts); c.clip(); c.set_line_width(1.1)
+    n = max(6, int(h / 11))
+    for i in range(1, n):
+        y = base - h * i / n; col(c, (0, 0, 0), 0.3); c.move_to(x - w / 2, y); c.curve_to(x - w / 4, y + 5, x + w / 4, y + 5, x + w / 2, y); c.stroke()
+        for k in range(int(w / 14)):
+            xx = x - w / 2 + r.uniform(0, w); c.move_to(xx, y); c.line_to(xx + r.uniform(-2, 2), y + h / n); c.stroke()
+    c.restore()
+    c.save(); c.translate(x, base - h); c.scale(1, 0.22); c.arc(0, 0, wt / 2, 0, 6.2832); c.restore(); col(c, mix(rgb, (0, 0, 0), 0.45)); c.fill()
+
+
+def citywall(c, x0, x1, base, h, rgb, seed=0, towers=5, crenel=True, gate=None):
+    """Mudbrick or stone town wall with square towers; gate = x of a dark gateway."""
+    lgrad(c, 0, base - h, 0, base, [(0, mix(rgb, (210, 200, 176), 0.12)), (1, mix(rgb, (0, 0, 0), 0.55))]); c.rectangle(x0, base - h, x1 - x0, h); c.fill()
+    c.set_line_width(1)
+    for i in range(1, int(h / 9)):
+        line(c, [(x0, base - h + i * 9), (x1, base - h + i * 9)], (0, 0, 0), 1, 0.12)
+    if crenel:
+        n = int((x1 - x0) / 16)
+        for i in range(n):
+            if i % 2 == 0:
+                col(c, mix(rgb, (0, 0, 0), 0.15)); c.rectangle(x0 + i * 16, base - h - 7, 16, 8); c.fill()
+    for i in range(towers):
+        tx = x0 + (x1 - x0) * (i + 0.5) / towers; tw = h * 0.55
+        lgrad(c, tx - tw / 2, 0, tx + tw / 2, 0, [(0, mix(rgb, (210, 200, 176), 0.2)), (1, mix(rgb, (0, 0, 0), 0.6))]); c.rectangle(tx - tw / 2, base - h * 1.28, tw, h * 1.28); c.fill()
+        if crenel:
+            for k in range(3):
+                col(c, mix(rgb, (0, 0, 0), 0.2)); c.rectangle(tx - tw / 2 + k * tw * 0.4, base - h * 1.28 - 7, tw * 0.22, 8); c.fill()
+    if gate is not None:
+        gw = h * 0.42; col(c, (3, 5, 7)); c.move_to(gate - gw / 2, base); c.line_to(gate - gw / 2, base - h * 0.45)
+        c.curve_to(gate - gw / 2, base - h * 0.72, gate + gw / 2, base - h * 0.72, gate + gw / 2, base - h * 0.45); c.line_to(gate + gw / 2, base); c.fill()
+
+
+def glyphs(c, x, y, cols, rows, s, seed=0, rgb=(20, 16, 12), a=0.8, kind='sign'):
+    """Grid of invented abstract marks (never a real script): 'sign' strokes, 'num' dots and wedges, 'cut' scratches."""
+    r = random.Random(seed); c.set_line_width(max(1.2, s * 0.11)); col(c, rgb, a)
+    for j in range(rows):
+        for i in range(cols):
+            cx, cy = x + i * s * 1.25, y + j * s * 1.35; c.new_path()
+            if kind == 'num':
+                n = r.randint(1, 5)
+                for k in range(n):
+                    if r.random() < 0.5:
+                        c.arc(cx + (k % 3) * s * 0.3, cy + (k // 3) * s * 0.34, s * 0.11, 0, 6.2832); c.fill()
+                    else:
+                        fillp(c, [(cx + (k % 3) * s * 0.3 - s * 0.1, cy + (k // 3) * s * 0.34 - s * 0.14), (cx + (k % 3) * s * 0.3 + s * 0.1, cy + (k // 3) * s * 0.34 - s * 0.14), (cx + (k % 3) * s * 0.3, cy + (k // 3) * s * 0.34 + s * 0.16)], rgb, a)
+                continue
+            for k in range(r.randint(2, 4)):
+                t = r.randint(0, 4 if kind == 'sign' else 1)
+                if t <= 1:
+                    c.move_to(cx + r.uniform(0, s * 0.8), cy + r.uniform(0, s * 0.2)); c.line_to(cx + r.uniform(0, s * 0.8), cy + r.uniform(s * 0.5, s)); c.stroke()
+                elif t == 2:
+                    c.move_to(cx, cy + r.uniform(0.2, 0.8) * s); c.line_to(cx + s * 0.8, cy + r.uniform(0.2, 0.8) * s); c.stroke()
+                elif t == 3:
+                    c.arc(cx + s * 0.4, cy + s * 0.5, s * r.uniform(0.15, 0.36), r.uniform(0, 3), r.uniform(3.5, 6.2)); c.stroke()
+                else:
+                    c.rectangle(cx + s * 0.15, cy + s * 0.2, s * r.uniform(0.3, 0.55), s * r.uniform(0.3, 0.6)); c.stroke()
+
+
+def tablet(c, x, y, w, h, rgb=(112, 94, 68), seed=0, cols=5, rows=3, kind='num', lines=True):
+    """Small clay tablet (top-left x, y) with invented marks pressed into it."""
+    r = random.Random(seed); rad = min(w, h) * 0.16
+    c.new_path(); c.arc(x + rad, y + rad, rad, 3.1416, 4.7124); c.arc(x + w - rad, y + rad, rad, 4.7124, 6.2832)
+    c.arc(x + w - rad, y + h - rad, rad, 0, 1.5708); c.arc(x + rad, y + h - rad, rad, 1.5708, 3.1416); c.close_path()
+    lgrad(c, x, y, x + w, y + h, [(0, mix(rgb, (220, 200, 160), 0.22)), (0.5, rgb), (1, mix(rgb, (0, 0, 0), 0.45))]); c.fill_preserve()
+    col(c, (0, 0, 0), 0.4); c.set_line_width(1.5); c.stroke()
+    speckle(c, x + 4, y + 4, x + w - 4, y + h - 4, int(w * h / 500), mix(rgb, (0, 0, 0), 0.5), 0.3, 1.6, seed)
+    if kind:
+        s = min((w * 0.84) / (cols * 1.25), (h * 0.8) / (rows * 1.35))
+        if lines:
+            for j in range(1, rows):
+                line(c, [(x + w * 0.06, y + h * 0.1 + j * s * 1.35 - s * 0.14), (x + w * 0.94, y + h * 0.1 + j * s * 1.35 - s * 0.14)], (30, 22, 14), 1.2, 0.45)
+        glyphs(c, x + w * 0.09, y + h * 0.1, cols, rows, s, seed, mix(rgb, (0, 0, 0), 0.72), 0.85, kind)
+
+
+def colossal_head(c, x, base, h, rgb, seed=0):
+    """Stylised colossal stone head with a close-fitting cap (generic features, no portrait)."""
+    w = h * 0.86
+    c.new_path(); c.move_to(x - w * 0.46, base); c.curve_to(x - w * 0.58, base - h * 0.35, x - w * 0.52, base - h * 0.86, x - w * 0.22, base - h * 0.98)
+    c.curve_to(x - w * 0.05, base - h * 1.03, x + w * 0.2, base - h * 1.02, x + w * 0.34, base - h * 0.9)
+    c.curve_to(x + w * 0.56, base - h * 0.7, x + w * 0.56, base - h * 0.3, x + w * 0.44, base); c.close_path()
+    lgrad(c, x - w / 2, base - h, x + w / 2, base, [(0, mix(rgb, (190, 196, 190), 0.3)), (0.45, rgb), (1, mix(rgb, (0, 0, 0), 0.6))]); c.fill_preserve()
+    c.save(); c.clip(); speckle(c, x - w / 2, base - h, x + w / 2, base, int(h * 1.2), mix(rgb, (0, 0, 0), 0.5), 0.3, 2.4, seed)
+    dk = mix(rgb, (0, 0, 0), 0.62)
+    c.set_line_width(h * 0.035); col(c, dk, 0.8)                                    # cap band
+    c.move_to(x - w * 0.52, base - h * 0.66); c.curve_to(x - w * 0.2, base - h * 0.72, x + w * 0.2, base - h * 0.72, x + w * 0.54, base - h * 0.66); c.stroke()
+    c.set_line_width(h * 0.02); c.move_to(x - w * 0.38, base - h * 0.7); c.line_to(x - w * 0.36, base - h * 0.34); c.stroke()
+    c.move_to(x + w * 0.4, base - h * 0.7); c.line_to(x + w * 0.38, base - h * 0.34); c.stroke()
+    for sx in (-1, 1):                                                              # brows and eyes
+        c.set_line_width(h * 0.03); c.move_to(x + sx * w * 0.06, base - h * 0.57); c.curve_to(x + sx * w * 0.14, base - h * 0.62, x + sx * w * 0.26, base - h * 0.61, x + sx * w * 0.31, base - h * 0.56); c.stroke()
+        c.save(); c.translate(x + sx * w * 0.19, base - h * 0.5); c.scale(1, 0.42); c.arc(0, 0, w * 0.085, 0, 6.2832); c.restore(); col(c, dk, 0.7); c.fill()
+    fillp(c, [(x - w * 0.035, base - h * 0.52), (x - w * 0.1, base - h * 0.33), (x + w * 0.1, base - h * 0.33), (x + w * 0.035, base - h * 0.52)], dk, 0.45)
+    c.set_line_width(h * 0.034); col(c, dk, 0.8); c.move_to(x - w * 0.17, base - h * 0.215); c.curve_to(x - w * 0.06, base - h * 0.25, x + w * 0.06, base - h * 0.25, x + w * 0.17, base - h * 0.215); c.stroke()
+    c.set_line_width(h * 0.02); c.move_to(x - w * 0.13, base - h * 0.165); c.curve_to(x - w * 0.04, base - h * 0.14, x + w * 0.04, base - h * 0.14, x + w * 0.13, base - h * 0.165); c.stroke()
+    c.restore()
+
+
+def ding(c, x, base, h, rgb=(54, 78, 66), legs=3):
+    """Bronze ritual cauldron on legs with two upright handles."""
+    w = h * 0.95; by = base - h * 0.38
+    for i in range(legs):
+        lx = x + (i - (legs - 1) / 2) * w * 0.34
+        fillp(c, [(lx - w * 0.05, by - 4), (lx + w * 0.05, by - 4), (lx + w * 0.03, base), (lx - w * 0.03, base)], mix(rgb, (0, 0, 0), 0.45 if i != 0 else 0.3))
+    c.new_path(); c.move_to(x - w / 2, by - h * 0.42); c.curve_to(x - w * 0.52, by - h * 0.05, x - w * 0.3, by + h * 0.04, x, by + h * 0.04)
+    c.curve_to(x + w * 0.3, by + h * 0.04, x + w * 0.52, by - h * 0.05, x + w / 2, by - h * 0.42); c.close_path()
+    lgrad(c, x - w / 2, 0, x + w / 2, 0, [(0, mix(rgb, (190, 220, 200), 0.3)), (0.4, rgb), (1, mix(rgb, (0, 0, 0), 0.6))]); c.fill()
+    col(c, mix(rgb, (0, 0, 0), 0.3)); c.rectangle(x - w * 0.53, by - h * 0.47, w * 1.06, h * 0.07); c.fill()
+    c.set_line_width(h * 0.045); col(c, mix(rgb, (0, 0, 0), 0.2))
+    for sx in (-1, 1):
+        c.move_to(x + sx * w * 0.36, by - h * 0.46); c.line_to(x + sx * w * 0.36, by - h * 0.62); c.line_to(x + sx * w * 0.24, by - h * 0.62); c.line_to(x + sx * w * 0.24, by - h * 0.46); c.stroke()
+    c.set_line_width(1.4); col(c, (0, 0, 0), 0.35)
+    for i in range(7):
+        xx = x - w * 0.36 + i * w * 0.12; c.rectangle(xx, by - h * 0.34, w * 0.08, h * 0.12); c.stroke()
+
+
+def jade_bi(c, x, y, r, rgb=(96, 132, 104)):
+    """Jade disc with a round hole."""
+    rgrad(c, x - r * 0.3, y - r * 0.3, 0, r * 1.5, [(0, mix(rgb, (220, 240, 220), 0.4)), (0.6, rgb), (1, mix(rgb, (0, 0, 0), 0.55))]); c.arc(x, y, r, 0, 6.2832); c.fill()
+    col(c, (5, 8, 10)); c.arc(x, y, r * 0.2, 0, 6.2832); c.fill()
+    col(c, mix(rgb, (230, 245, 230), 0.4), 0.4); c.set_line_width(1.4); c.arc(x, y, r * 0.97, 3.4, 5.2); c.stroke()
+
+
+def jade_cong(c, x, base, w, h, rgb=(96, 132, 104), bands=4):
+    """Jade tube, square outside and banded, with a round collar at each end."""
+    col(c, mix(rgb, (0, 0, 0), 0.3)); c.rectangle(x - w * 0.36, base - h, w * 0.72, h); c.fill()
+    lgrad(c, x - w / 2, 0, x + w / 2, 0, [(0, mix(rgb, (220, 240, 220), 0.35)), (0.5, rgb), (1, mix(rgb, (0, 0, 0), 0.55))]); c.rectangle(x - w / 2, base - h * 0.94, w, h * 0.88); c.fill()
+    line(c, [(x, base - h * 0.94), (x, base - h * 0.06)], mix(rgb, (230, 245, 230), 0.4), 1.6, 0.6)
+    for i in range(bands + 1):
+        y = base - h * 0.94 + h * 0.88 * i / bands; line(c, [(x - w / 2, y), (x + w / 2, y)], (0, 0, 0), 1.6, 0.4)
+        if i < bands:
+            for sx in (-1, 1):
+                col(c, (0, 0, 0), 0.4); c.arc(x + sx * w * 0.22, y + h * 0.88 / bands * 0.45, w * 0.06, 0, 6.2832); c.set_line_width(1.2); c.stroke()
+
+
+def oracle_bone(c, x, y, w, h, kind='scapula', rgb=(150, 140, 116), seed=0, marks=True):
+    """Ox shoulder blade or turtle shell (centre x, y) with rows of invented scratched marks."""
+    c.new_path()
+    if kind == 'scapula':
+        c.move_to(x - w * 0.1, y - h / 2); c.curve_to(x + w * 0.12, y - h * 0.52, x + w * 0.14, y - h * 0.3, x + w * 0.2, y - h * 0.1)
+        c.curve_to(x + w * 0.4, y + h * 0.2, x + w * 0.52, y + h * 0.4, x + w * 0.44, y + h / 2); c.line_to(x - w * 0.46, y + h / 2)
+        c.curve_to(x - w * 0.52, y + h * 0.3, x - w * 0.3, y + h * 0.1, x - w * 0.2, y - h * 0.12); c.curve_to(x - w * 0.14, y - h * 0.3, x - w * 0.2, y - h * 0.46, x - w * 0.1, y - h / 2)
+    else:
+        c.save(); c.translate(x, y); c.scale(w / 2, h / 2); c.arc(0, 0, 1, 0, 6.2832); c.restore()
+    c.close_path(); lgrad(c, x - w / 2, y - h / 2, x + w / 2, y + h / 2, [(0, mix(rgb, (230, 224, 200), 0.3)), (0.5, rgb), (1, mix(rgb, (0, 0, 0), 0.5))]); c.fill_preserve()
+    c.save(); c.clip()
+    if kind != 'scapula':
+        for i in range(1, 4):
+            line(c, [(x - w / 2, y - h / 2 + h * i / 4), (x + w / 2, y - h / 2 + h * i / 4)], (0, 0, 0), 1.2, 0.25)
+        line(c, [(x, y - h / 2), (x, y + h / 2)], (0, 0, 0), 1.2, 0.25)
+    if marks:
+        s = w * 0.055
+        glyphs(c, x - w * 0.26, y - h * 0.02 if kind == 'scapula' else y - h * 0.3, 7, 4 if kind == 'scapula' else 5, s, seed, (30, 22, 14), 0.75, 'cut')
+    r = random.Random(seed)
+    for i in range(3):
+        x0, y0 = x + r.uniform(-w * 0.2, w * 0.2), y + r.uniform(-h * 0.1, h * 0.4)
+        line(c, [(x0, y0), (x0 + r.uniform(-30, 30), y0 + r.uniform(-40, 40)), (x0 + r.uniform(-60, 60), y0 + r.uniform(-70, 70))], (20, 14, 10), 1.1, 0.5)
+    c.restore()
+
+
+def quipu(c, x, y, w, h, n=18, seed=0, rgb=(150, 128, 92)):
+    """Knotted-cord record: a main cord with hanging cords and knots."""
+    r = random.Random(seed)
+    c.new_path(); c.move_to(x, y); c.curve_to(x + w * 0.3, y + h * 0.08, x + w * 0.7, y + h * 0.08, x + w, y); col(c, rgb); c.set_line_width(5); c.stroke()
+    for i in range(n):
+        u = (i + 0.5) / n; xx = x + w * u; y0 = y + h * 0.24 * u * (1 - u) + 2; L = h * r.uniform(0.45, 0.95); sw = r.uniform(-10, 10)
+        cc = mix(rgb, r.choice([(120, 70, 50), (180, 170, 140), (80, 70, 54)]), r.uniform(0, 0.6))
+        c.new_path(); c.move_to(xx, y0); c.curve_to(xx + sw * 0.3, y0 + L * 0.4, xx + sw, y0 + L * 0.7, xx + sw * 0.8, y0 + L); col(c, cc); c.set_line_width(2.4); c.stroke()
+        for k in range(r.randint(1, 4)):
+            v = r.uniform(0.25, 0.92); col(c, mix(cc, (0, 0, 0), 0.3)); c.arc(xx + sw * v * 0.85, y0 + L * v, 3.6, 0, 6.2832); c.fill()
+
+
+def book(c, x, base, w, h, rgb=(60, 44, 36), label=None, lean=0.0):
+    """Upright book spine."""
+    c.save(); c.translate(x, base); c.rotate(math.radians(lean))
+    lgrad(c, -w / 2, 0, w / 2, 0, [(0, mix(rgb, (200, 190, 170), 0.2)), (0.5, rgb), (1, mix(rgb, (0, 0, 0), 0.5))]); c.rectangle(-w / 2, -h, w, h); c.fill()
+    for yy in (0.12, 0.2, 0.8, 0.88):
+        line(c, [(-w / 2, -h * yy), (w / 2, -h * yy)], (150, 126, 80), 1.4, 0.5)
+    if label:
+        c.save(); c.translate(w * 0.16, -h * 0.5); c.rotate(-1.5708); text(c, label, 0, 0, w * 0.42, (170, 150, 104), 0.8, align='c'); c.restore()
+    c.restore()
+
+
+def skyline(c, x0, x1, base, hmax, rgb=(8, 12, 16), seed=0, lights=0.0, lightcol=(200, 160, 90)):
+    """Row of modern tower blocks as a plain silhouette, with optional lit windows."""
+    r = random.Random(seed); x = x0
+    while x < x1:
+        w = r.uniform(26, 70); h = hmax * r.uniform(0.25, 1.0) ** 1.4
+        col(c, rgb); c.rectangle(x, base - h, w - 3, h); c.fill()
+        if lights:
+            for yy in range(int(base - h + 8), int(base - 6), 11):
+                for xx in range(int(x + 5), int(x + w - 8), 9):
+                    if r.random() < lights:
+                        col(c, lightcol, r.uniform(0.3, 0.8)); c.rectangle(xx, yy, 3.5, 4.5); c.fill()
+        x += w
+
+
+def prang(c, x, base, w, h, rgb, tiers=6):
+    """Temple tower shaped like a closed bud, in diminishing tiers."""
+    for i in range(tiers):
+        u0, u1 = i / tiers, (i + 1) / tiers
+        w0 = w * (1 - u0 ** 1.5) + w * 0.06; w1 = w * (1 - u1 ** 1.5) + w * 0.04; y0 = base - h * u0; y1 = base - h * u1
+        lgrad(c, x - w0 / 2, 0, x + w0 / 2, 0, [(0, mix(rgb, (220, 214, 196), 0.2)), (0.45, rgb), (1, mix(rgb, (0, 0, 0), 0.6))])
+        poly(c, [(x - w0 / 2, y0), (x - w1 / 2 - w * 0.02, y1), (x + w1 / 2 + w * 0.02, y1), (x + w0 / 2, y0)]); c.fill()
+        line(c, [(x - w0 / 2, y0), (x + w0 / 2, y0)], (0, 0, 0), 1.2, 0.3)
+
+
+def bars(c, x, base, items, w=90, gap=60, hmax=400, rgb=(120, 150, 150), size=22, vmax=None):
+    """Simple bar chart.  items = [(label, value, caption or None, rgb or None)]."""
+    vmax = vmax or max(v for _, v, _, _ in items)
+    for i, (lab, v, cap, cc) in enumerate(items):
+        xx = x + i * (w + gap); h = max(3, hmax * v / vmax); cc = cc or rgb
+        lgrad(c, 0, base - h, 0, base, [(0, cc), (1, mix(cc, (0, 0, 0), 0.5))]); c.rectangle(xx, base - h, w, h); c.fill()
+        text(c, lab, xx + w / 2, base + 34, size, (170, 174, 160), 0.85, align='c', italic=True)
+        if cap:
+            text(c, cap, xx + w / 2, base - h - 14, size, TEXT, 0.9, align='c')
+
+
+def tick(c, x, y, s=16, ok=True, rgb=None):
+    """Small check mark or cross for comparison lists."""
+    rgb = rgb or ((150, 190, 150) if ok else (190, 130, 110))
+    if ok:
+        line(c, [(x - s * 0.5, y), (x - s * 0.1, y + s * 0.45), (x + s * 0.6, y - s * 0.5)], rgb, 3, 0.9)
+    else:
+        line(c, [(x - s * 0.45, y - s * 0.45), (x + s * 0.45, y + s * 0.45)], rgb, 3, 0.9); line(c, [(x + s * 0.45, y - s * 0.45), (x - s * 0.45, y + s * 0.45)], rgb, 3, 0.9)
+
+
+def globe(c, x, y, r, sea=(10, 26, 44), land=(26, 46, 44), seed=0, lights=0, lightcol=(214, 170, 96)):
+    """Plain dim planet: shaded disc with a few soft land shapes and optional points of light."""
+    rnd = random.Random(seed)
+    halo(c, x, y, r * 1.5, (60, 110, 150), 0.22)
+    c.save(); c.arc(x, y, r, 0, 6.2832); c.clip()
+    rgrad(c, x - r * 0.35, y - r * 0.35, 0, r * 1.7, [(0, mix(sea, (90, 140, 170), 0.35)), (0.55, sea), (1, (2, 5, 10))]); c.paint()
+    cen = []
+    for i in range(7):
+        a, d = rnd.uniform(0, 6.28), rnd.uniform(0, 0.75) * r; cx, cy = x + d * math.cos(a), y + d * math.sin(a); cen.append((cx, cy))
+        blob(c, [(cx + rnd.uniform(0.12, 0.34) * r * math.cos(t * 1.05), cy + rnd.uniform(0.1, 0.26) * r * math.sin(t * 1.05)) for t in range(6)], land, 0.85)
+    for i in range(lights):
+        cx, cy = rnd.choice(cen); px, py = cx + rnd.gauss(0, r * 0.11), cy + rnd.gauss(0, r * 0.08)
+        col(c, lightcol, rnd.uniform(0.4, 0.95)); c.arc(px, py, rnd.uniform(0.8, 2.2), 0, 6.2832); c.fill()
+    rgrad(c, x + r * 0.5, y + r * 0.45, r * 0.2, r * 1.5, [(0, (0, 0, 0), 0.0), (1, (0, 0, 0), 0.75)]); c.paint()
+    c.restore()
+    return cen

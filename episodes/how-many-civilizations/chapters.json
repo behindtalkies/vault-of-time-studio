@@ -1,0 +1,90 @@
+{
+ "file": "how-many-civilizations-full-64k-mono.mp3",
+ "total_seconds": 5291.912,
+ "chapters": [
+  {
+   "chapter": 0,
+   "title": "Opening",
+   "start_seconds": 1.0,
+   "duration_seconds": 88.488,
+   "timecode": "0:00:01"
+  },
+  {
+   "chapter": 1,
+   "title": "What counts as a civilization?",
+   "start_seconds": 92.488,
+   "duration_seconds": 370.601,
+   "timecode": "0:01:32"
+  },
+  {
+   "chapter": 2,
+   "title": "Before the line: Göbekli Tepe and Jericho",
+   "start_seconds": 466.089,
+   "duration_seconds": 462.134,
+   "timecode": "0:07:46"
+  },
+  {
+   "chapter": 3,
+   "title": "The town with no streets",
+   "start_seconds": 931.223,
+   "duration_seconds": 430.31,
+   "timecode": "0:15:31"
+  },
+  {
+   "chapter": 4,
+   "title": "Uruk and the first city",
+   "start_seconds": 1364.534,
+   "duration_seconds": 432.921,
+   "timecode": "0:22:44"
+  },
+  {
+   "chapter": 5,
+   "title": "Egypt and the Indus",
+   "start_seconds": 1800.455,
+   "duration_seconds": 465.171,
+   "timecode": "0:30:00"
+  },
+  {
+   "chapter": 6,
+   "title": "China",
+   "start_seconds": 2268.625,
+   "duration_seconds": 435.274,
+   "timecode": "0:37:48"
+  },
+  {
+   "chapter": 7,
+   "title": "The Americas: Caral and the Olmec",
+   "start_seconds": 2706.9,
+   "duration_seconds": 487.06,
+   "timecode": "0:45:06"
+  },
+  {
+   "chapter": 8,
+   "title": "The counters",
+   "start_seconds": 3196.96,
+   "duration_seconds": 539.107,
+   "timecode": "0:53:16"
+  },
+  {
+   "chapter": 9,
+   "title": "The ones that rose and fell",
+   "start_seconds": 3739.067,
+   "duration_seconds": 526.814,
+   "timecode": "1:02:19"
+  },
+  {
+   "chapter": 10,
+   "title": "The Silurian question",
+   "start_seconds": 4268.881,
+   "duration_seconds": 515.28,
+   "timecode": "1:11:08"
+  },
+  {
+   "chapter": 11,
+   "title": "Where we sit: the honest count",
+   "start_seconds": 4787.161,
+   "duration_seconds": 501.709,
+   "timecode": "1:19:47"
+  }
+ ]
+}
