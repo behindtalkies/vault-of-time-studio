@@ -1,97 +1,97 @@
 {
  "file": "younger-dryas-full-64k-mono.mp3",
- "total_seconds": 5514.136,
+ "total_seconds": 5608.879,
  "chapters": [
   {
    "chapter": 0,
    "title": "Opening",
-   "start_seconds": 0.0,
-   "duration_seconds": 28.238,
-   "timecode": "0:00:00"
+   "start_seconds": 1.0,
+   "duration_seconds": 120.497,
+   "timecode": "0:00:01"
   },
   {
    "chapter": 1,
    "title": "The World Wakes from the Ice",
-   "start_seconds": 31.203,
+   "start_seconds": 124.497,
    "duration_seconds": 397.976,
-   "timecode": "0:00:31"
+   "timecode": "0:02:04"
   },
   {
    "chapter": 2,
    "title": "A Flower in the Clay",
-   "start_seconds": 432.141,
+   "start_seconds": 525.435,
    "duration_seconds": 414.903,
-   "timecode": "0:07:12"
+   "timecode": "0:08:45"
   },
   {
    "chapter": 3,
    "title": "Reading the Ice",
-   "start_seconds": 850.011,
+   "start_seconds": 943.305,
    "duration_seconds": 424.516,
-   "timecode": "0:14:10"
+   "timecode": "0:15:43"
   },
   {
    "chapter": 4,
    "title": "Lake Mud, Pollen and Cave Stone",
-   "start_seconds": 1277.478,
+   "start_seconds": 1370.772,
    "duration_seconds": 410.201,
-   "timecode": "0:21:17"
+   "timecode": "0:22:50"
   },
   {
    "chapter": 5,
    "title": "The Cold Returns",
-   "start_seconds": 1690.632,
+   "start_seconds": 1783.926,
    "duration_seconds": 392.02,
-   "timecode": "0:28:10"
+   "timecode": "0:29:43"
   },
   {
    "chapter": 6,
    "title": "The Great Lake and the Atlantic Current",
-   "start_seconds": 2085.604,
+   "start_seconds": 2178.898,
    "duration_seconds": 494.838,
-   "timecode": "0:34:45"
+   "timecode": "0:36:18"
   },
   {
    "chapter": 7,
    "title": "The Comet Hypothesis",
-   "start_seconds": 2583.394,
+   "start_seconds": 2676.689,
    "duration_seconds": 453.224,
-   "timecode": "0:43:03"
+   "timecode": "0:44:36"
   },
   {
    "chapter": 8,
    "title": "Weighing the Comet",
-   "start_seconds": 3039.579,
+   "start_seconds": 3132.873,
    "duration_seconds": 442.802,
-   "timecode": "0:50:39"
+   "timecode": "0:52:12"
   },
   {
    "chapter": 9,
    "title": "The Last of the Giants",
-   "start_seconds": 3485.331,
+   "start_seconds": 3578.625,
    "duration_seconds": 517.904,
-   "timecode": "0:58:05"
+   "timecode": "0:59:38"
   },
   {
    "chapter": 10,
    "title": "The People of the Fluted Point",
-   "start_seconds": 4006.191,
+   "start_seconds": 4099.485,
    "duration_seconds": 471.327,
-   "timecode": "1:06:46"
+   "timecode": "1:08:19"
   },
   {
    "chapter": 11,
    "title": "Living Through the Cold",
-   "start_seconds": 4480.492,
+   "start_seconds": 4573.786,
    "duration_seconds": 514.795,
-   "timecode": "1:14:40"
+   "timecode": "1:16:13"
   },
   {
    "chapter": 12,
    "title": "The Sudden Spring",
-   "start_seconds": 4998.243,
+   "start_seconds": 5091.537,
    "duration_seconds": 515.892,
-   "timecode": "1:23:18"
+   "timecode": "1:24:51"
   }
  ]
 }
