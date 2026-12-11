@@ -32,6 +32,7 @@ permissions:
   contents: write
 jobs:
   plan:
+    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'Remove render request')
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
@@ -60,7 +61,7 @@ jobs:
               cfg = dict(episode=os.environ['IN_EP'], title=os.environ.get('IN_TITLE') or os.environ['IN_EP'],
                          jobs=os.environ.get('IN_JOBS') or 20, fps=os.environ.get('IN_FPS') or 30, crf=os.environ.get('IN_CRF') or 23)
           else:
-              ch = subprocess.run(['git', 'diff', '--name-only', 'HEAD~1', 'HEAD'], capture_output=True, text=True).stdout.split()
+              ch = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=AM', 'HEAD~1', 'HEAD'], capture_output=True, text=True).stdout.split()
               f = [x for x in ch if x.endswith('/render.json')][0]
               cfg = json.load(open(f))
           ep = cfg['episode']; title = cfg.get('title') or ep
