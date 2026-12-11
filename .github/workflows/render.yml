@@ -1,0 +1,98 @@
+name: Render episode
+# Started by hand (Actions tab > Render episode > Run workflow) or through the REST API.
+# Renders episodes/<episode> in parallel pieces, joins them, adds the narration untouched,
+# and attaches the finished MP4 to the GitHub release "ep-<episode>" (the release must already
+# hold <episode>-full-64k-mono.mp3). Nothing large is ever committed to the repository.
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: Folder name under episodes/
+        required: true
+      title:
+        description: File name of the finished video (without .mp4)
+        required: true
+      jobs:
+        description: Parallel machines (each renders 2 pieces)
+        required: true
+        default: "20"
+      fps:
+        description: Frames per second (24 or 30)
+        required: true
+        default: "30"
+      crf:
+        description: Quality (lower is better and bigger; 22-24 is right for YouTube)
+        required: true
+        default: "23"
+permissions:
+  contents: write
+concurrency:
+  group: render-${{ inputs.episode }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: echo "matrix=$(python3 -c "import json;print(json.dumps(list(range(int('${{ inputs.jobs }}')))))")" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      FPS: ${{ inputs.fps }}
+      CRF: ${{ inputs.crf }}
+      PRESET: medium
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-cairo python3-opencv python3-numpy
+          mkdir -p ~/.fonts && cp engine/fonts/* ~/.fonts/ && fc-cache -f
+      - name: Render two pieces in parallel
+        run: |
+          J=${{ inputs.jobs }}; K=${{ matrix.job }}; N=$((J*2))
+          for p in $((K*2)) $((K*2+1)); do
+            /usr/bin/python3 engine/video.py "episodes/${{ inputs.episode }}" chunk "$p" "$N" chunks &
+          done
+          wait
+          ls -la chunks
+          [ "$(ls chunks/chunk_*.mp4 | wc -l)" -eq 2 ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piece-${{ matrix.job }}
+          path: chunks/chunk_*.mp4
+          retention-days: 1
+  stitch:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: piece-*
+          path: chunks
+          merge-multiple: true
+      - name: Get the narration from the release
+        run: gh release download "ep-${{ inputs.episode }}" --pattern "*-full-64k-mono.mp3" --dir "episodes/${{ inputs.episode }}"
+      - name: Join and add the narration (audio copied untouched)
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          engine/stitch.sh "episodes/${{ inputs.episode }}" chunks "${{ inputs.title }}.mp4" "$(( ${{ inputs.jobs }} * 2 ))"
+      - name: Attach the video to the release
+        run: gh release upload "ep-${{ inputs.episode }}" "${{ inputs.title }}.mp4" --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-check-${{ inputs.episode }}
+          path: episodes/${{ inputs.episode }}/render-check
+          retention-days: 7

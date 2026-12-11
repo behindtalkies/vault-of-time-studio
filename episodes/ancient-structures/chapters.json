@@ -1,0 +1,90 @@
+{
+ "file": "ancient-structures-full-64k-mono.mp3",
+ "total_seconds": 5181.24,
+ "chapters": [
+  {
+   "chapter": 0,
+   "title": "Welcome",
+   "start_seconds": 1.0,
+   "duration_seconds": 30.16,
+   "timecode": "0:00:01"
+  },
+  {
+   "chapter": 1,
+   "title": "Göbekli Tepe",
+   "start_seconds": 35.16,
+   "duration_seconds": 463.52,
+   "timecode": "0:00:35"
+  },
+  {
+   "chapter": 2,
+   "title": "Stonehenge",
+   "start_seconds": 502.68,
+   "duration_seconds": 461.84,
+   "timecode": "0:08:22"
+  },
+  {
+   "chapter": 3,
+   "title": "The Great Pyramid",
+   "start_seconds": 968.52,
+   "duration_seconds": 427.88,
+   "timecode": "0:16:08"
+  },
+  {
+   "chapter": 4,
+   "title": "Derinkuyu",
+   "start_seconds": 1400.4,
+   "duration_seconds": 454.88,
+   "timecode": "0:23:20"
+  },
+  {
+   "chapter": 5,
+   "title": "The Nazca Lines",
+   "start_seconds": 1859.28,
+   "duration_seconds": 471.52,
+   "timecode": "0:30:59"
+  },
+  {
+   "chapter": 6,
+   "title": "The water of Petra",
+   "start_seconds": 2334.8,
+   "duration_seconds": 444.08,
+   "timecode": "0:38:54"
+  },
+  {
+   "chapter": 7,
+   "title": "The stones of Baalbek",
+   "start_seconds": 2782.88,
+   "duration_seconds": 452.88,
+   "timecode": "0:46:22"
+  },
+  {
+   "chapter": 8,
+   "title": "The Pantheon and Roman concrete",
+   "start_seconds": 3239.76,
+   "duration_seconds": 486.8,
+   "timecode": "0:53:59"
+  },
+  {
+   "chapter": 9,
+   "title": "The moai of Rapa Nui",
+   "start_seconds": 3730.56,
+   "duration_seconds": 489.36,
+   "timecode": "1:02:10"
+  },
+  {
+   "chapter": 10,
+   "title": "The walls of Sacsayhuamán",
+   "start_seconds": 4223.92,
+   "duration_seconds": 474.16,
+   "timecode": "1:10:23"
+  },
+  {
+   "chapter": 11,
+   "title": "What the builders shared",
+   "start_seconds": 4702.08,
+   "duration_seconds": 476.16,
+   "timecode": "1:18:22"
+  }
+ ]
+}

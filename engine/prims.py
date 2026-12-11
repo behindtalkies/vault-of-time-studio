@@ -1,0 +1,754 @@
+"""Drawing primitives (cairo) for the sleep-history scenes.  Design coords: the frame is
+0..1920 x 0..1080; every layer should be painted out to X0..X1, Y0..Y1 for parallax."""
+import math, random, json, os
+import cairo, numpy as np, cv2
+
+X0, X1, Y0, Y1 = -480, 2400, -270, 1350
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEXT = (190, 188, 172)
+
+
+def col(c, rgb, a=1.0):
+    c.set_source_rgba(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, a)
+
+
+def mix(a, b, t):
+    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+
+
+def lgrad(c, x0, y0, x1, y1, stops):
+    g = cairo.LinearGradient(x0, y0, x1, y1)
+    for s in stops:
+        o, rgb = s[0], s[1]
+        a = s[2] if len(s) > 2 else 1.0
+        g.add_color_stop_rgba(o, rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, a)
+    c.set_source(g)
+
+
+def rgrad(c, x, y, r0, r1, stops):
+    g = cairo.RadialGradient(x, y, r0, x, y, r1)
+    for s in stops:
+        o, rgb = s[0], s[1]
+        a = s[2] if len(s) > 2 else 1.0
+        g.add_color_stop_rgba(o, rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, a)
+    c.set_source(g)
+
+
+def poly(c, pts, close=True):
+    c.move_to(*pts[0])
+    for p in pts[1:]:
+        c.line_to(*p)
+    if close:
+        c.close_path()
+
+
+def fillp(c, pts, rgb, a=1.0):
+    poly(c, pts); col(c, rgb, a); c.fill()
+
+
+def line(c, pts, rgb, w=2, a=1.0, dash=None):
+    poly(c, pts, False); col(c, rgb, a); c.set_line_width(w)
+    if dash:
+        c.set_dash(dash)
+    c.stroke(); c.set_dash([])
+
+
+def sky(c, top, bot, yh=760, mid=None):
+    stops = [(0, top), (1, bot)] if mid is None else [(0, top), (0.55, mid), (1, bot)]
+    lgrad(c, 0, Y0, 0, yh, stops)
+    c.rectangle(X0, Y0, X1 - X0, Y1 - Y0); c.fill()
+
+
+def halo(c, x, y, r, rgb, a=0.5):
+    rgrad(c, x, y, 0, r, [(0, rgb, a), (0.4, rgb, a * 0.35), (1, rgb, 0)])
+    c.arc(x, y, r, 0, 6.2832); c.fill()
+
+
+def moon(c, x, y, r, rgb=(176, 182, 170), crescent=0.0, dark=(20, 30, 42)):
+    halo(c, x, y, r * 7, rgb, 0.16)
+    halo(c, x, y, r * 2.4, rgb, 0.22)
+    c.save(); c.arc(x, y, r, 0, 6.2832); c.clip()
+    col(c, rgb); c.paint()
+    col(c, mix(rgb, (120, 130, 130), 0.5), 0.35)
+    for (dx, dy, rr) in [(-0.3, -0.2, 0.22), (0.25, 0.3, 0.3), (0.1, -0.45, 0.14), (-0.4, 0.4, 0.16)]:
+        c.arc(x + dx * r, y + dy * r, rr * r, 0, 6.2832); c.fill()
+    if crescent:
+        col(c, dark); c.arc(x + crescent * r * 2, y - r * 0.15, r * 1.05, 0, 6.2832); c.fill()
+    c.restore()
+
+
+def prof(seed, amp, freq=1 / 700.0, jag=0.0):
+    rnd = random.Random(seed)
+    ph = [rnd.uniform(0, 6.28) for _ in range(6)]
+    jr = random.Random(seed + 1)
+    jt = [jr.uniform(-1, 1) for _ in range(400)]
+
+    def f(x):
+        v = 0.0
+        for k in range(5):
+            v += (amp / (1.8 ** k)) * math.sin(x * freq * (1.93 ** k) + ph[k])
+        if jag:
+            i = (x - X0) / 14.0
+            i0 = int(i) % 399
+            v += jag * (jt[i0] + (jt[i0 + 1] - jt[i0]) * (i - int(i)))
+        return v
+    return f
+
+
+def ridge(c, y, amp, seed, rgb, rgb2=None, freq=1 / 700.0, jag=0.0, bottom=Y1, step=14, a=1.0):
+    """Mountain / hill silhouette filled down to `bottom`. Returns height function y(x)."""
+    f = prof(seed, amp, freq, jag)
+    pts = [(x, y + f(x)) for x in range(X0, X1 + step, step)]
+    c.move_to(X0, bottom)
+    for p in pts:
+        c.line_to(*p)
+    c.line_to(X1, bottom); c.close_path()
+    if rgb2 is None:
+        col(c, rgb, a)
+    else:
+        lgrad(c, 0, y - amp, 0, bottom, [(0, rgb, a), (1, rgb2, a)])
+    c.fill()
+    return lambda x: y + f(x)
+
+
+def ground(c, y, rgb, rgb2=None, bottom=Y1):
+    if rgb2 is None:
+        col(c, rgb)
+    else:
+        lgrad(c, 0, y, 0, bottom, [(0, rgb), (1, rgb2)])
+    c.rectangle(X0, y, X1 - X0, bottom - y); c.fill()
+
+
+def speckle(c, x0, y0, x1, y1, n, rgb, a=0.15, rmax=2.0, seed=0):
+    r = random.Random(seed)
+    for _ in range(n):
+        col(c, rgb, a * r.uniform(0.4, 1))
+        c.arc(r.uniform(x0, x1), r.uniform(y0, y1), r.uniform(0.6, rmax), 0, 6.2832); c.fill()
+
+
+def pebbles(c, x0, y0, x1, y1, n, rgb, seed=0, smin=3, smax=10, a=1.0):
+    r = random.Random(seed)
+    for _ in range(n):
+        x, y = r.uniform(x0, x1), r.uniform(y0, y1)
+        k = (y - y0) / max(1, (y1 - y0))
+        s = r.uniform(smin, smax) * (0.5 + 0.8 * k)
+        c.save(); c.translate(x, y); c.scale(1, 0.55)
+        col(c, mix(rgb, (0, 0, 0), r.uniform(0, 0.35)), a); c.arc(0, 0, s, 0, 6.2832); c.fill()
+        col(c, mix(rgb, (150, 160, 160), 0.25), a * 0.5); c.arc(-s * 0.2, -s * 0.3, s * 0.5, 0, 6.2832); c.fill()
+        c.restore()
+
+
+def stone(c, pts, rgb, seed=0, lit=0.3, tex=True, edge=True, shade=0.35):
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    bx0, bx1, by0, by1 = min(xs), max(xs), min(ys), max(ys)
+    hi = mix(rgb, (168, 180, 178), lit)
+    lo = mix(rgb, (4, 8, 12), shade)
+    poly(c, pts)
+    lgrad(c, bx0, by0, bx1 * 0.6 + bx0 * 0.4, by1, [(0, hi), (0.45, rgb), (1, lo)])
+    c.fill()
+    if tex:
+        c.save(); poly(c, pts); c.clip()
+        area = (bx1 - bx0) * (by1 - by0)
+        n = int(min(260, area / 700))
+        speckle(c, bx0, by0, bx1, by1, n, lo, 0.35, 2.4, seed)
+        speckle(c, bx0, by0, bx1, by1, n // 2, hi, 0.25, 1.8, seed + 5)
+        c.restore()
+    if edge:
+        ar = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+        sg = 1 if ar > 0 else -1
+        c.set_line_width(1.6)
+        for i in range(len(pts)):
+            a, b = pts[i], pts[(i + 1) % len(pts)]
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            l = math.hypot(dx, dy) or 1
+            nx, ny = sg * dy / l, -sg * dx / l
+            d = nx * -0.55 + ny * -0.83
+            if d > 0.1:
+                col(c, mix(hi, (215, 225, 220), 0.35), 0.55 * d)
+            else:
+                col(c, (2, 4, 8), 0.5)
+            c.move_to(*a); c.line_to(*b); c.stroke()
+
+
+def block(c, x, y, w, h, rgb, seed=0, j=0.03, **kw):
+    r = random.Random(seed)
+    m = j * min(w, h)
+    pts = [(x + r.uniform(-m, m), y + r.uniform(-m, m)), (x + w + r.uniform(-m, m), y + r.uniform(-m, m)),
+           (x + w + r.uniform(-m, m), y + h + r.uniform(-m, m)), (x + r.uniform(-m, m), y + h + r.uniform(-m, m))]
+    stone(c, pts, rgb, seed, **kw)
+    return pts
+
+
+def boulder(c, cx, cy, w, h, rgb, seed=0, n=9, **kw):
+    r = random.Random(seed)
+    pts = []
+    for i in range(n):
+        a = 6.2832 * i / n
+        k = r.uniform(0.82, 1.08)
+        pts.append((cx + math.cos(a) * w / 2 * k, cy + math.sin(a) * h / 2 * k))
+    stone(c, pts, rgb, seed, **kw)
+    return pts
+
+
+def coursed(c, x, y, w, h, rowh, rgb, seed=0, lmin=1.4, lmax=3.0, gap=1.5, var=0.12):
+    """Wall of squared blocks in level courses."""
+    r = random.Random(seed)
+    col(c, (4, 7, 10)); c.rectangle(x, y, w, h); c.fill()
+    yy = y
+    while yy < y + h - 1:
+        rh = min(rowh * r.uniform(0.9, 1.1), y + h - yy)
+        xx = x - r.uniform(0, rowh)
+        while xx < x + w:
+            bw = rh * r.uniform(lmin, lmax)
+            a, b = max(xx, x), min(xx + bw, x + w)
+            if b - a > 3:
+                block(c, a + gap / 2, yy + gap / 2, b - a - gap, rh - gap, mix(rgb, (0, 0, 0), r.uniform(0, var)),
+                      r.randint(0, 9999), j=0.0, lit=0.22)
+            xx += bw
+        yy += rh
+
+
+def polywall(c, x, y, w, h, cell, rgb, seed=0, grow=0.9, gap=1.6, lit=0.28):
+    """Wall of irregular, tightly fitted many-sided blocks (larger toward the base)."""
+    r = random.Random(seed)
+    m = int(400 + cell * 8)
+    sub = cv2.Subdiv2D((int(x - m), int(y - m), int(w + 2 * m), int(h + 2 * m)))
+    yy = y - cell
+    row = 0
+    while yy < y + h + cell * 2:
+        k = 1 + grow * max(0, (yy - y)) / h
+        cs = cell * k
+        xx = x - cs * 2 + (cs / 2 if row % 2 else 0)
+        while xx < x + w + cs * 2:
+            px = xx + r.uniform(-0.3, 0.3) * cs
+            py = yy + r.uniform(-0.28, 0.28) * cs
+            if x - m + 2 < px < x + w + m - 2 and y - m + 2 < py < y + h + m - 2:
+                sub.insert((float(px), float(py)))
+            xx += cs * r.uniform(0.85, 1.5)
+        yy += cs * 0.82
+        row += 1
+    facets, centers = sub.getVoronoiFacetList([])
+    c.save(); c.rectangle(x, y, w, h); c.clip()
+    col(c, (3, 6, 9)); c.paint()
+    for f in facets:
+        pts = [(float(p[0]), float(p[1])) for p in f]
+        if len(pts) < 3:
+            continue
+        cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+        if cx < x - cell * 7 or cx > x + w + cell * 7 or cy < y - cell * 7 or cy > y + h + cell * 7:
+            continue
+        ins = []
+        for p in pts:
+            d = math.hypot(p[0] - cx, p[1] - cy) or 1
+            ins.append((p[0] - (p[0] - cx) / d * gap, p[1] - (p[1] - cy) / d * gap))
+        stone(c, ins, mix(rgb, (0, 0, 0), r.uniform(0, 0.16)), r.randint(0, 99999), lit=lit, shade=0.45)
+    c.restore()
+
+
+def figure(c, x, base, h, rgb=(10, 14, 18), pose='stand', flip=False, a=1.0):
+    """Tiny generic human silhouette (no identifiable features)."""
+    c.save(); c.translate(x, base)
+    if flip:
+        c.scale(-1, 1)
+    lean = {'pull': 0.38, 'push': -0.3, 'walk': 0.06, 'bend': 0.0, 'carry': 0.05}.get(pose, 0.0)
+    c.transform(cairo.Matrix(1, 0, -lean, 1, 0, 0))
+    col(c, rgb, a)
+    c.set_line_width(max(1.2, h * 0.085)); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    # legs
+    sp = 0.12 if pose in ('stand',) else 0.2
+    c.move_to(-h * 0.03, -h * 0.47); c.line_to(-h * sp, 0); c.stroke()
+    c.move_to(h * 0.03, -h * 0.47); c.line_to(h * sp, 0); c.stroke()
+    if pose == 'bend':
+        c.move_to(0, -h * 0.47); c.line_to(h * 0.3, -h * 0.62); c.set_line_width(h * 0.2); c.stroke()
+        c.arc(h * 0.4, -h * 0.66, h * 0.085, 0, 6.2832); c.fill()
+        c.set_line_width(max(1.2, h * 0.07)); c.move_to(h * 0.3, -h * 0.6); c.line_to(h * 0.36, -h * 0.2); c.stroke()
+    else:
+        c.move_to(0, -h * 0.45); c.line_to(0, -h * 0.76); c.set_line_width(h * 0.21); c.stroke()
+        c.arc(0, -h * 0.9, h * 0.088, 0, 6.2832); c.fill()
+        c.set_line_width(max(1.2, h * 0.07))
+        if pose == 'pull':
+            c.move_to(0, -h * 0.74); c.line_to(-h * 0.34, -h * 0.6); c.stroke()
+        elif pose == 'push':
+            c.move_to(0, -h * 0.74); c.line_to(h * 0.34, -h * 0.66); c.stroke()
+        elif pose == 'carry':
+            c.move_to(0, -h * 0.76); c.line_to(h * 0.14, -h * 0.98); c.stroke()
+            c.rectangle(-h * 0.14, -h * 1.12, h * 0.34, h * 0.14); c.fill()
+        else:
+            c.move_to(0, -h * 0.74); c.line_to(h * 0.1, -h * 0.48); c.stroke()
+    c.restore()
+
+
+def crowd(c, pts, h, rgb=(10, 14, 18), pose='stand', seed=0, flip=False):
+    r = random.Random(seed)
+    for (x, y) in pts:
+        figure(c, x, y, h * r.uniform(0.9, 1.08), rgb, pose, flip)
+
+
+def fire(c, x, y, s=10):
+    """Small ember heap (the moving glow is added with Scene.glow)."""
+    col(c, (30, 20, 14)); c.save(); c.translate(x, y); c.scale(1, 0.45); c.arc(0, 0, s, 0, 6.2832); c.fill(); c.restore()
+    for dx, hh, cl in [(-0.3, 0.9, (150, 80, 36)), (0.25, 0.7, (160, 96, 44)), (0, 1.25, (172, 112, 54))]:
+        col(c, cl, 0.9)
+        c.move_to(x + (dx - 0.28) * s, y); c.curve_to(x + (dx - 0.3) * s, y - hh * s * 0.6, x + dx * s, y - hh * s * 0.7, x + dx * s, y - hh * s)
+        c.curve_to(x + dx * s, y - hh * s * 0.6, x + (dx + 0.32) * s, y - hh * s * 0.5, x + (dx + 0.28) * s, y); c.fill()
+
+
+def campfire(S, c, x, y, depth, s=10, r=150, strength=0.42):
+    fire(c, x, y, s)
+    S.glow(x, y - s * 0.4, r, (190, 110, 50), depth, strength=strength, flicker=0.22)
+
+
+def lamp(S, x, y, depth, r=110, strength=0.38, color=(190, 125, 60), flicker=0.14):
+    S.glow(x, y, r, color, depth, strength=strength, flicker=flicker)
+
+
+def hut(c, x, base, w, h, rgb, roof=None, door=True):
+    roof = roof or mix(rgb, (0, 0, 0), 0.3)
+    fillp(c, [(x - w / 2, base), (x - w / 2, base - h * 0.5), (x + w / 2, base - h * 0.5), (x + w / 2, base)], rgb)
+    fillp(c, [(x - w * 0.62, base - h * 0.48), (x, base - h), (x + w * 0.62, base - h * 0.48)], roof)
+    if door:
+        col(c, (6, 8, 10)); c.rectangle(x - w * 0.08, base - h * 0.3, w * 0.16, h * 0.3); c.fill()
+
+
+def tent(c, x, base, w, h, rgb):
+    fillp(c, [(x - w / 2, base), (x, base - h), (x + w / 2, base)], rgb)
+    fillp(c, [(x - w * 0.08, base), (x, base - h * 0.55), (x + w * 0.08, base)], (6, 8, 10))
+
+
+def grass(c, x0, x1, y, n, rgb, hmax=16, seed=0, a=0.8, yj=10):
+    r = random.Random(seed)
+    c.set_line_width(1.3)
+    for _ in range(n):
+        x = r.uniform(x0, x1); yy = y + r.uniform(-yj, yj); hh = r.uniform(0.3, 1) * hmax
+        col(c, mix(rgb, (0, 0, 0), r.uniform(0, 0.4)), a)
+        c.move_to(x, yy); c.curve_to(x, yy - hh * 0.5, x + r.uniform(-4, 4), yy - hh * 0.8, x + r.uniform(-7, 7), yy - hh); c.stroke()
+
+
+def tpillar(c, x, base, h, w, rgb, seed=0):
+    block(c, x - w / 2, base - h * 0.82, w, h * 0.82, rgb, seed, j=0.02)
+    block(c, x - w * 1.05, base - h, w * 2.1, h * 0.2, mix(rgb, (200, 205, 200), 0.06), seed + 1, j=0.04)
+
+
+def trilithon(c, x, base, w, h, rgb, seed=0, t=None):
+    t = t or w * 0.3
+    block(c, x - w / 2, base - h, t, h, rgb, seed, j=0.05)
+    block(c, x + w / 2 - t, base - h, t, h, rgb, seed + 1, j=0.05)
+    block(c, x - w / 2 - t * 0.12, base - h - t * 0.62, w + t * 0.24, t * 0.62, mix(rgb, (200, 205, 200), 0.05), seed + 2, j=0.05)
+
+
+def pyramid(c, cx, base, w, h, lit, dark, steps=0, off=0.2, seed=0):
+    """Pyramid seen toward a corner: lit face on the left, shaded face on the right."""
+    L, R = (cx - w / 2, base), (cx + w / 2, base)
+    C = (cx + w * off, base + h * 0.035)
+    A = (cx + w * off * 0.25, base - h)
+    poly(c, [L, C, A]); lgrad(c, L[0], base, A[0], A[1], [(0, mix(lit, (0, 0, 0), 0.25)), (1, lit)]); c.fill()
+    poly(c, [C, R, A]); lgrad(c, R[0], base, A[0], A[1], [(0, mix(dark, (0, 0, 0), 0.3)), (1, dark)]); c.fill()
+    if steps:
+        lp = lambda p, q, u: (p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u)
+        c.set_line_width(1.1)
+        for i in range(1, steps):
+            u = i / steps
+            col(c, (0, 0, 0), 0.28); c.move_to(*lp(L, A, u)); c.line_to(*lp(C, A, u)); c.line_to(*lp(R, A, u)); c.stroke()
+    line(c, [C, A], mix(lit, (220, 225, 215), 0.2), 1.4, 0.5)
+    return L, C, R, A
+
+
+def column(c, x, base, w, h, rgb, seed=0, cap=True):
+    lgrad(c, x - w / 2, 0, x + w / 2, 0, [(0, mix(rgb, (200, 210, 205), 0.25)), (0.4, rgb), (1, mix(rgb, (0, 0, 0), 0.5))])
+    c.rectangle(x - w / 2, base - h, w, h); c.fill()
+    c.set_line_width(1); col(c, (0, 0, 0), 0.18)
+    for i in range(1, 5):
+        c.move_to(x - w / 2 + w * i / 5, base - h); c.line_to(x - w / 2 + w * i / 5, base); c.stroke()
+    if cap:
+        block(c, x - w * 0.72, base - h - w * 0.32, w * 1.44, w * 0.32, rgb, seed, j=0.0, tex=False)
+        block(c, x - w * 0.66, base - w * 0.22, w * 1.32, w * 0.22, rgb, seed + 1, j=0.0, tex=False)
+
+
+def moai(c, x, base, h, rgb, seed=0, pukao=False, eyes=False, lean=0.0, wide=1.0):
+    """Stylised moai (ancestor statue): long head, heavy brow, torso."""
+    c.save(); c.translate(x, base); c.rotate(math.radians(lean)); c.translate(-x, -base)
+    w = h * 0.36 * wide
+    body = [(x - w * 0.62, base), (x - w * 0.56, base - h * 0.5), (x - w * 0.42, base - h * 0.56), (x - w * 0.44, base - h * 0.93),
+            (x - w * 0.3, base - h), (x + w * 0.3, base - h), (x + w * 0.44, base - h * 0.93), (x + w * 0.42, base - h * 0.56),
+            (x + w * 0.56, base - h * 0.5), (x + w * 0.62, base)]
+    stone(c, body, rgb, seed, lit=0.3)
+    dk = mix(rgb, (0, 0, 0), 0.6)
+    # brow, nose, mouth, ear lines
+    fillp(c, [(x - w * 0.4, base - h * 0.86), (x + w * 0.4, base - h * 0.86), (x + w * 0.36, base - h * 0.81), (x - w * 0.36, base - h * 0.81)], dk, 0.75)
+    fillp(c, [(x - w * 0.07, base - h * 0.84), (x + w * 0.07, base - h * 0.84), (x + w * 0.13, base - h * 0.66), (x - w * 0.13, base - h * 0.66)], mix(rgb, (200, 210, 205), 0.14))
+    line(c, [(x - w * 0.2, base - h * 0.61), (x + w * 0.2, base - h * 0.61)], dk, max(1.5, h * 0.012), 0.8)
+    line(c, [(x - w * 0.45, base - h * 0.84), (x - w * 0.47, base - h * 0.63)], dk, max(1.2, h * 0.01), 0.5)
+    line(c, [(x + w * 0.45, base - h * 0.84), (x + w * 0.47, base - h * 0.63)], dk, max(1.2, h * 0.01), 0.5)
+    line(c, [(x - w * 0.5, base - h * 0.2), (x - w * 0.1, base - h * 0.12)], dk, max(1.2, h * 0.008), 0.45)
+    line(c, [(x + w * 0.5, base - h * 0.2), (x + w * 0.1, base - h * 0.12)], dk, max(1.2, h * 0.008), 0.45)
+    if eyes:
+        for sx in (-1, 1):
+            col(c, (150, 150, 140)); c.save(); c.translate(x + sx * w * 0.2, base - h * 0.795); c.scale(1, 0.55); c.arc(0, 0, w * 0.1, 0, 6.2832); c.fill(); c.restore()
+            col(c, (20, 16, 14)); c.arc(x + sx * w * 0.2, base - h * 0.795, w * 0.04, 0, 6.2832); c.fill()
+    if pukao:
+        block(c, x - w * 0.42, base - h * 1.16, w * 0.84, h * 0.16, (74, 42, 36), seed + 3, j=0.04)
+    c.restore()
+
+
+def camel(c, x, base, h, rgb=(10, 13, 16), flip=False, load=True):
+    c.save(); c.translate(x, base)
+    if flip:
+        c.scale(-1, 1)
+    s = h / 100.0; c.scale(s, s); col(c, rgb)
+    c.move_to(-50, -55); c.curve_to(-40, -80, -15, -70, -5, -92); c.curve_to(8, -105, 22, -75, 34, -62)
+    c.curve_to(48, -70, 52, -95, 58, -108); c.line_to(74, -112); c.line_to(76, -102); c.line_to(66, -98)
+    c.curve_to(62, -70, 56, -50, 40, -44); c.line_to(-44, -42); c.close_path(); c.fill()
+    c.set_line_width(6)
+    for lx, bx in [(-40, -44), (-28, -24), (28, 26), (40, 44)]:
+        c.move_to(lx, -46); c.line_to(bx, 0); c.stroke()
+    if load:
+        c.rectangle(-22, -92, 34, 22); c.fill()
+    c.restore()
+
+
+def boat(c, x, y, w, rgb=(12, 16, 20), sail=True, cargo=None):
+    h = w * 0.13
+    c.move_to(x - w / 2, y - h); c.curve_to(x - w * 0.35, y + h * 0.6, x + w * 0.35, y + h * 0.6, x + w / 2, y - h * 1.3)
+    c.line_to(x + w * 0.42, y - h * 0.5); c.line_to(x - w * 0.42, y - h * 0.4); c.close_path(); col(c, rgb); c.fill()
+    if cargo:
+        for i in range(cargo):
+            block(c, x - w * 0.22 + i * w * 0.15, y - h * 1.5, w * 0.13, h * 1.0, (92, 98, 96), i, j=0.03)
+    if sail:
+        line(c, [(x - w * 0.05, y - h * 0.5), (x - w * 0.05, y - w * 0.52)], rgb, 3)
+        fillp(c, [(x - w * 0.22, y - w * 0.5), (x + w * 0.14, y - w * 0.5), (x + w * 0.18, y - w * 0.16), (x - w * 0.26, y - w * 0.16)], (58, 60, 56), 0.9)
+
+
+def palm(c, x, base, h, rgb=(9, 13, 15), seed=0):
+    r = random.Random(seed)
+    c.set_line_width(max(2, h * 0.035)); col(c, rgb)
+    c.move_to(x, base); c.curve_to(x + h * 0.05, base - h * 0.4, x + h * 0.12, base - h * 0.7, x + h * 0.1, base - h); c.stroke()
+    c.set_line_width(max(1.5, h * 0.02))
+    for i in range(8):
+        a = -math.pi * (0.05 + 0.9 * i / 7) + r.uniform(-0.1, 0.1)
+        l = h * r.uniform(0.3, 0.42)
+        tx, ty = x + h * 0.1, base - h
+        c.move_to(tx, ty); c.curve_to(tx + math.cos(a) * l * 0.5, ty + math.sin(a) * l * 0.7, tx + math.cos(a) * l, ty + math.sin(a) * l * 0.5, tx + math.cos(a) * l * 1.1, ty + math.sin(a) * l * 0.2 + l * 0.3); c.stroke()
+
+
+def jar(c, x, base, h, rgb, band=None):
+    w = h * 0.7
+    c.move_to(x - w * 0.18, base); c.curve_to(x - w * 0.7, base - h * 0.3, x - w * 0.6, base - h * 0.8, x - w * 0.2, base - h * 0.9)
+    c.line_to(x - w * 0.24, base - h); c.line_to(x + w * 0.24, base - h); c.line_to(x + w * 0.2, base - h * 0.9)
+    c.curve_to(x + w * 0.6, base - h * 0.8, x + w * 0.7, base - h * 0.3, x + w * 0.18, base - 0); c.close_path()
+    lgrad(c, x - w / 2, 0, x + w / 2, 0, [(0, mix(rgb, (220, 210, 190), 0.2)), (0.5, rgb), (1, mix(rgb, (0, 0, 0), 0.55))]); c.fill()
+    if band:
+        line(c, [(x - w * 0.47, base - h * 0.55), (x + w * 0.47, base - h * 0.55)], band, h * 0.05, 0.7)
+
+
+def rope(c, pts, rgb=(96, 84, 62), w=2.0, a=0.9, sag=0.0):
+    if sag and len(pts) == 2:
+        (x0, y0), (x1, y1) = pts
+        c.move_to(x0, y0); c.curve_to(x0 + (x1 - x0) * 0.33, y0 + (y1 - y0) * 0.33 + sag, x0 + (x1 - x0) * 0.66, y0 + (y1 - y0) * 0.66 + sag, x1, y1)
+        col(c, rgb, a); c.set_line_width(w); c.stroke()
+    else:
+        line(c, pts, rgb, w, a)
+
+
+def log(c, x0, y0, x1, y1, r, rgb=(54, 42, 30)):
+    line(c, [(x0, y0), (x1, y1)], rgb, r * 2)
+    line(c, [(x0, y0 - r * 0.4), (x1, y1 - r * 0.4)], mix(rgb, (190, 170, 140), 0.25), r * 0.5, 0.6)
+
+
+def roller(c, x, y, r, rgb=(54, 42, 30)):
+    col(c, rgb); c.arc(x, y, r, 0, 6.2832); c.fill()
+    col(c, mix(rgb, (190, 170, 140), 0.3), 0.7); c.arc(x, y, r * 0.55, 0, 6.2832); c.set_line_width(1.2); c.stroke()
+
+
+def text(c, s, x, y, size, rgb=TEXT, a=0.9, italic=False, spacing=0.0, align='l', bold=False):
+    c.select_font_face('Lora', cairo.FONT_SLANT_ITALIC if italic else cairo.FONT_SLANT_NORMAL,
+                       cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
+    c.set_font_size(size)
+    if spacing:
+        wtot = sum(c.text_extents(ch).x_advance + spacing for ch in s) - spacing
+    else:
+        wtot = c.text_extents(s).x_advance
+    if align == 'c':
+        x -= wtot / 2
+    elif align == 'r':
+        x -= wtot
+    col(c, (0, 0, 0), a * 0.45)
+    _show(c, s, x + 1.5, y + 2, spacing)
+    col(c, rgb, a)
+    _show(c, s, x, y, spacing)
+    return wtot
+
+
+def _show(c, s, x, y, spacing):
+    if not spacing:
+        c.move_to(x, y); c.show_text(s); return
+    for ch in s:
+        c.move_to(x, y); c.show_text(ch)
+        x += c.text_extents(ch).x_advance + spacing
+
+
+def arrow(c, x0, y0, x1, y1, rgb=TEXT, w=2.0, a=0.6, head=12, dash=None):
+    line(c, [(x0, y0), (x1, y1)], rgb, w, a, dash)
+    ang = math.atan2(y1 - y0, x1 - x0)
+    fillp(c, [(x1, y1), (x1 - head * math.cos(ang - 0.4), y1 - head * math.sin(ang - 0.4)),
+              (x1 - head * math.cos(ang + 0.4), y1 - head * math.sin(ang + 0.4))], rgb, a)
+
+
+def label(S, s, at, sub=None, hold=7.5, x=130, y=950, size=34):
+    """Key term in small calm text, screen space, fades in when first spoken."""
+    t0 = S.time(at)
+    if not hasattr(S, '_labels'):
+        S._labels = []
+    for _ in range(3):
+        if any(py == y and t0 < p1 + 3.6 and p0 < t0 + hold + 3.6 for (p0, p1, py) in S._labels):
+            y = y - 96 if y > 540 else y + 96
+    S._labels.append((t0, t0 + hold, y))
+    if t0 < -0.5 or t0 > S.dur:
+        print('LABEL OUTSIDE SCENE', s, round(t0, 1), round(S.dur, 1), flush=True)
+    c = S.new(0, at=t0, fade=1.8, until=t0 + hold, screen=True)
+    text(c, s, x, y, size, TEXT, 0.82, italic=True)
+    if sub:
+        text(c, sub, x, y + 36, 23, (160, 164, 152), 0.75)
+
+
+def note(c, s, x, y, size=24, a=0.75, align='l', italic=True, rgb=(170, 174, 160)):
+    text(c, s, x, y, size, rgb, a, italic=italic, align=align)
+
+
+# ---- maps -----------------------------------------------------------------
+_LAND = None
+
+
+def _land():
+    global _LAND
+    if _LAND is None:
+        tp = json.load(open(os.path.join(HERE, 'data', 'land-50m.json')))
+        sx, sy = tp['transform']['scale']; tx, ty = tp['transform']['translate']
+        arcs = []
+        for a in tp['arcs']:
+            x = y = 0; pts = []
+            for dx, dy in a:
+                x += dx; y += dy
+                pts.append((x * sx + tx, y * sy + ty))
+            arcs.append(pts)
+        polys = []
+        for g in tp['objects']['land']['geometries']:
+            mp = g['arcs'] if g['type'] == 'MultiPolygon' else [g['arcs']]
+            for pg in mp:
+                rings = []
+                for ring in pg:
+                    pts = []
+                    for i in ring:
+                        seg = arcs[i] if i >= 0 else arcs[~i][::-1]
+                        pts.extend(seg if not pts else seg[1:])
+                    rings.append(pts)
+                polys.append(rings)
+        _LAND = polys
+    return _LAND
+
+
+def chapter_map(S, lon0, lat0, k, site, site_name, num, title, where, when, y0, y1, places=(), extra=(), wrap=False):
+    """Opening map: dim ocean + land, site marker, chapter title and a small timeline marker."""
+    cl = math.cos(math.radians(lat0))
+
+    def P(lon, lat):
+        d = lon - lon0
+        if wrap:
+            d = (d + 180) % 360 - 180
+        return 960 + d * k * cl, 540 - (lat - lat0) * k
+    c = S.new(0.3)
+    sky(c, (9, 17, 28), (13, 25, 38), yh=1350)
+    c.set_line_width(1.0)
+    step = 10 if k < 60 else (5 if k < 160 else 1)
+    lon = math.floor((lon0 - 2400 / (k * cl)) / step) * step
+    while lon < lon0 + 2400 / (k * cl):
+        x = P(lon, 0)[0]; line(c, [(x, Y0), (x, Y1)], (60, 90, 104), 1, 0.16); lon += step
+    lat = math.floor((lat0 - 1400 / k) / step) * step
+    while lat < lat0 + 1400 / k:
+        y = P(0, lat)[1]; line(c, [(X0, y), (X1, y)], (60, 90, 104), 1, 0.16); lat += step
+    c = S.new(0.55)
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    for rings in _land():
+        pts0 = [P(*p) for p in rings[0]]
+        xs = [p[0] for p in pts0]; ys = [p[1] for p in pts0]
+        if max(xs) < X0 or min(xs) > X1 or max(ys) < Y0 or min(ys) > Y1:
+            continue
+        if wrap and (max(xs) - min(xs)) > 2600:
+            continue
+        for ring in rings:
+            poly(c, [P(*p) for p in ring])
+        lgrad(c, 0, 0, 0, 1080, [(0, (34, 52, 58)), (1, (26, 42, 48))]); c.fill_preserve()
+        col(c, (74, 108, 112), 0.55); c.set_line_width(1.6); c.stroke()
+    c.set_fill_rule(cairo.FILL_RULE_WINDING)
+    for (lo, la, s, sz) in places:
+        x, y = P(lo, la); text(c, s, x, y, sz, (120, 138, 136), 0.55, italic=True, align='c', spacing=2)
+    c = S.new(0.8)
+    marks = [(site[0], site[1], site_name)] + list(extra)
+    for i, (lo, la, nm) in enumerate(marks):
+        x, y = P(lo, la)
+        col(c, (196, 150, 92), 0.9); c.arc(x, y, 6, 0, 6.2832); c.fill()
+        col(c, (196, 150, 92), 0.45); c.set_line_width(1.5); c.arc(x, y, 15, 0, 6.2832); c.stroke()
+        if nm:
+            text(c, nm, x + 26, y + 9, 28, TEXT, 0.85)
+        S.glow(x, y, 90, (200, 140, 70), 0.8, strength=0.34, flicker=0.3, rate=0.45)
+    S.drift('mist', 0.95, -200, 1300, (90, 120, 130), 0.10, v=(5, 1.5), scale=420)
+    # chapter card (screen space)
+    c = S.new(0, at=0.8, fade=2.5, screen=True)
+    lgrad(c, 0, 700, 0, 1080, [(0, (5, 9, 14), 0.0), (1, (5, 9, 14), 0.6)]); c.rectangle(0, 700, 1920, 380); c.fill()
+    if num:
+        text(c, num.upper(), 130, 806, 21, (150, 160, 150), 0.8, spacing=7)
+    text(c, title, 128, 866, 54, TEXT, 0.9)
+    text(c, where, 130, 906, 25, (160, 166, 152), 0.8, italic=True)
+    timeline(c, 132, 968, 560, y0, y1, when)
+
+
+def timeline(c, x, y, w, y0, y1, when):
+    A, B = -10000, 2000
+    fx = lambda yr: x + (yr - A) / (B - A) * w
+    line(c, [(x, y), (x + w, y)], (130, 142, 136), 1.4, 0.7)
+    for yr in range(A, B + 1, 2000):
+        line(c, [(fx(yr), y - 5), (fx(yr), y + 5)], (130, 142, 136), 1.2, 0.7)
+    text(c, '10,000 BCE', x, y + 30, 16, (130, 142, 136), 0.7)
+    text(c, 'year 1', fx(1), y + 30, 16, (130, 142, 136), 0.7, align='c')
+    text(c, 'today', x + w, y + 30, 16, (130, 142, 136), 0.7, align='r')
+    a, b = fx(y0), fx(y1)
+    if b - a < 6:
+        m = (a + b) / 2; a, b = m - 3, m + 3
+    line(c, [(a, y), (b, y)], (200, 150, 90), 7, 0.9)
+    halo(c, (a + b) / 2, y, 26, (200, 150, 90), 0.35)
+    text(c, when, min(max((a + b) / 2, x + 90), x + w + 150), y - 20, 21, (200, 170, 124), 0.9, align='c')
+
+
+# ---- sky presets ------------------------------------------------------------
+SKIES = {
+    'night': ((7, 12, 24), (26, 42, 58)),
+    'deep': ((4, 7, 14), (15, 26, 38)),
+    'teal': ((5, 15, 21), (24, 54, 60)),
+    'dusk': ((13, 17, 33), (96, 64, 58)),
+    'dawn': ((15, 23, 40), (108, 88, 72)),
+    'violet': ((12, 12, 28), (56, 46, 70)),
+    'amber': ((16, 16, 26), (112, 80, 52)),
+}
+
+
+def night(S, kind='night', moonpos=None, r=34, crescent=0.0, stars=420, clouds=0.2, yh=760, ymax=None,
+          pole=(1500, -900), sun=None):
+    """Sky layer + turning stars + slow clouds. Returns the sky context."""
+    top, bot = SKIES[kind]
+    c = S.new(0.22)
+    sky(c, top, bot, yh=yh)
+    if sun:
+        halo(c, sun[0], sun[1], 520, (170, 110, 60), 0.4)
+        halo(c, sun[0], sun[1], 170, (190, 130, 70), 0.5)
+        col(c, (190, 140, 84)); c.arc(sun[0], sun[1], 26, 0, 6.2832); c.fill()
+    if moonpos:
+        moon(c, moonpos[0], moonpos[1], r, crescent=crescent, dark=mix(top, bot, 0.3))
+    if stars:
+        S.stars(n=stars, pole=pole, ymax=ymax if ymax is not None else yh - 40,
+                bright=1.0 if kind in ('night', 'deep', 'teal', 'violet') else 0.55)
+    if clouds:
+        S.drift('cloud', 0.3, -220, yh - 120, mix(bot, (120, 140, 150), 0.35), clouds, v=(5, 0), scale=300)
+    return c
+
+
+def ering(cx, cy, rx, ry, n, a0=0.0, a1=6.2832):
+    return [(cx + rx * math.cos(a0 + (a1 - a0) * i / (n - 1)), cy + ry * math.sin(a0 + (a1 - a0) * i / (n - 1))) for i in range(n)]
+
+
+def shimmer(S, depth, pts, color=(120, 158, 168), n=70, seed=0, at=None, amax=0.5, lw=2.0):
+    """Water shimmer: three sets of soft streaks inside a polygon that slowly trade places."""
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    t0 = S.time(at) if at is not None else None
+    for k in range(3):
+        r = random.Random(seed * 7 + k)
+        c = S.new(depth); c.save(); poly(c, pts); c.clip()
+        for _ in range(n):
+            x = r.uniform(min(xs), max(xs)); y = r.uniform(min(ys), max(ys)); l = r.uniform(8, 46)
+            line(c, [(x - l, y), (x + l, y)], color, lw * r.uniform(0.6, 1.2), amax * r.uniform(0.3, 1))
+        c.restore()
+        ph = k * 2.094
+
+        def al(t, ph=ph, t0=t0):
+            v = 0.5 + 0.5 * math.sin(t * 0.55 + ph)
+            if t0 is not None:
+                v *= min(1.0, max(0.0, (t - t0) / 4.0))
+            return v
+        S.set(alpha=al)
+
+
+def henge(c, cx, cy, rx, ry, n, h, w, rgb, seed=0, a0=0.0, a1=6.2832, lintel=True, skip=()):
+    """Ring of uprights with lintels (drawn back-to-front by the caller choosing the arc)."""
+    pos = []
+    for i in range(n):
+        a = a0 + (a1 - a0) * (i + 0.5) / n
+        x, y = cx + rx * math.cos(a), cy + ry * math.sin(a)
+        k = 0.82 + 0.3 * (y - (cy - ry)) / (2 * ry + 1e-6)
+        pos.append((x, y, k, i))
+    for (x, y, k, i) in sorted(pos, key=lambda p: p[1]):
+        if i in skip:
+            continue
+        block(c, x - w * k / 2, y - h * k, w * k, h * k, mix(rgb, (0, 0, 0), 0.1 * ((i * 7) % 3)), seed + i, j=0.06)
+    if lintel:
+        ps = sorted(pos, key=lambda p: p[3])
+        for (p, q) in zip(ps[:-1], ps[1:]):
+            if p[3] in skip or q[3] in skip:
+                continue
+            k = (p[2] + q[2]) / 2
+            x0, x1 = min(p[0], q[0]) - w * k * 0.5, max(p[0], q[0]) + w * k * 0.5
+            y0 = (p[1] - h * p[2] + q[1] - h * q[2]) / 2
+            stone(c, [(p[0] - w * k * 0.5 if p[0] < q[0] else p[0] + w * k * 0.5, p[1] - h * p[2] - h * k * 0.16),
+                      (q[0] + w * k * 0.5 if p[0] < q[0] else q[0] - w * k * 0.5, q[1] - h * q[2] - h * k * 0.16),
+                      (q[0] + w * k * 0.5 if p[0] < q[0] else q[0] - w * k * 0.5, q[1] - h * q[2]),
+                      (p[0] - w * k * 0.5 if p[0] < q[0] else p[0] + w * k * 0.5, p[1] - h * p[2])],
+                  mix(rgb, (190, 196, 190), 0.05), seed + 50 + p[3])
+
+
+def step_no(c, n, x, y):
+    col(c, (150, 160, 150), 0.5); c.set_line_width(1.4); c.arc(x, y - 8, 17, 0, 6.2832); c.stroke()
+    text(c, str(n), x, y, 23, (170, 176, 162), 0.8, align='c')
+
+
+def ring(c, cx, cy, rx, ry, n, h, w, a0, a1, colr, seed, wall=True, wallh=46):
+    pts = ering(cx, cy, rx, ry, 60, a0, a1)
+    if wall:
+        top = [(x, y - wallh) for x, y in pts]
+        poly(c, pts + top[::-1]); lgrad(c, 0, cy - ry - wallh, 0, cy + ry, [(0, (50, 56, 58)), (1, (24, 30, 34))]); c.fill()
+        r = random.Random(seed)
+        for (x, y) in pts[::1]:
+            for k in range(3):
+                col(c, (10, 14, 18), 0.35); c.arc(x + r.uniform(-8, 8), y - r.uniform(4, wallh - 4), r.uniform(3, 8), 0, 6.2832); c.stroke()
+    for i in range(n):
+        a = a0 + (a1 - a0) * (i + 0.5) / n
+        x, y = cx + rx * math.cos(a), cy + ry * math.sin(a)
+        k = 0.8 + 0.25 * (y - (cy - ry)) / (2 * ry)
+        tpillar(c, x, y + 4, h * k, w * k, colr, seed + i)
+
+
+CLEAR = cairo.OPERATOR_CLEAR
+OVER = cairo.OPERATOR_OVER
+
+
+def cliff(c, pts, rgb, seed=0, strata=18, lit=0.2):
+    """Rock face with soft horizontal strata."""
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    poly(c, pts); lgrad(c, min(xs), min(ys), max(xs), max(ys), [(0, mix(rgb, (170, 180, 176), lit)), (0.5, rgb), (1, mix(rgb, (0, 0, 0), 0.5))]); c.fill()
+    c.save(); poly(c, pts); c.clip()
+    r = random.Random(seed)
+    for i in range(strata):
+        y = min(ys) + (max(ys) - min(ys)) * (i + r.uniform(0, 0.8)) / strata
+        c.move_to(min(xs), y)
+        x = min(xs)
+        while x < max(xs):
+            x += r.uniform(60, 160); y += r.uniform(-9, 9); c.line_to(x, y)
+        col(c, (0, 0, 0) if i % 2 else (170, 170, 160), 0.16 if i % 2 else 0.07); c.set_line_width(r.uniform(2, 9)); c.stroke()
+    c.restore()
+
+
+def facade(c, x, base, w, h, rgb, cols=4, seed=0):
+    """Rock-cut tomb front: recess, columns, pediment, dark doorway."""
+    col(c, mix(rgb, (0, 0, 0), 0.45)); c.rectangle(x - w / 2, base - h, w, h); c.fill()
+    for i in range(cols):
+        cx = x - w * 0.4 + w * 0.8 * i / (cols - 1)
+        column(c, cx, base, w * 0.07, h * 0.62, rgb, seed + i, cap=False)
+    block(c, x - w * 0.47, base - h * 0.7, w * 0.94, h * 0.08, rgb, seed + 9, j=0.0, tex=False)
+    fillp(c, [(x - w * 0.47, base - h * 0.7), (x, base - h * 0.95), (x + w * 0.47, base - h * 0.7)], mix(rgb, (0, 0, 0), 0.15))
+    col(c, (5, 5, 6)); c.rectangle(x - w * 0.08, base - h * 0.4, w * 0.16, h * 0.4); c.fill()
