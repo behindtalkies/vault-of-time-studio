@@ -1,0 +1,101 @@
+12,800 Years Ago Something Froze the World — And We Still Don't Know What | Full Documentary
+12,800 Years Ago Something Froze the World - And We Still Don't Know What | Documentary For Sleep
+Vault of Time
+
+Every factual statement in script.txt was checked against one or more of the pages below, all opened during research in December 2026. Where sources disagree or call a point uncertain, the narration says so. No direct quotations are used.
+
+Standing of the theories, as the narration states it:
+- Weakening of the Atlantic overturning circulation, most likely triggered by meltwater from the North American ice sheet: the explanation most scientists accept. The exact route and trigger are still debated.
+- Comet / impact hypothesis: a hypothesis rejected by most specialists; still defended by a small group.
+- Megafauna extinctions: no agreement (human hunting, climate, or both).
+- Younger Dryas as the push toward farming: debated; presented as theory.
+
+THE YOUNGER DRYAS: OVERVIEW AND CLIMATE RECORDS
+- Encyclopaedia Britannica, "Younger Dryas" - https://www.britannica.com/science/Younger-Dryas-climate-interval
+- NOAA National Centers for Environmental Information, "The Younger Dryas" (2023) - https://www.ncei.noaa.gov/sites/g/files/anmtlf171/files/2023-01/3%20The%20Younger%20Dryas%20-Jan%202023.pdf
+- Wikipedia, "Younger Dryas" - https://en.wikipedia.org/wiki/Younger_Dryas
+- Lamont-Doherty Earth Observatory, "Abrupt Climate Change" (Dryas octopetala and the naming) - https://ocp.ldeo.columbia.edu/res/div/ocp/arch/peteet.shtml
+- EBSCO Research Starters, "Younger Dryas" - https://www.ebsco.com/research-starters/earth-and-atmospheric-sciences/younger-dryas
+
+ICE CORES
+- Steffensen et al. 2008, "High-Resolution Greenland Ice Core Data Show Abrupt Climate Change Happens in Few Years", Science 321 - https://www.whoi.edu/cms/files/steffensen08sci_279004.pdf
+- Alley et al. 1993, "Abrupt increase in Greenland snow accumulation at the end of the Younger Dryas event", Nature 362 - https://www.nature.com/articles/362527a0
+- Alley 2000, "The Younger Dryas cold interval as viewed from central Greenland", Quaternary Science Reviews 19 - https://pure.psu.edu/en/publications/the-younger-dryas-cold-interval-as-viewed-from-central-greenland/
+- Alley 2000, "Ice-core evidence of abrupt climate changes", PNAS 97 - https://pmc.ncbi.nlm.nih.gov/articles/PMC34297
+- Alley et al. 1997 (the cold event about 8,200 years ago) - https://www.whoi.edu/cms/files/Alley_etal_1997_283306.pdf
+- Niels Bohr Institute, "Ice Cores show abrupt climate changes" (2008) - https://www.isogklima.nbi.ku.dk/nyhedsfolder/uk_with_dk_companion/20080622_ngrip/
+
+LAKE SEDIMENTS
+- Brauer et al. 2008, "An abrupt wind shift in western Europe at the onset of the Younger Dryas cold period", Nature Geoscience 1 - https://www.nature.com/articles/ngeo263
+- Nature research highlight on Brauer et al. (2008) - https://www.nature.com/articles/454670e
+- GFZ Potsdam press release on Meerfelder Maar (2008) - https://www.eurekalert.org/pub_releases/2008-08/haog-tda080108.php
+
+MELTWATER AND THE ATLANTIC CIRCULATION
+- Keigwin et al. 2018, "Deglacial floods in the Beaufort Sea preceded Younger Dryas cooling", Nature Geoscience 11 - https://www.whoi.edu/cms/files/Keigwin_et_al_2018_282824.pdf
+- Murton et al. 2010, "Identification of Younger Dryas outburst flood path from Lake Agassiz to the Arctic Ocean", Nature 464 - https://www.nature.com/articles/nature08954
+- Nature news on Murton et al. (2010) - https://www.nature.com/articles/464657a
+- Sufke et al. 2022, "Arctic drainage of Laurentide Ice Sheet meltwater throughout the past 14,700 years", Communications Earth & Environment - https://www.nature.com/articles/s43247-022-00428-3.pdf
+- Condron, Joyce & Bradley 2020, "Arctic sea ice export as a driver of deglacial climate", Geology - https://par.nsf.gov/servlets/purl/10139994
+- Wikipedia, "Lake Agassiz" - https://en.wikipedia.org/wiki/Lake_Agassiz
+- The Canadian Encyclopedia, "Lake Agassiz" - https://thecanadianencyclopedia.ca/en/article/lake-agassiz
+- EBSCO Research Starters, "Glacial Lake Agassiz" - https://ebsco.com/research-starters/history/glacial-lake-agassiz
+
+THE IMPACT HYPOTHESIS: FOR
+- Firestone et al. 2007, "Evidence for an extraterrestrial impact 12,900 years ago that contributed to the megafaunal extinctions and the Younger Dryas cooling", PNAS 104 - https://pmc.ncbi.nlm.nih.gov/articles/PMC1994902
+- Sweatman, Powell, West & Young 2024, "Rebuttal of Holliday et al.'s comprehensive Gish gallop of the Younger Dryas impact hypothesis", Airbursts and Cratering Impacts 2 - https://www.research.ed.ac.uk/en/publications/rebuttal-of-holliday-et-als-comprehensive-gish-gallop-of-the-youn/
+- Petaev et al. 2013, "Large Pt anomaly in the Greenland ice core points to a cataclysm at the onset of Younger Dryas", PNAS 110 - https://pmc.ncbi.nlm.nih.gov/articles/PMC3740870
+- Phys.org report on Petaev et al. (2013) - https://phys.org/news/2013-08-evidence-cosmic-impact-younger-dryas.html
+
+THE IMPACT HYPOTHESIS: AGAINST
+- Holliday et al. 2023, "Comprehensive refutation of the Younger Dryas Impact Hypothesis (YDIH)", Earth-Science Reviews 247 - https://ui.adsabs.harvard.edu/abs/2023ESRv..24704502H
+- Boslough 2013, "Greenland Pt anomaly may point to noncataclysmic Cape York meteorite entry", PNAS 110 - https://pmc.ncbi.nlm.nih.gov/articles/PMC3876257
+- Wikipedia, "Younger Dryas impact hypothesis" (history, replication studies, retractions) - https://en.wikipedia.org/wiki/Younger_Dryas_impact_hypothesis
+- Science News, "The mysterious Hiawatha crater in Greenland is 58 million years old" (2022) - https://www.sciencenews.org/article/hiawatha-crater-greenland-age-younger-dryas
+- Kenny et al. 2022, "A Late Paleocene Age for Greenland's Hiawatha Impact Structure", Science Advances - https://ntrs.nasa.gov/citations/20220008140
+- Eos, "Impact Structure Hidden Under Arctic Ice Dates to the Paleocene" (2022) - https://eos.org/articles/impact-structure-hidden-under-arctic-ice-dates-to-the-paleocene
+- University of Copenhagen press release on the Hiawatha dating (2022) - https://science.ku.dk/english/press/news/2022/giant-impact-crater-in-greenland-occurred-a-few-million-years-after-dinosaurs-went-extinct/
+
+THE GREAT ANIMALS
+- Meltzer 2020, "Overkill, glacial history, and the extinction of North America's Ice Age megafauna", PNAS 117 - https://pmc.ncbi.nlm.nih.gov/articles/PMC7682371
+- Broughton & Weitzel 2018, "Population reconstructions for humans and megafauna suggest mixed causes for North American Pleistocene extinctions", Nature Communications 9 - https://pmc.ncbi.nlm.nih.gov/articles/PMC6303330
+- Stewart, Carleton & Groucutt 2021, "Climate change, not human population growth, correlates with Late Quaternary megafauna declines in North America", Nature Communications 12 - https://pmc.ncbi.nlm.nih.gov/articles/PMC7886903
+- Barnosky et al. 2004, "Assessing the Causes of Late Pleistocene Extinctions on the Continents", Science 306 - https://faculty.washington.edu/stevehar/BarnoskyEtAl2004.pdf
+- O'Keefe et al. 2023, "Pre-Younger Dryas megafaunal extirpation at Rancho La Brea linked to fire-driven state shift", Science 381 - https://par.nsf.gov/servlets/purl/10493356
+- Natural History Museums of Los Angeles County, press release on the La Brea study (2023) - https://nhm.org/press/new-study-scientists-la-brea-tar-pits-finds-extinction-ice-age-mammals-southern-california
+- Scientific American on the La Brea study (2023) - https://www.scientificamerican.com/article/fossils-buried-in-la-tar-pit-show-why-saber-toothed-cats-blinked-out-of-existence/
+- Texas A&M on the La Brea study (2023) - https://stories.tamu.edu/news/2023/08/17/scientists-zero-in-on-timing-causes-of-ice-age-mammal-extinctions-in-southern-california/
+- Graham et al. 2016, "Timing and causes of mid-Holocene mammoth extinction on St. Paul Island, Alaska", PNAS 113 - https://pmc.ncbi.nlm.nih.gov/articles/PMC4995940
+- Anchorage Daily News, "The mammoth's last stand: How the Wrangel Island herd died off" (2017) - https://www.adn.com/arctic/2017/03/06/the-wooly-mammoths-last-stand-how-the-wrangel-island-herd-died-off/
+
+CLOVIS AND FOLSOM
+- Waters, Stafford & Carlson 2020, "The age of Clovis - 13,050 to 12,750 cal yr B.P.", Science Advances 6 - https://pmc.ncbi.nlm.nih.gov/articles/PMC7577710/
+- Texas A&M, "New Clues Revealed About Clovis People" (2020) - https://stories.tamu.edu/?p=298757
+- EarthSky, "Clovis made stone tools for only around 300 years" (2020) - https://earthsky.org/human-world/clovis-stone-tools-300-years/
+- Wikipedia, "Clovis culture" - https://www.wikipedia.org/wiki/Clovis_culture
+- Wikipedia, "Clovis point" - https://www.wikipedia.org/wiki/Clovis_point
+- Wikipedia, "Folsom tradition" - https://en.wikipedia.org/wiki/Folsom_tradition
+- Wikipedia, "Folsom point" - https://www.wikipedia.org/wiki/Folsom_point
+- EBSCO Research Starters, "Clovis Technological Complex" - https://www.ebsco.com/research-starters/anthropology/clovis-technological-complex
+- Britannica Kids, "Paleo-Indians" - https://kids.britannica.com/students/article/Paleo-Indians/480481
+- US National Park Service, "Paleo Indians" (Alibates Flint Quarries) - https://www.nps.gov/alfl/learn/historyculture/paleo-indians.htm
+- Frison 1998, "Paleoindian large mammal hunters on the plains of North America", PNAS 95 - https://pmc.ncbi.nlm.nih.gov/articles/PMC24415
+
+PEOPLE IN THE COLD: EUROPE AND THE NEAR EAST
+- Wikipedia, "Ahrensburg culture" - https://en.wikipedia.org/wiki/Ahrensburg_culture
+- Quartar journal article on dating the Stellmoor arrow shafts - https://journals.ub.uni-heidelberg.de/index.php/qu/article/view/78326/72299
+- "Discussions on the possible origin of Europe's first boats - 11,500 BP" (Stellmoor hunting from boats) - https://riviste.unime.it/index.php/AAPP/article/view/AAPP.932A1
+- Rosen & Rivera-Collazo 2012, "Climate change, adaptive cycles, and the persistence of foraging economies during the late Pleistocene/Holocene transition in the Levant", PNAS 109 - https://pmc.ncbi.nlm.nih.gov/articles/PMC3309764
+- Wikipedia, "Tell Abu Hureyra" - https://en.wikipedia.org/wiki/Tell_Abu_Hureyra
+- Hillman et al. 2001, "New evidence of Late Glacial cereal cultivation at Abu Hureyra on the Euphrates", The Holocene - https://durham-repository.worktribe.com/output/1532728/new-evidence-of-late-glacial-cereal-cultivation-at-abu-hureyra-on-the-euphrates
+- Douche & Willcox 2023, on wild rye in northern Syria, Vegetation History and Archaeobotany - https://link.springer.com/article/10.1007/s00334-023-00906-4
+- Wikipedia, "Natufian culture" - https://en.wikipedia.org/wiki/Natufian_culture
+
+THE WARMING AND THE BEGINNINGS OF FARMING
+- Richerson, Boyd & Bettinger 2001, "Was Agriculture Impossible during the Pleistocene but Mandatory during the Holocene? A Climate Change Hypothesis", American Antiquity 66 - https://www.doi.org/10.2307/2694241
+- UC Davis, "Cold Planet Stopped Agriculture From Developing" - https://www.ucdavis.edu/news/cold-planet-stopped-agriculture-developing
+
+NOTES ON UNCERTAINTY
+- Dates for the start and end of the Younger Dryas differ slightly between sources (about 12,900 to 11,700 or 11,600 years ago; duration 1,150 to 1,300 years). The narration uses round figures and says they are approximate.
+- The 2025 study of the timing of the Greenland platinum spike, and the independent re-tests of the impact evidence (magnetic spheres, nanodiamonds, carbon spherules, black mats, the 2011 review), are reported as summarised in the Wikipedia article on the impact hypothesis, not from the original papers.
+- Some entries above were consulted as search-result excerpts and abstracts, not as full texts.
+- Scenes of daily life (the grandmother in northern Europe, the autumn hunt at Stellmoor, the child at the end of the cold) are marked in the narration as imagined or as interpretation.

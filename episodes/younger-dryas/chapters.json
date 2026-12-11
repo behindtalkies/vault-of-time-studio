@@ -1,0 +1,97 @@
+{
+ "file": "younger-dryas-full-64k-mono.mp3",
+ "total_seconds": 5514.136,
+ "chapters": [
+  {
+   "chapter": 0,
+   "title": "Opening",
+   "start_seconds": 0.0,
+   "duration_seconds": 28.238,
+   "timecode": "0:00:00"
+  },
+  {
+   "chapter": 1,
+   "title": "The World Wakes from the Ice",
+   "start_seconds": 31.203,
+   "duration_seconds": 397.976,
+   "timecode": "0:00:31"
+  },
+  {
+   "chapter": 2,
+   "title": "A Flower in the Clay",
+   "start_seconds": 432.141,
+   "duration_seconds": 414.903,
+   "timecode": "0:07:12"
+  },
+  {
+   "chapter": 3,
+   "title": "Reading the Ice",
+   "start_seconds": 850.011,
+   "duration_seconds": 424.516,
+   "timecode": "0:14:10"
+  },
+  {
+   "chapter": 4,
+   "title": "Lake Mud, Pollen and Cave Stone",
+   "start_seconds": 1277.478,
+   "duration_seconds": 410.201,
+   "timecode": "0:21:17"
+  },
+  {
+   "chapter": 5,
+   "title": "The Cold Returns",
+   "start_seconds": 1690.632,
+   "duration_seconds": 392.02,
+   "timecode": "0:28:10"
+  },
+  {
+   "chapter": 6,
+   "title": "The Great Lake and the Atlantic Current",
+   "start_seconds": 2085.604,
+   "duration_seconds": 494.838,
+   "timecode": "0:34:45"
+  },
+  {
+   "chapter": 7,
+   "title": "The Comet Hypothesis",
+   "start_seconds": 2583.394,
+   "duration_seconds": 453.224,
+   "timecode": "0:43:03"
+  },
+  {
+   "chapter": 8,
+   "title": "Weighing the Comet",
+   "start_seconds": 3039.579,
+   "duration_seconds": 442.802,
+   "timecode": "0:50:39"
+  },
+  {
+   "chapter": 9,
+   "title": "The Last of the Giants",
+   "start_seconds": 3485.331,
+   "duration_seconds": 517.904,
+   "timecode": "0:58:05"
+  },
+  {
+   "chapter": 10,
+   "title": "The People of the Fluted Point",
+   "start_seconds": 4006.191,
+   "duration_seconds": 471.327,
+   "timecode": "1:06:46"
+  },
+  {
+   "chapter": 11,
+   "title": "Living Through the Cold",
+   "start_seconds": 4480.492,
+   "duration_seconds": 514.795,
+   "timecode": "1:14:40"
+  },
+  {
+   "chapter": 12,
+   "title": "The Sudden Spring",
+   "start_seconds": 4998.243,
+   "duration_seconds": 515.892,
+   "timecode": "1:23:18"
+  }
+ ]
+}
