@@ -2084,7 +2084,7 @@ def smoke(S, x, y, depth=0.5, n=5, rise=160, r=46, rgb=(200, 200, 200), a=0.35, 
         c = S.new(depth); rgrad(c, x, y, 0, r, [(0, rgb, a), (1, rgb, 0)]); c.arc(x, y, r, 0, 6.2832); c.fill()
         ph = i / n; dx = S.rnd.uniform(-1, 1) * spread
         S.set(xform=lambda t, ph=ph, dx=dx: (dx * ((t * rate + ph) % 1.0), -rise * ((t * rate + ph) % 1.0), 0, 0, 0),
-              alpha=lambda t, ph=ph: 0.0 if t < t0 else math.sin(3.1416 * ((t * rate + ph) % 1.0)) ** 0.8)
+              alpha=lambda t, ph=ph: 0.0 if t < t0 else max(0.0, math.sin(math.pi * ((t * rate + ph) % 1.0))) ** 0.8)
 
 
 def rain(S, amount=26, depth=1.0, at=None, until=None, rgb=(206, 218, 230)):
