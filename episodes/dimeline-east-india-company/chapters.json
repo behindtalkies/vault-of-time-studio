@@ -1,0 +1,90 @@
+{
+ "file": "dimeline-east-india-company-full-64k-mono.mp3",
+ "total_seconds": 1768.32,
+ "chapters": [
+  {
+   "chapter": 0,
+   "title": "शुरुआत (Cold open)",
+   "start_seconds": 1.0,
+   "duration_seconds": 91.76,
+   "timecode": "0:00:01"
+  },
+  {
+   "chapter": 1,
+   "title": "1600: एक charter, और कुछ व्यापारी",
+   "start_seconds": 95.76,
+   "duration_seconds": 95.04,
+   "timecode": "0:01:35"
+  },
+  {
+   "chapter": 2,
+   "title": "Factories: Surat से Calcutta तक",
+   "start_seconds": 193.8,
+   "duration_seconds": 129.76,
+   "timecode": "0:03:13"
+  },
+  {
+   "chapter": 3,
+   "title": "Plassey 1757: एक लड़ाई, और बंगाल का ख़ज़ाना",
+   "start_seconds": 326.56,
+   "duration_seconds": 149.92,
+   "timecode": "0:05:26"
+  },
+  {
+   "chapter": 4,
+   "title": "Buxar और दीवानी: tax वसूलने का हक़",
+   "start_seconds": 479.48,
+   "duration_seconds": 145.2,
+   "timecode": "0:07:59"
+  },
+  {
+   "chapter": 5,
+   "title": "1770: बंगाल का अकाल",
+   "start_seconds": 627.68,
+   "duration_seconds": 132.24,
+   "timecode": "0:10:27"
+  },
+  {
+   "chapter": 6,
+   "title": "Company डूबने लगी, और Parliament बीच में आई",
+   "start_seconds": 762.92,
+   "duration_seconds": 114.48,
+   "timecode": "0:12:42"
+  },
+  {
+   "chapter": 7,
+   "title": "लगान, फ़ौज और \"Drain of Wealth\"",
+   "start_seconds": 880.4,
+   "duration_seconds": 160.8,
+   "timecode": "0:14:40"
+  },
+  {
+   "chapter": 8,
+   "title": "करघे चुप हो गए: भारतीय कपड़े की कहानी",
+   "start_seconds": 1044.2,
+   "duration_seconds": 166.24,
+   "timecode": "0:17:24"
+  },
+  {
+   "chapter": 9,
+   "title": "अफ़ीम और China: चाय की क़ीमत",
+   "start_seconds": 1213.44,
+   "duration_seconds": 137.52,
+   "timecode": "0:20:13"
+  },
+  {
+   "chapter": 10,
+   "title": "1857: बग़ावत, और Company का अंत",
+   "start_seconds": 1353.96,
+   "duration_seconds": 158.32,
+   "timecode": "0:22:33"
+  },
+  {
+   "chapter": 11,
+   "title": "आख़िरी सवाल: कुल कितना गया?",
+   "start_seconds": 1515.28,
+   "duration_seconds": 250.04,
+   "timecode": "0:25:15"
+  }
+ ]
+}
