@@ -50,6 +50,7 @@ class Layer:
         self.vel = (0.0, 0.0)     # drift px/s
         self.screen = False       # screen-space overlay (not moved by the camera)
         self.light = None         # (strength, speed) soft light band over this layer
+        self.imgf = None          # f(t) -> premultiplied BGRA image or None: redrawn per frame (counters)
 
 
 class Scene:
@@ -85,6 +86,13 @@ class Scene:
         if isinstance(at, (int, float)):
             return float(at)
         return self.t_of(at)
+
+    def dyn(self, fn, x, y, alpha=None):
+        """Screen-space overlay whose picture is made per frame: fn(t) -> premultiplied BGRA array or None."""
+        L = Layer(np.zeros((2, 2, 4), np.uint8), x, y, 0)
+        L.screen = True; L.imgf = fn; L.alpha = alpha
+        self.items.append(L)
+        return L
 
     def last(self):
         return self._last
@@ -272,6 +280,11 @@ class Scene:
             a = 1.0 if L.alpha is None else L.alpha(tl)
             if a <= 0.004:
                 continue
+            if L.imgf is not None:
+                im = L.imgf(tl)
+                if im is None:
+                    continue
+                L.img = im
             ih, iw = L.img.shape[:2]
             if L.screen:
                 sl, tx, ty = 1.0, L.ox, L.oy
@@ -370,6 +383,7 @@ class Scene:
 _vig = None
 _dith = None
 _lut = None
+STYLE = 'sleep'              # 'sleep' (dim, capped highlights) or 'bright' (daytime documentary); set from <episode>/style.json
 
 
 def grade(frame):
@@ -378,7 +392,7 @@ def grade(frame):
     if _vig is None:
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         d = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H / 2) / (H * 0.62)) ** 2)
-        v = np.clip(1.0 - 0.42 * np.clip(d - 0.35, 0, 1) ** 1.6, 0, 1)
+        v = np.clip(1.0 - (0.42 if STYLE == 'sleep' else 0.22) * np.clip(d - 0.35, 0, 1) ** 1.6, 0, 1)
         _vig = cv2.cvtColor((v * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
         rs = np.random.RandomState(7)
         amp = int(os.environ.get('DITHER', '0'))
@@ -389,6 +403,8 @@ def grade(frame):
         knee = 150.0
         y = np.where(x < knee, x, knee + (x - knee) * 0.5)
         _lut = np.clip(y, 0, 205).astype(np.uint8)
+        if STYLE == 'bright':
+            _lut = np.clip(np.where(x < 225, x, 225 + (x - 225) * 0.7), 0, 246).astype(np.uint8)
     cv2.multiply(frame, _vig, dst=frame, scale=1 / 255.0)
     cv2.LUT(frame, _lut, dst=frame)
     cv2.add(frame, _dith[0], dst=frame)
@@ -418,6 +434,6 @@ class Narration:
         off, text, st, _ = self.ch[ch]
         i = text.find(phrase)
         j = i
-        while j < len(text) and text[j] not in '.\n':
+        while j < len(text) and text[j] not in '.\n\u0964?':
             j += 1
         return text[i:j + 1].strip()

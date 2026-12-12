@@ -1,0 +1,1 @@
+Noto Sans Devanagari (Regular, Bold): Copyright Google LLC, SIL Open Font License 1.1 (https://openfontlicense.org). Taken from the Ubuntu package fonts-noto-core.

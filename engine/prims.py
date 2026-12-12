@@ -460,6 +460,8 @@ def roller(c, x, y, r, rgb=(54, 42, 30)):
 
 
 def text(c, s, x, y, size, rgb=TEXT, a=0.9, italic=False, spacing=0.0, align='l', bold=False):
+    if _deva(s):                 # Hindi goes through Pango so conjuncts and matras are shaped properly
+        return htext(c, s, x, y, size, rgb, a, align=align, bold=bold)[0]
     c.select_font_face('Lora', cairo.FONT_SLANT_ITALIC if italic else cairo.FONT_SLANT_NORMAL,
                        cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
     c.set_font_size(size)
@@ -1601,3 +1603,627 @@ def globe(c, x, y, r, sea=(10, 26, 44), land=(26, 46, 44), seed=0, lights=0, lig
     rgrad(c, x + r * 0.5, y + r * 0.45, r * 0.2, r * 1.5, [(0, (0, 0, 0), 0.0), (1, (0, 0, 0), 0.75)]); c.paint()
     c.restore()
     return cen
+
+
+# ---- Hindi text, money counters, bright maps and period props (added for the Dimeline East India Company episode) ----
+INK = (27, 36, 64); PAPER = (244, 237, 224); RED = (224, 56, 43); GOLD = (242, 182, 50); GREEN = (31, 138, 91); SILVER = (206, 212, 218)
+_PG = None
+
+
+def _pango():
+    global _PG
+    if _PG is None:
+        import gi
+        gi.require_version('Pango', '1.0'); gi.require_version('PangoCairo', '1.0')
+        from gi.repository import Pango, PangoCairo
+        _PG = (Pango, PangoCairo)
+    return _PG
+
+
+def _deva(s):
+    return any('ऀ' <= ch <= 'ॿ' for ch in s)
+
+
+def htext(c, s, x, y, size, rgb=PAPER, a=1.0, align='l', bold=True, shadow=0.45, width=None, measure=False):
+    """Text shaped with Pango in Noto Sans Devanagari (Hindi, or Hindi mixed with English).
+    y is the first baseline; width wraps and aligns inside that width.  Returns (width, height)."""
+    Pango, PC = _pango()
+    lay = PC.create_layout(c)
+    fd = Pango.FontDescription('Noto Sans Devanagari' + (' Bold' if bold else ''))
+    fd.set_absolute_size(size * Pango.SCALE); lay.set_font_description(fd)
+    if width:
+        lay.set_width(int(width * Pango.SCALE)); lay.set_wrap(Pango.WrapMode.WORD)
+        lay.set_alignment({'l': Pango.Alignment.LEFT, 'c': Pango.Alignment.CENTER, 'r': Pango.Alignment.RIGHT}[align])
+    lay.set_text(s, -1)
+    w, h = lay.get_pixel_size(); base = lay.get_baseline() / Pango.SCALE
+    if measure:
+        return w, h
+    ww = width or w
+    x0 = x - (ww / 2 if align == 'c' else ww if align == 'r' else 0)
+    if shadow:
+        col(c, (0, 0, 0), a * shadow); c.move_to(x0 + 2, y - base + 2.5); PC.show_layout(c, lay)
+    col(c, rgb, a); c.move_to(x0, y - base); PC.show_layout(c, lay)
+    return w, h
+
+
+def inr(n):
+    """Indian digit grouping: 260000 -> 2,60,000."""
+    s = str(int(round(abs(n))))
+    if len(s) > 3:
+        head, tail = s[:-3], s[-3:]; parts = []
+        while len(head) > 2:
+            parts.insert(0, head[-2:]); head = head[:-2]
+        if head:
+            parts.insert(0, head)
+        s = ','.join(parts + [tail])
+    return ('-' if n < 0 else '') + s
+
+
+def rrect(c, x, y, w, h, r):
+    c.new_sub_path()
+    c.arc(x + w - r, y + r, r, -1.5708, 0); c.arc(x + w - r, y + h - r, r, 0, 1.5708)
+    c.arc(x + r, y + h - r, r, 1.5708, 3.1416); c.arc(x + r, y + r, r, 3.1416, 4.7124); c.close_path()
+
+
+def hlabel(S, s, at, sub=None, hold=6.5, x=96, y=806, size=50, accent=GOLD):
+    """Name, place or year in Hindi at lower left; it appears at the moment the phrase `at` is spoken."""
+    t0 = S.time(at)
+    if not hasattr(S, '_hl'):
+        S._hl = []
+    for _ in range(5):
+        if any(py == y and t0 < p1 + 0.4 and p0 < t0 + hold + 0.4 for (p0, p1, py) in S._hl):
+            y -= 124
+    S._hl.append((t0, t0 + hold, y))
+    if t0 < -0.5 or t0 > S.dur:
+        print('LABEL OUTSIDE SCENE', s, round(t0, 1), round(S.dur, 1), flush=True)
+    c = S.new(0, at=t0, fade=0.45, until=t0 + hold, screen=True)
+    w = htext(c, s, 0, 0, size, measure=True)[0]
+    w2 = htext(c, sub, 0, 0, size * 0.52, measure=True, bold=False)[0] if sub else 0
+    bw = max(w, w2) + 58; bh = size * 1.5 + (size * 0.74 if sub else 0)
+    rrect(c, x, y, bw, bh, 10); col(c, INK, 0.88); c.fill()
+    col(c, accent); c.rectangle(x, y + 8, 8, bh - 16); c.fill()
+    htext(c, s, x + 30, y + size * 1.08, size, PAPER, 1, shadow=0)
+    if sub:
+        htext(c, sub, x + 30, y + size * 1.08 + size * 0.68, size * 0.52, (214, 206, 188), 1, bold=False, shadow=0)
+
+
+def hud(S, year, brand='Dimeline', y0=1600, y1=1950):
+    """Screen strip for money-history episodes: brand at top left and a timeline bar with the story year at
+    bottom right.  year = a number, or (from, to, phrase or seconds, seconds) to run the marker inside the scene."""
+    c = S.new(0, screen=True)
+    lgrad(c, 0, 950, 0, 1080, [(0, (8, 10, 20), 0.0), (1, (8, 10, 20), 0.66)]); c.rectangle(0, 950, 1920, 130); c.fill()
+    htext(c, brand, 60, 70, 30, PAPER, 0.85)
+    X, Wd, Y = 1290, 560, 1036
+    fx = lambda yr: X + (yr - y0) / (y1 - y0) * Wd
+    line(c, [(X, Y), (X + Wd, Y)], PAPER, 2, 0.6)
+    for yr in range(y0, y1 + 1, 50):
+        big = yr % 100 == 0
+        line(c, [(fx(yr), Y - (8 if big else 4)), (fx(yr), Y + (8 if big else 4))], PAPER, 1.6, 0.65)
+        if big:
+            htext(c, str(yr), fx(yr), Y + 32, 17, PAPER, 0.65, align='c', bold=False, shadow=0)
+    if isinstance(year, (int, float)):
+        ya = yb = year; t0 = 0.0; d = 1.0
+    else:
+        ya, yb, at, d = year; t0 = S.time(at)
+    cache = {}
+
+    def fn(t):
+        yr = int(round(ya + (yb - ya) * smooth_((t - t0) / d)))
+        if yr not in cache:
+            surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 700, 110); k = cairo.Context(surf)
+            xx = fx(yr) - X + 70
+            fillp(k, [(xx, 88), (xx - 11, 66), (xx + 11, 66)], RED)
+            col(k, RED); k.arc(xx, 90, 6, 0, 6.2832); k.fill()
+            htext(k, str(yr), min(max(xx, 60), 640), 54, 46, GOLD, 1, align='c')
+            surf.flush(); cache[yr] = np.ndarray((110, 700, 4), np.uint8, surf.get_data()).copy()
+        return cache[yr]
+    S.dyn(fn, X - 70, Y - 90)
+
+
+def smooth_(u):
+    u = min(1.0, max(0.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def counter(S, label, v0, v1, at, fmt=None, secs=2.5, est=False, src=None, x=1300, y=96, w=560, hold=None):
+    """Running money counter card at top right.  The figure rolls from v0 to v1 when `at` is spoken;
+    fmt(value) -> text (default Indian digit grouping); est=True shows the word for 'estimate' beside it."""
+    t0 = S.time(at); fmt = fmt or inr; cache = {}
+    if not hasattr(S, '_cn'):
+        S._cn = 0
+    y = y + S._cn
+    H_ = 152 + (30 if src else 0); S._cn += H_ + 14
+
+    def mk(s):
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, H_); k = cairo.Context(surf)
+        rrect(k, 0, 0, w, H_, 14); col(k, INK, 0.92); k.fill()
+        col(k, GOLD); k.rectangle(14, 0, w - 28, 6); k.fill()
+        htext(k, label, 24, 46, 25, (214, 206, 188), 1, bold=False, shadow=0)
+        size = 62; room = w - 48 - (150 if est else 0)
+        while htext(k, s, 0, 0, size, measure=True)[0] > room and size > 26:
+            size -= 4
+        htext(k, s, 24, 120, size, GOLD, 1, shadow=0)
+        if est:
+            cw = htext(k, 'अनुमान', 0, 0, 24, measure=True)[0] + 28
+            rrect(k, w - cw - 18, 80, cw, 44, 8); col(k, RED); k.fill()
+            htext(k, 'अनुमान', w - cw - 4, 111, 24, PAPER, 1, shadow=0)
+        if src:
+            htext(k, src, 24, H_ - 14, 19, (170, 174, 186), 1, bold=False, shadow=0)
+        surf.flush(); return np.ndarray((H_, w, 4), np.uint8, surf.get_data()).copy()
+
+    def fn(t):
+        if t < t0 - 0.05:
+            return None
+        s = fmt(v0 + (v1 - v0) * smooth_((t - t0) / secs))
+        if s not in cache:
+            cache[s] = mk(s)
+        return cache[s]
+    end = None if hold is None else t0 + hold
+    S.dyn(fn, x, y, alpha=lambda t: smooth_((t - t0) / 0.4) * (1 if end is None else 1 - smooth_((t - end) / 0.6)))
+
+
+BSKY = {'day': ((84, 150, 210), (214, 230, 236)), 'haze': ((150, 170, 190), (236, 222, 190)), 'dusk': ((52, 48, 96), (240, 150, 96)),
+        'dawn': ((70, 90, 150), (248, 196, 150)), 'night': ((8, 12, 34), (38, 56, 96)), 'storm': ((44, 52, 66), (120, 128, 136)),
+        'london': ((84, 92, 110), (176, 170, 160)), 'gold': ((120, 110, 90), (250, 210, 130)), 'dry': ((176, 166, 136), (240, 224, 180))}
+
+
+def bsky(S, kind='day', yh=700, sun=None, clouds=0.3, stars=0, cloudcol=None):
+    """Daylight-range sky (day, haze, dusk, dawn, night, storm, london, gold, dry) with drifting clouds."""
+    top, bot = BSKY[kind]; c = S.new(0.2); sky(c, top, bot, yh=yh)
+    if sun:
+        halo(c, sun[0], sun[1], 480, (255, 236, 190), 0.5)
+        col(c, (255, 244, 214)); c.arc(sun[0], sun[1], sun[2] if len(sun) > 2 else 34, 0, 6.2832); c.fill()
+    if stars:
+        S.stars(n=stars, ymax=yh - 40)
+    if clouds:
+        S.drift('cloud', 0.3, -220, yh - 80, cloudcol or mix(bot, (255, 255, 255), 0.6), clouds, v=(7, 0), scale=320)
+    return c
+
+
+def bsea(S, y0, rgb=(40, 110, 150), rgb2=(14, 50, 84), depth=0.6, y1=Y1, shine=(214, 236, 240), n=120, seed=0):
+    c = S.new(depth); water(S, c, y0, y1, rgb, rgb2, depth=depth, shine=shine, n=n, seed=seed, amax=0.5)
+    return c
+
+
+def bob(S, amp=5, rate=0.7, rot=0.7, ph=0.0, pivot=(960, 700), drift=(0, 0)):
+    """Make the last layer bob like a boat (and drift slowly if asked)."""
+    S.set(xform=lambda t: (drift[0] * t, drift[1] * t + amp * math.sin(rate * t + ph), rot * math.sin(rate * 0.8 * t + ph + 1), pivot[0], pivot[1]))
+
+
+def ship(c, x, y, w, hull=(74, 46, 30), sail=(238, 228, 204), masts=3, clipper=False, a=1.0):
+    """Sailing ship from the side, waterline at y, bow to the right.  Plain: no flags or emblems."""
+    h = w * (0.10 if clipper else 0.14)
+    c.new_path(); c.move_to(x - w * 0.5, y - h * 1.25); c.line_to(x - w * 0.46, y)
+    c.curve_to(x - w * 0.2, y + h * 0.25, x + w * 0.3, y + h * 0.25, x + w * 0.44, y - h * 0.2)
+    c.line_to(x + w * 0.6, y - h * 1.15); c.line_to(x + w * 0.36, y - h * 0.95); c.line_to(x - w * 0.3, y - h * 0.9)
+    c.line_to(x - w * 0.34, y - h * 1.5); c.line_to(x - w * 0.5, y - h * 1.6); c.close_path()
+    lgrad(c, 0, y - h * 1.6, 0, y + h * 0.2, [(0, mix(hull, (255, 240, 210), 0.25), a), (1, mix(hull, (0, 0, 0), 0.45), a)]); c.fill()
+    line(c, [(x - w * 0.48, y - h * 0.75), (x + w * 0.5, y - h * 0.7)], mix(hull, (255, 230, 170), 0.5), max(1.5, h * 0.09), 0.8 * a)
+    line(c, [(x + w * 0.5, y - h * 1.0), (x + w * 0.76, y - h * 1.9)], mix(hull, (0, 0, 0), 0.3), max(1.5, w * 0.008), a)
+    mh = w * (0.7 if clipper else 0.62); ns = 4 if clipper else 3
+    for i in range(masts):
+        mx = x - w * 0.28 + i * w * 0.56 / max(1, masts - 1) if masts > 1 else x
+        hh = mh * (1.0 if i == masts // 2 else 0.82)
+        line(c, [(mx, y - h * 0.9), (mx, y - h * 0.9 - hh)], mix(hull, (0, 0, 0), 0.3), max(2, w * 0.01), a)
+        for k in range(ns):
+            ya = y - h * 1.1 - hh * (k / ns) - hh * 0.04; yb = y - h * 1.1 - hh * ((k + 1) / ns) + hh * 0.02
+            sw = w * (0.2 - 0.035 * k)
+            c.move_to(mx - sw / 2, ya); c.curve_to(mx - sw * 0.3, (ya + yb) / 2, mx - sw * 0.36, (ya + yb) / 2, mx - sw * 0.42, yb)
+            c.line_to(mx + sw * 0.42, yb); c.curve_to(mx + sw * 0.56, (ya + yb) / 2, mx + sw * 0.6, (ya + yb) / 2, mx + sw / 2, ya); c.close_path()
+            lgrad(c, mx - sw / 2, 0, mx + sw / 2, 0, [(0, mix(sail, (0, 0, 0), 0.22), a), (0.6, sail, a), (1, mix(sail, (255, 255, 255), 0.3), a)]); c.fill()
+    fillp(c, [(x + w * 0.26, y - h * 1.2), (x + w * 0.72, y - h * 1.8), (x + w * 0.27, y - h * 1.1 - mh * 0.7)], mix(sail, (0, 0, 0), 0.1), 0.95 * a)
+
+
+def fort(c, x, base, w, h, rgb=(196, 176, 140), towers=4, pennant=RED):
+    citywall(c, x - w / 2, x + w / 2, base, h, rgb, seed=3, towers=towers, gate=x)
+    if pennant:
+        line(c, [(x, base - h * 1.28), (x, base - h * 2.05)], (60, 50, 40), 3)
+        fillp(c, [(x, base - h * 2.05), (x + h * 0.42, base - h * 1.94), (x, base - h * 1.83)], pennant)
+
+
+def coin(c, x, y, r, kind='silver', a=1.0, tilt=0.45):
+    rgb = SILVER if kind == 'silver' else GOLD
+    c.save(); c.translate(x, y); c.scale(1, tilt)
+    col(c, mix(rgb, (0, 0, 0), 0.45), a); c.arc(0, r * 0.35, r, 0, 6.2832); c.fill()
+    rgrad(c, -r * 0.3, -r * 0.3, 0, r * 1.3, [(0, mix(rgb, (255, 255, 255), 0.5), a), (1, mix(rgb, (0, 0, 0), 0.15), a)]); c.arc(0, 0, r, 0, 6.2832); c.fill()
+    c.restore()
+
+
+def coinpile(c, x, base, w, h, n=60, r=11, kind='silver', seed=0):
+    rd = random.Random(seed); pts = []
+    for i in range(n):
+        u = rd.uniform(-1, 1); v = rd.uniform(0, 1) * (1 - abs(u) ** 1.5)
+        pts.append((x + u * w / 2, base - v * h))
+    for (px, py) in sorted(pts, key=lambda p: p[1]):
+        coin(c, px, py, r, kind)
+
+
+def coinfall(S, x0, x1, y0, y1, n=14, depth=0.8, at=None, kind='silver', r=11, speed=260, until=None):
+    """Coins dropping from y0 to y1 somewhere between x0 and x1, looping, from the moment `at` is spoken."""
+    t0 = S.time(at) if at is not None else -99.0; t1 = S.time(until) if until is not None else 1e9
+    span = float(y1 - y0)
+    for i in range(n):
+        c = S.new(depth); coin(c, S.rnd.uniform(x0, x1), y0, r, kind, tilt=S.rnd.uniform(0.35, 0.9))
+        ph = S.rnd.uniform(0, 1); sp = speed * S.rnd.uniform(0.8, 1.25)
+        S.set(xform=lambda t, ph=ph, sp=sp: (0, (((t - t0) * sp / span + ph) % 1.0) ** 1.6 * span, 0, 0, 0),
+              alpha=lambda t, ph=ph, sp=sp: 0.0 if (t < t0 or t > t1) else min(1.0, 6 * (1 - (((t - t0) * sp / span + ph) % 1.0))))
+
+
+def chest(c, x, base, w, rgb=(110, 70, 40), open_=True, fill='silver', seed=0):
+    h = w * 0.5
+    if open_:
+        fillp(c, [(x - w / 2, base - h), (x - w * 0.46, base - h * 1.75), (x + w * 0.46, base - h * 1.75), (x + w / 2, base - h)], mix(rgb, (0, 0, 0), 0.4))
+        if fill:
+            coinpile(c, x, base - h + 6, w * 0.84, h * 0.5, n=int(w / 4), r=max(5, w * 0.045), kind=fill, seed=seed)
+    lgrad(c, 0, base - h, 0, base, [(0, mix(rgb, (255, 230, 180), 0.2)), (1, mix(rgb, (0, 0, 0), 0.5))]); c.rectangle(x - w / 2, base - h, w, h); c.fill()
+    for u in (0.12, 0.5, 0.88):
+        col(c, (60, 50, 40)); c.rectangle(x - w / 2 + w * u - w * 0.03, base - h, w * 0.06, h); c.fill()
+    col(c, GOLD); c.rectangle(x - w * 0.05, base - h * 0.75, w * 0.1, h * 0.22); c.fill()
+    if not open_:
+        c.move_to(x - w / 2, base - h); c.curve_to(x - w / 2, base - h * 1.55, x + w / 2, base - h * 1.55, x + w / 2, base - h)
+        col(c, mix(rgb, (255, 230, 180), 0.1)); c.fill()
+
+
+def paper(c, x, y, w, h, title=None, lines=8, seal=None, rot=0.0, rgb=(238, 226, 196), tsize=None, sub=None, stamp=None):
+    """Sheet of parchment centred at x, y: scribbled lines, optional Hindi title and sub-title, wax seal colour, stamped word."""
+    c.save(); c.translate(x, y); c.rotate(math.radians(rot))
+    col(c, (0, 0, 0), 0.3); c.rectangle(-w / 2 + 8, -h / 2 + 10, w, h); c.fill()
+    lgrad(c, 0, -h / 2, 0, h / 2, [(0, mix(rgb, (255, 255, 255), 0.25)), (1, mix(rgb, (150, 120, 80), 0.25))]); c.rectangle(-w / 2, -h / 2, w, h); c.fill()
+    yy = -h / 2 + h * 0.1
+    if title:
+        ts = tsize or h * 0.085
+        th = htext(c, title, 0, yy + ts, ts, (60, 36, 24), 1, align='c', shadow=0, width=w * 0.88)[1]; yy += th + ts * 0.5
+        if sub:
+            th = htext(c, sub, 0, yy + ts * 0.6, ts * 0.6, (96, 64, 44), 1, align='c', shadow=0, bold=False, width=w * 0.88)[1]; yy += th + ts * 0.4
+    rd = random.Random(int(abs(x) + abs(y) + w))
+    step = (h / 2 - h * 0.08 - yy) / max(1, lines)
+    for i in range(lines):
+        ly = yy + step * (i + 0.5); x0 = -w * 0.38
+        while x0 < w * 0.36:
+            l = rd.uniform(w * 0.04, w * 0.13)
+            line(c, [(x0, ly), (min(x0 + l, w * 0.38), ly + rd.uniform(-1, 1))], (70, 50, 36), max(1.2, h * 0.006), 0.5); x0 += l + w * 0.025
+    if seal:
+        col(c, mix(seal, (0, 0, 0), 0.3)); c.arc(w * 0.3, h * 0.36, h * 0.085, 0, 6.2832); c.fill()
+        col(c, seal); c.arc(w * 0.3 - 2, h * 0.36 - 2, h * 0.07, 0, 6.2832); c.fill()
+    if stamp:
+        c.save(); c.rotate(-0.16); ss = h * 0.11; sw = htext(c, stamp, 0, 0, ss, measure=True)[0]
+        col(c, RED, 0.9); c.set_line_width(5); rrect(c, -sw / 2 - 18, -ss * 0.95, sw + 36, ss * 1.75, 8); c.stroke()
+        htext(c, stamp, 0, ss * 0.42, ss, RED, 0.92, align='c', shadow=0); c.restore()
+    c.restore()
+
+
+def ledger(c, x, y, w, h, rot=0, red=False):
+    """Open account book centred at x, y; red=True writes many of the figures in red ink."""
+    c.save(); c.translate(x, y); c.rotate(math.radians(rot))
+    col(c, (0, 0, 0), 0.3); c.rectangle(-w / 2 + 8, -h / 2 + 12, w + 16, h + 12); c.fill()
+    col(c, (70, 40, 30)); c.rectangle(-w / 2 - 10, -h / 2 - 8, w + 20, h + 16); c.fill()
+    lgrad(c, -w / 2, 0, 0, 0, [(0, (244, 234, 206)), (1, (214, 200, 170))]); c.rectangle(-w / 2, -h / 2, w / 2, h); c.fill()
+    lgrad(c, 0, 0, w / 2, 0, [(0, (214, 200, 170)), (1, (244, 234, 206))]); c.rectangle(0, -h / 2, w / 2, h); c.fill()
+    rd = random.Random(int(w + h))
+    for i in range(12):
+        ly = -h / 2 + h * (0.1 + 0.07 * i)
+        for s in (-1, 1):
+            x0 = (-w / 2 + w * 0.04) if s < 0 else w * 0.04
+            line(c, [(x0, ly), (x0 + w * rd.uniform(0.18, 0.28), ly)], (70, 50, 36), 1.8, 0.5)
+            line(c, [(x0 + w * 0.33, ly), (x0 + w * rd.uniform(0.38, 0.42), ly)], RED if red and rd.random() < 0.6 else (70, 50, 36), 2.4, 0.75)
+    c.restore()
+
+
+def candle(S, c, x, base, h=90, depth=0.7, r=260, strength=0.5):
+    col(c, (232, 222, 196)); c.rectangle(x - h * 0.09, base - h, h * 0.18, h); c.fill()
+    col(c, (150, 120, 60)); c.rectangle(x - h * 0.2, base - 4, h * 0.4, 8); c.fill()
+    col(c, (255, 214, 120)); c.move_to(x, base - h - h * 0.34); c.curve_to(x + h * 0.1, base - h - h * 0.1, x + h * 0.07, base - h, x, base - h)
+    c.curve_to(x - h * 0.07, base - h, x - h * 0.1, base - h - h * 0.1, x, base - h - h * 0.34); c.fill()
+    S.glow(x, base - h - h * 0.15, r, (255, 180, 90), depth, strength=strength, flicker=0.3, rate=2.2)
+
+
+def room(S, wall=(96, 78, 64), floor=(70, 50, 38), yf=780, window=None, depth=0.3):
+    """Interior backdrop: back wall and floor.  window = (x, y, w, h, sky colour) adds a paned window."""
+    c = S.new(depth); lgrad(c, 0, Y0, 0, yf, [(0, mix(wall, (0, 0, 0), 0.45)), (1, wall)]); c.rectangle(X0, Y0, X1 - X0, yf - Y0); c.fill()
+    lgrad(c, 0, yf, 0, Y1, [(0, floor), (1, mix(floor, (0, 0, 0), 0.6))]); c.rectangle(X0, yf, X1 - X0, Y1 - yf); c.fill()
+    col(c, mix(wall, (0, 0, 0), 0.5)); c.rectangle(X0, yf - 14, X1 - X0, 14); c.fill()
+    if window:
+        x, y, w, h, sk = window; fr = mix(wall, (0, 0, 0), 0.55)
+        col(c, fr); c.rectangle(x - 12, y - 12, w + 24, h + 24); c.fill()
+        lgrad(c, 0, y, 0, y + h, [(0, sk), (1, mix(sk, (255, 255, 255), 0.35))]); c.rectangle(x, y, w, h); c.fill()
+        for i in range(1, 3):
+            line(c, [(x + w * i / 3, y), (x + w * i / 3, y + h)], fr, 6)
+        line(c, [(x, y + h / 2), (x + w, y + h / 2)], fr, 6)
+    return c
+
+
+def desk(S, rgb=(92, 60, 40), depth=0.35):
+    """Table top seen from above, filling the frame; papers and objects go on later layers."""
+    c = S.new(depth); lgrad(c, 0, Y0, 0, Y1, [(0, mix(rgb, (0, 0, 0), 0.35)), (0.5, rgb), (1, mix(rgb, (0, 0, 0), 0.5))]); c.rectangle(X0, Y0, X1 - X0, Y1 - Y0); c.fill()
+    rd = random.Random(5)
+    for i in range(90):
+        y = rd.uniform(Y0, Y1); line(c, [(X0, y), (X1, y + rd.uniform(-20, 20))], (0, 0, 0), rd.uniform(1, 3), 0.06)
+    return c
+
+
+def pfig(c, x, base, h, kind='coat', rgb=None, flip=False, a=1.0, back=False):
+    """Anonymous period figure with no face.  kinds: coat (European, tricorn hat), sepoy (soldier with musket),
+    farmer (dhoti and turban), noble (long robe and turban), weaver and clerk (seated), official (Qing robe and cap)."""
+    cols = {'coat': (120, 40, 40), 'sepoy': (170, 44, 40), 'farmer': (226, 214, 190), 'noble': (40, 110, 100), 'weaver': (214, 190, 150),
+            'clerk': (60, 60, 80), 'official': (40, 60, 110)}
+    rgb = rgb or cols[kind]; skin = (214, 176, 150) if kind in ('coat', 'clerk') else (120, 84, 60)
+    c.save(); c.translate(x, base)
+    if flip:
+        c.scale(-1, 1)
+    seated = kind in ('weaver', 'clerk')
+    if not seated:
+        if kind in ('noble', 'official'):
+            fillp(c, [(-h * 0.14, -h * 0.5), (-h * 0.19, 0), (h * 0.19, 0), (h * 0.14, -h * 0.5)], mix(rgb, (0, 0, 0), 0.12), a)
+        else:
+            for s in (-1, 1):
+                col(c, (236, 230, 214), a); c.rectangle(s * h * 0.07 - h * 0.045, -h * 0.48, h * 0.09, h * 0.44); c.fill()
+                col(c, (30, 24, 20), a); c.rectangle(s * h * 0.07 - h * 0.05, -h * 0.05, h * 0.12, h * 0.05); c.fill()
+        ty = -h * 0.48; top = ty - h * 0.34
+    else:
+        fillp(c, [(-h * 0.2, -h * 0.1), (-h * 0.24, 0), (h * 0.26, 0), (h * 0.2, -h * 0.12)], mix(rgb, (0, 0, 0), 0.25), a)
+        ty = -h * 0.1; top = ty - h * 0.3
+    c.move_to(-h * 0.13, ty); c.line_to(-h * 0.15, top + h * 0.03); c.curve_to(-h * 0.1, top - h * 0.02, h * 0.1, top - h * 0.02, h * 0.15, top + h * 0.03)
+    c.line_to(h * 0.13, ty); c.close_path()
+    lgrad(c, -h * 0.15, 0, h * 0.15, 0, [(0, mix(rgb, (255, 255, 255), 0.12), a), (1, mix(rgb, (0, 0, 0), 0.35), a)]); c.fill()
+    if kind == 'coat':
+        fillp(c, [(-h * 0.13, ty), (-h * 0.16, ty + h * 0.16), (h * 0.16, ty + h * 0.16), (h * 0.13, ty)], mix(rgb, (0, 0, 0), 0.2), a)
+    if kind == 'sepoy':
+        line(c, [(-h * 0.12, top + h * 0.05), (h * 0.12, ty)], (240, 236, 220), h * 0.03, a)
+        line(c, [(h * 0.12, top + h * 0.05), (-h * 0.12, ty)], (240, 236, 220), h * 0.03, a)
+    line(c, [(h * 0.12, top + h * 0.06), (h * 0.17, ty + h * 0.02)], mix(rgb, (0, 0, 0), 0.2), h * 0.07, a)
+    hy = top - h * 0.09
+    col(c, skin, a); c.arc(0, hy, h * 0.075, 0, 6.2832); c.fill()
+    if kind == 'coat':
+        if back:
+            col(c, (220, 214, 200), a); c.arc(0, hy, h * 0.077, 0, 6.2832); c.fill()
+        fillp(c, [(-h * 0.15, hy - h * 0.05), (0, hy - h * 0.15), (h * 0.15, hy - h * 0.05), (0, hy - h * 0.07)], (30, 26, 30), a)
+    elif kind == 'sepoy':
+        col(c, (30, 30, 40), a); c.rectangle(-h * 0.07, hy - h * 0.17, h * 0.14, h * 0.11); c.fill()
+        line(c, [(h * 0.2, -h * 0.2), (h * 0.2, -h * 1.18)], (60, 44, 30), h * 0.028, a)
+        line(c, [(h * 0.2, -h * 1.18), (h * 0.2, -h * 1.3)], (190, 190, 190), h * 0.014, a)
+    elif kind in ('farmer', 'noble', 'weaver'):
+        tc = (214, 60, 50) if kind == 'farmer' else ((236, 200, 90) if kind == 'noble' else (236, 230, 214))
+        col(c, tc, a); c.save(); c.translate(0, hy - h * 0.06); c.scale(1, 0.62); c.arc(0, 0, h * 0.1, 0, 6.2832); c.fill(); c.restore()
+    elif kind == 'official':
+        fillp(c, [(-h * 0.1, hy - h * 0.05), (0, hy - h * 0.14), (h * 0.1, hy - h * 0.05)], (20, 20, 26), a)
+    elif kind == 'clerk':
+        col(c, (60, 50, 40), a); c.arc(0, hy - h * 0.02, h * 0.078, 3.1416, 6.2832); c.fill()
+    c.restore()
+
+
+def prow(c, x0, x1, base, n, h, kind='sepoy', seed=0, jitter=0.06, **kw):
+    """Row of period figures between x0 and x1."""
+    rd = random.Random(seed)
+    for i in range(n):
+        pfig(c, x0 + (x1 - x0) * (i + 0.5) / n + rd.uniform(-1, 1) * h * jitter, base + rd.uniform(-2, 2), h * rd.uniform(0.95, 1.05), kind, **kw)
+
+
+def army(c, x0, x1, y0, y1, rows, n, h, rgb=(150, 40, 36), seed=0):
+    """Distant block of tiny soldiers in rows (far rows smaller)."""
+    rd = random.Random(seed)
+    for r in range(rows):
+        u = r / max(1, rows - 1); y = y0 + (y1 - y0) * u; hh = h * (0.6 + 0.4 * u)
+        for i in range(n):
+            figure(c, x0 + (x1 - x0) * (i + rd.uniform(0.2, 0.8)) / n, y, hh, mix(rgb, (0, 0, 0), 0.25 * (1 - u)))
+
+
+def cannon(c, x, base, s, flip=False, rgb=(40, 40, 46)):
+    c.save(); c.translate(x, base)
+    if flip:
+        c.scale(-1, 1)
+    c.save(); c.rotate(-0.14); col(c, rgb); c.rectangle(-s * 0.2, -s * 0.62, s * 1.3, s * 0.22); c.fill(); c.restore()
+    line(c, [(-s * 0.1, -s * 0.3), (-s * 0.9, 0)], (70, 48, 30), s * 0.1)
+    col(c, (70, 48, 30)); c.arc(0, -s * 0.3, s * 0.3, 0, 6.2832); c.fill(); col(c, (30, 22, 16)); c.arc(0, -s * 0.3, s * 0.08, 0, 6.2832); c.fill()
+    c.restore()
+
+
+def loom(S, x, base, w, h, depth=0.7, cloth=(236, 228, 210), wood=(96, 64, 40), still=False):
+    """Handloom: frame, warp threads and woven cloth, with a shuttle that keeps crossing (unless still)."""
+    c = S.new(depth)
+    for sx in (-1, 1):
+        line(c, [(x + sx * w / 2, base), (x + sx * w / 2, base - h)], wood, w * 0.035)
+    line(c, [(x - w / 2, base - h), (x + w / 2, base - h)], wood, w * 0.035); line(c, [(x - w / 2, base - h * 0.45), (x + w / 2, base - h * 0.45)], wood, w * 0.03)
+    n = max(8, int(w / 7))
+    for i in range(n):
+        xx = x - w * 0.44 + w * 0.88 * i / (n - 1); line(c, [(xx, base - h * 0.96), (xx, base - h * 0.47)], cloth, 1.3, 0.75)
+    lgrad(c, 0, base - h * 0.45, 0, base - h * 0.12, [(0, cloth), (1, mix(cloth, (0, 0, 0), 0.25))]); c.rectangle(x - w * 0.44, base - h * 0.44, w * 0.88, h * (0.3 if not still else 0.1)); c.fill()
+    for i in range(5 if not still else 2):
+        line(c, [(x - w * 0.44, base - h * (0.4 - 0.05 * i)), (x + w * 0.44, base - h * (0.4 - 0.05 * i))], mix(cloth, (190, 60, 50), 0.5), 2, 0.5)
+    c = S.new(depth); col(c, (190, 60, 50)); rrect(c, x - w * 0.06, base - h * 0.5, w * 0.12, max(5, h * 0.03), 3); c.fill()
+    if not still:
+        ph = S.rnd.uniform(0, 6)
+        S.set(xform=lambda t, ph=ph: (w * 0.36 * math.sin(2.4 * t + ph), 0, 0, 0, 0))
+
+
+def bale(c, x, base, w, h=None, rgb=(226, 214, 190)):
+    h = h or w * 0.62
+    rrect(c, x - w / 2, base - h, w, h, h * 0.18); lgrad(c, 0, base - h, 0, base, [(0, mix(rgb, (255, 255, 255), 0.3)), (1, mix(rgb, (0, 0, 0), 0.3))]); c.fill()
+    for u in (0.3, 0.7):
+        line(c, [(x - w / 2 + w * u, base - h), (x - w / 2 + w * u, base)], (120, 90, 60), max(2, w * 0.03), 0.8)
+
+
+def crate(c, x, base, s, rgb=(150, 110, 70), label=None):
+    lgrad(c, 0, base - s, 0, base, [(0, mix(rgb, (255, 240, 200), 0.2)), (1, mix(rgb, (0, 0, 0), 0.4))]); c.rectangle(x - s / 2, base - s * 0.8, s, s * 0.8); c.fill()
+    col(c, mix(rgb, (0, 0, 0), 0.5)); c.set_line_width(max(1.5, s * 0.04)); c.rectangle(x - s / 2, base - s * 0.8, s, s * 0.8); c.stroke()
+    line(c, [(x - s / 2, base - s * 0.8), (x + s / 2, base)], mix(rgb, (0, 0, 0), 0.4), max(1, s * 0.025), 0.6)
+    if label:
+        htext(c, label, x, base - s * 0.3, s * 0.2, (50, 30, 20), 0.9, align='c', shadow=0)
+
+
+def stack(c, fn, x0, base, cols, rows, s, gap=4, **kw):
+    """Pyramid stack of crates or bales: fn(c, x, base, s, **kw)."""
+    for r in range(rows):
+        for i in range(max(1, cols - r)):
+            fn(c, x0 + (i + r * 0.5) * (s + gap), base - r * s * 0.8, s, **kw)
+
+
+def house(c, x, base, w, h, rgb=(150, 120, 100), floors=3, bays=3, roof='flat', lit=0.0, door=True, seed=0, win=(40, 50, 70)):
+    """Georgian house or warehouse front with a grid of windows; lit = share of windows glowing."""
+    rd = random.Random(seed)
+    lgrad(c, x - w / 2, 0, x + w / 2, 0, [(0, mix(rgb, (255, 240, 220), 0.12)), (1, mix(rgb, (0, 0, 0), 0.3))]); c.rectangle(x - w / 2, base - h, w, h); c.fill()
+    if roof == 'gable':
+        fillp(c, [(x - w / 2 - 6, base - h), (x, base - h - w * 0.3), (x + w / 2 + 6, base - h)], mix(rgb, (0, 0, 0), 0.5))
+    elif roof == 'hip':
+        fillp(c, [(x - w / 2 - 6, base - h), (x - w * 0.3, base - h - h * 0.14), (x + w * 0.3, base - h - h * 0.14), (x + w / 2 + 6, base - h)], mix(rgb, (0, 0, 0), 0.5))
+    else:
+        col(c, mix(rgb, (0, 0, 0), 0.35)); c.rectangle(x - w / 2 - 5, base - h - 8, w + 10, 10); c.fill()
+    fh = h / (floors + 0.35); bw = w / bays
+    for f in range(floors):
+        for b in range(bays):
+            wx = x - w / 2 + bw * (b + 0.5); wy = base - h + fh * (f + 0.25); ww = bw * 0.42; wh = fh * 0.55
+            if door and f == floors - 1 and b == bays // 2:
+                col(c, (40, 28, 22)); c.rectangle(wx - ww * 0.6, base - fh * 0.85, ww * 1.2, fh * 0.85); c.fill(); continue
+            col(c, (255, 206, 120) if rd.random() < lit else win); c.rectangle(wx - ww / 2, wy, ww, wh); c.fill()
+            line(c, [(wx, wy), (wx, wy + wh)], mix(rgb, (0, 0, 0), 0.3), 1.5); line(c, [(wx - ww / 2, wy + wh / 2), (wx + ww / 2, wy + wh / 2)], mix(rgb, (0, 0, 0), 0.3), 1.5)
+
+
+def smoke(S, x, y, depth=0.5, n=5, rise=160, r=46, rgb=(200, 200, 200), a=0.35, rate=0.12, spread=60, at=None):
+    """Puffs that rise, drift and fade in a loop (chimneys, guns, fires, steam)."""
+    t0 = S.time(at) if at is not None else -99.0
+    for i in range(n):
+        c = S.new(depth); rgrad(c, x, y, 0, r, [(0, rgb, a), (1, rgb, 0)]); c.arc(x, y, r, 0, 6.2832); c.fill()
+        ph = i / n; dx = S.rnd.uniform(-1, 1) * spread
+        S.set(xform=lambda t, ph=ph, dx=dx: (dx * ((t * rate + ph) % 1.0), -rise * ((t * rate + ph) % 1.0), 0, 0, 0),
+              alpha=lambda t, ph=ph: 0.0 if t < t0 else math.sin(3.1416 * ((t * rate + ph) % 1.0)) ** 0.8)
+
+
+def rain(S, amount=26, depth=1.0, at=None, until=None, rgb=(206, 218, 230)):
+    """Steady rain in two layers, optionally only between two spoken phrases."""
+    t0 = S.time(at) if at is not None else None; t1 = S.time(until) if until is not None else None
+    for k in range(2):
+        c = S.new(depth, at=t0, fade=2.0, until=t1); rd = random.Random(k + 3)
+        tile = [(rd.uniform(0, 300), rd.uniform(0, 250), rd.uniform(22, 50), rd.uniform(1.2, 2.2), rd.uniform(0.2, 0.5)) for _ in range(amount)]
+        for ty in range(Y0, Y1, 250):
+            for tx in range(X0, X1, 300):
+                for (x, y, l, w, a) in tile:
+                    line(c, [(tx + x, ty + y), (tx + x - l * 0.15, ty + y + l)], rgb, w, a)
+        sp = 820 + k * 260
+        S.set(xform=lambda t, sp=sp: (0, (t * sp) % 250 - 250, 0, 0, 0))
+
+
+# approximate outlines (lon, lat) used to show the spread of East India Company rule; drawn clipped to the coast
+REGIONS = {
+    'bengal': [(83.3, 27.3), (84.5, 27.4), (86, 26.6), (88.2, 26.7), (89.8, 26.2), (92.3, 25), (92.6, 22.5), (92.3, 20.5), (91, 21.5), (89, 21.0), (87.5, 20.8),
+               (87, 20.0), (85.5, 21), (84, 22), (83.3, 24), (83.3, 25.5)],
+    'circars': [(85.2, 19.6), (84, 18.2), (82.3, 16.5), (80.5, 15.4), (79.9, 16.3), (81.5, 17.6), (83.5, 19.4)],
+    'south': [(80.6, 15.6), (80.6, 13), (80.1, 10.3), (79.2, 9.0), (77.6, 7.9), (76.8, 8.4), (76.1, 10.5), (74.9, 12.5), (74.6, 14), (76, 15.2), (78, 15.8)],
+    'doab': [(77, 30.3), (78.5, 30.5), (80.2, 29), (79.6, 27.4), (80.5, 26.2), (82.5, 26), (83.3, 27.3), (83.3, 24.2), (81, 24.5), (79, 25.3), (77.5, 26.8), (76.8, 28.5)],
+    'centre': [(68.3, 23.2), (70.3, 27.8), (73.8, 30), (76.8, 28.5), (77.5, 26.8), (79, 25.3), (83.3, 24.2), (84, 22), (85.5, 21), (85.2, 19.6), (83.5, 19.4),
+               (81.5, 17.6), (79.9, 16.3), (78, 15.8), (76, 15.2), (74.6, 14), (72.9, 16), (72.6, 19.5), (72.4, 21.5), (70, 20.5), (68.7, 22.2)],
+    'assam': [(89.8, 26.2), (92.3, 25), (94, 25.5), (95.9, 27.4), (94.5, 27.9), (92, 26.9)],
+    'sindh': [(66.5, 25), (67.4, 23.7), (68.5, 23.4), (70.3, 26), (70.3, 28), (69.5, 28.5), (67.4, 28.3), (66.8, 26.5)],
+    'punjab': [(70.3, 28), (69.8, 30), (70.3, 32.5), (71.5, 34), (73.5, 34.3), (75.5, 33), (76.8, 31), (77, 30.3), (76.8, 28.5), (73.8, 30), (71.5, 28.2)],
+    'awadh': [(80.2, 29), (81.2, 28.2), (83.3, 27.3), (82.5, 26), (80.5, 26.2), (79.6, 27.4)],
+}
+
+
+def imap(S, lon0=80.5, lat0=22.3, k=38, sea=((30, 84, 128), (18, 58, 96)), land=((228, 210, 172), (204, 182, 140)), depth=0.5, grid=True, mist=0.07):
+    """Bright map for daytime documentaries.  Returns (proj, clip): proj(lon, lat) -> design x, y and
+    clip(context) which clips later drawing to the land (for territories)."""
+    cl = math.cos(math.radians(lat0))
+
+    def proj(lon, lat):
+        return 960 + (lon - lon0) * k * cl, 540 - (lat - lat0) * k
+    c = S.new(depth - 0.15); sky(c, sea[0], sea[1], yh=1350)
+    if grid:
+        step = 10 if k < 60 else 5
+        lon = math.floor((lon0 - 2400 / (k * cl)) / step) * step
+        while lon < lon0 + 2400 / (k * cl):
+            x = proj(lon, 0)[0]; line(c, [(x, Y0), (x, Y1)], (255, 255, 255), 1, 0.08); lon += step
+        lat = math.floor((lat0 - 1400 / k) / step) * step
+        while lat < lat0 + 1400 / k:
+            y = proj(0, lat)[1]; line(c, [(X0, y), (X1, y)], (255, 255, 255), 1, 0.08); lat += step
+    polys = []
+    for rings in _land():
+        pts0 = [proj(*p) for p in rings[0]]
+        xs = [p[0] for p in pts0]; ys = [p[1] for p in pts0]
+        if max(xs) < X0 or min(xs) > X1 or max(ys) < Y0 or min(ys) > Y1:
+            continue
+        polys.append([[(min(max(px, -9000), 9000), min(max(py, -9000), 9000)) for (px, py) in (proj(*p) for p in ring)] for ring in rings])
+
+    def path(c):
+        c.new_path()
+        for rings in polys:
+            for ring in rings:
+                poly(c, ring)
+
+    def clip(c):
+        c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); path(c); c.clip(); c.set_fill_rule(cairo.FILL_RULE_WINDING)
+    c = S.new(depth); c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    path(c); col(c, (255, 255, 255), 0.16); c.set_line_width(16); c.stroke()
+    path(c); lgrad(c, 0, 0, 0, 1080, [(0, land[0]), (1, land[1])]); c.fill_preserve()
+    col(c, (120, 96, 60), 0.75); c.set_line_width(1.8); c.stroke()
+    c.set_fill_rule(cairo.FILL_RULE_WINDING)
+    if mist:
+        S.drift('cloud', depth + 0.3, -200, 1300, (255, 255, 255), mist, v=(6, 2), scale=420)
+    return proj, clip
+
+
+def region(S, proj, clip, pts, rgb=RED, a=0.8, at=None, fade=1.2, depth=0.5, hatch=False):
+    """Fill an approximate territory on an imap, clipped to the coast; hatch=True for influence rather than rule."""
+    c = S.new(depth, at=at, fade=fade); c.save(); clip(c)
+    q = [proj(*p) for p in pts]
+    if hatch:
+        blob(c, q, rgb, 0.18, tension=0.35)
+        c.new_path(); poly(c, q); c.clip()
+        xs = [p[0] for p in q]; ys = [p[1] for p in q]; hh = max(ys) - min(ys); x = min(xs) - hh
+        while x < max(xs):
+            line(c, [(x, max(ys)), (x + hh, min(ys))], rgb, 5, a); x += 20
+    else:
+        blob(c, q, rgb, a, edge=mix(rgb, (255, 255, 255), 0.55), tension=0.35, lw=3)
+    c.restore()
+    return c
+
+
+def mdot(c, proj, lon, lat, name=None, size=30, dx=16, dy=10, rgb=GOLD, r=8, align='l'):
+    """City dot with a Hindi or English name on a map layer."""
+    x, y = proj(lon, lat)
+    c.new_path(); col(c, INK, 0.9); c.arc(x, y, r + 3, 0, 6.2832); c.fill(); col(c, rgb); c.arc(x, y, r, 0, 6.2832); c.fill()
+    if name:
+        htext(c, name, x + (dx if align == 'l' else -dx), y + dy, size, PAPER, 1, align=align, shadow=0.8)
+    return x, y
+
+
+def ipanel(S, top=(16, 22, 44), bot=(30, 40, 72), dust=0.08):
+    """Ink-blue backdrop for diagrams and number scenes, with slow motes."""
+    c = S.new(0.25); sky(c, top, bot, yh=1350)
+    for x in range(X0, X1, 96):
+        line(c, [(x, Y0), (x, Y1)], (255, 255, 255), 1, 0.03)
+    for y in range(Y0, Y1, 96):
+        line(c, [(X0, y), (X1, y)], (255, 255, 255), 1, 0.03)
+    if dust:
+        S.drift('dust', 1.0, -260, 1340, (210, 210, 230), dust, v=(4, -1.5))
+    return c
+
+
+def card(S, x, y, w, h, title, sub=None, at=None, depth=0.6, rgb=PAPER, accent=RED, icon=None, fade=0.6, tsize=40, big=None):
+    """Paper card centred at x, y that appears when `at` is spoken.  icon(c, x, y, s) draws in the upper part;
+    big = a large figure above the title."""
+    c = S.new(depth, at=at, fade=fade)
+    col(c, (0, 0, 0), 0.3); rrect(c, x - w / 2 + 8, y - h / 2 + 10, w, h, 16); c.fill()
+    rrect(c, x - w / 2, y - h / 2, w, h, 16); col(c, rgb); c.fill()
+    col(c, accent); c.rectangle(x - w / 2 + 18, y - h / 2, w - 36, 8); c.fill()
+    yy = y - h / 2 + 30
+    if icon:
+        icon(c, x, y - h / 2 + h * 0.36, h * 0.5); yy = y + h * 0.1
+    if big:
+        bs = tsize * 1.9
+        while htext(c, big, 0, 0, bs, measure=True)[0] > w - 40 and bs > 24:
+            bs -= 4
+        htext(c, big, x, yy + bs, bs, accent, 1, align='c', shadow=0); yy += bs * 1.25
+    th = htext(c, title, x, yy + tsize, tsize, INK, 1, align='c', shadow=0, width=w - 40)[1]
+    if sub:
+        htext(c, sub, x, yy + th + tsize * 0.85, tsize * 0.62, (80, 80, 100), 1, align='c', shadow=0, bold=False, width=w - 40)
+    return c
+
+
+def harrow(S, x0, y0, x1, y1, at=None, rgb=GOLD, w=8, depth=0.6, fade=0.6):
+    """Bold arrow that appears when `at` is spoken."""
+    c = S.new(depth, at=at, fade=fade); arrow(c, x0, y0, x1, y1, rgb, w, 0.95, head=28)
+    return c
+
+
+def big(S, s, x, y, size, rgb=PAPER, at=None, depth=0.6, align='c', fade=0.6, until=None, width=None, bold=True):
+    """Large Hindi text on its own layer, timed to a phrase."""
+    c = S.new(depth, at=at, fade=fade, until=until); htext(c, s, x, y, size, rgb, 1, align=align, width=width, bold=bold)
+    return c

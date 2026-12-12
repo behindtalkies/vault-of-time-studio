@@ -29,6 +29,10 @@ class Timeline:
 
     def __init__(self, folder):
         self.folder = folder
+        st = os.path.join(folder, 'style.json')
+        if os.path.exists(st):
+            import json
+            E.STYLE = json.load(open(st)).get('grade', 'sleep')
         self.N = E.Narration(folder)
         for f in sorted(glob.glob(os.path.join(folder, 'video', 'scenes_*.py'))):
             spec = importlib.util.spec_from_file_location(os.path.basename(f)[:-3], f)
