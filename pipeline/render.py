@@ -157,6 +157,16 @@ def clip_frames(path, n):
 
 
 # ---------------------------------------------------------------- segment render
+def fallback_image(work):
+    d = P(work, "images")
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.endswith(".jpg"):
+            im = cv2.imread(os.path.join(d, f))
+            if im is not None:
+                return im
+    return np.full((H, W, 3), 40, np.uint8)
+
+
 def render_segment(args):
     work, ch, items, out, lang = args
     font = "Noto Sans Devanagari Bold" if lang == "hi" else "Inter ExtraBold"
@@ -165,6 +175,7 @@ def render_segment(args):
                              "-crf", "20", "-pix_fmt", "yuv420p", "-g", str(FPS * 2), out], stdin=subprocess.PIPE)
     prev = None
     vign = None
+    last_img = None
     for it in items:
         n = it["frames"]
         img_path = P(work, "images", it["key"] + ".jpg")
@@ -177,7 +188,14 @@ def render_segment(args):
         if frames is None:
             img = cv2.imread(img_path) if os.path.exists(img_path) else None
             if img is None:
-                img = np.zeros((H, W, 3), np.uint8)
+                # never show black: reuse the nearest earlier picture (a different crop is taken below)
+                img = last_img if last_img is not None else fallback_image(work)
+                print("missing image for", it["key"], "- reused a neighbour", flush=True)
+            elif img.mean() < 40:
+                # very dark shot: lift the shadows so it never reads as a black screen
+                lut = np.array([min(255, int(255 * (i / 255) ** 0.6)) for i in range(256)], np.uint8)
+                img = cv2.LUT(img, lut)
+            last_img = img
             base = cover(img, int(W * 1.12), int(H * 1.12))
             if n > FPS * 9:  # long line: wide shot, then a closer crop of a different part
                 n1 = n // 2
