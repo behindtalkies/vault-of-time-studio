@@ -469,9 +469,11 @@ def images():
     todo = [(si, bi, b) for si, bi, b in beat_list() if not os.path.exists(P("images", f"{si:02d}_{bi:03d}.jpg"))]
     log(f"{len(todo)} images to make")
 
+    rules = "; ".join(load("visual_rules.json")["rules"][:8])
+
     def make(item):
         si, bi, b = item
-        prompt = f"{b['prompt']}. {CH['image_style']}"
+        prompt = f"{b['prompt']}. Historical accuracy: {rules}. {CH['image_style']}"
         for attempt in range(3):
             try:
                 data = lib.gemini_image(prompt, "16:9")
