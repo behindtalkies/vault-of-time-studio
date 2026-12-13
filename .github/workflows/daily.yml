@@ -4,7 +4,7 @@ name: Daily videos
 # Topics come from the Topic Requests sheet in Drive first, otherwise from research.
 on:
   schedule:
-    - cron: "35 17 * * *"
+    - cron: "15 16 * * *"
   workflow_dispatch:
 
 permissions:
