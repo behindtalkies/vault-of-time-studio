@@ -20,7 +20,7 @@ on:
       kling_clips:
         description: Kling hero shots for this episode
         required: false
-        default: "8"
+        default: "4"
       test_minutes:
         description: Leave empty for a full episode; a number (e.g. 3) makes a short test version
         required: false
@@ -30,7 +30,7 @@ on:
       channel: {type: string, required: true}
       topic: {type: string, required: false, default: auto}
       slug: {type: string, required: false, default: ""}
-      kling_clips: {type: string, required: false, default: "8"}
+      kling_clips: {type: string, required: false, default: "4"}
       test_minutes: {type: string, required: false, default: ""}
 
 concurrency:

@@ -283,7 +283,11 @@ def plan_visuals():
     rules = "\n".join("- " + x for x in load("visual_rules.json")["rules"])
     sections = [{"title": "", "text": s["hook"]}] + s["chapters"]
     plan = {"sections": []}
-    kling_left = int(os.environ.get("KLING_CLIPS", "8"))
+    kling_left = int(os.environ.get("KLING_CLIPS", "4"))
+    # clips go where retention is decided: the hook and the first chapter
+    kling_upto = int(os.environ.get("KLING_SECTIONS", "1"))
+    if kling_left > 0:
+        kling_left -= 1  # reserved for the opening shot
     for si, sec in enumerate(sections):
         beats = split_beats(sec["text"])
         numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(beats))
@@ -307,17 +311,17 @@ Beats:
         out = []
         for i, t in enumerate(beats):
             it = items[i] if i < len(items) else {}
-            k = bool(it.get("kling")) and kling_left > 0 and si > 0
+            k = bool(it.get("kling")) and kling_left > 0 and si <= kling_upto and not (si == 0 and i == 0)
             if k:
                 kling_left -= 1
             out.append({"text": t, "prompt": it.get("prompt") or b["thumbnail_scene"], "kling": k,
                         "motion": it.get("motion", ""), "stamp": it.get("stamp", ""),
                         "photo": "" if k else (it.get("photo") or "")})
         # always give the opening a hero shot
-        if si == 0 and out and kling_left > 0:
+        if si == 0 and out and int(os.environ.get("KLING_CLIPS", "4")) > 0:
             out[0]["kling"] = True
+            out[0]["photo"] = ""
             out[0]["motion"] = out[0]["motion"] or "slow cinematic push in"
-            kling_left -= 1
         plan["sections"].append({"title": sec["title"], "beats": out})
     save("plan.json", plan)
     return plan
