@@ -127,7 +127,7 @@ def main():
     first_mover_day = TODAY.weekday() in (1, 4)  # Tue and Fri: fresh topics
     scored = []
     extra = ""
-    for rnd in range(3):
+    for rnd in range(2):  # YouTube search quota: 10,000 units/day, 100 per search
         cands = lib.gemini(f"""You pick topics for the YouTube documentary channel "{CH['name']}" ({CH['language']}; {CH['audience']}).
     Winning lanes: {CH['lanes']}.
     Already covered (never repeat or near-repeat):
@@ -152,7 +152,14 @@ Return JSON {{"candidates": [{{"topic": "specific topic with its angle, in Engli
             print(f"{c['score']:5.2f}  top {st['top']:>10,}  med {st['median']:>9,}  big {st['big']}  rel {st['relevant']}  "
                   f"{c['topic'][:80]}", file=sys.stderr, flush=True)
         if not scored:
-            raise RuntimeError("no topic candidates")
+            # YouTube quota exhausted: fall back to the strongest proven idea rather than failing the night
+            proven = [c for c in cands if not c.get("fresh")] or cands
+            if not proven:
+                raise RuntimeError("no topic candidates")
+            c = dict(proven[0], score=0.0, stats={})
+            log("YouTube stats unavailable - using proven idea:", c["topic"])
+            scored = [c]
+            break
         if any(x["score"] >= 0 for x in scored):
             break
         extra = ("\nIMPORTANT: none of the last ideas had proven YouTube demand. Suggest only famous subjects that "
