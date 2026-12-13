@@ -233,6 +233,9 @@ def deliver(failed_reason=None):
                 f.write(folder + "\n")
             return
     else:
+        if d.find("READY - " + base, parent):
+            log("already delivered today, skipping duplicate upload")
+            return
         # upload under a temporary name; only rename to READY once every file is in
         folder = d.folder("UPLOADING - " + base, parked)
     files = [("video.mp4", "video/mp4"), ("thumbnail.jpg", "image/jpeg"), ("narration.mp3", "audio/mpeg"),
