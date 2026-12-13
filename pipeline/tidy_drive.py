@@ -1,6 +1,6 @@
 """One-off: move every existing test/failed folder out of the channel folders."""
 import drive
-from finish import NOT_READY
+NOT_READY = "_Not ready - ignore"
 
 d = drive.Drive()
 tree = d.ensure_tree()
