@@ -120,6 +120,19 @@ def main():
         ch = (row.get("Channel") or "").strip().lower()
         t = (row.get("Topic") or "").strip()
         if t and (ch.startswith(want[:2]) or ch.startswith(CH_KEY[:3])) and t not in done:
+            # owner's ideas get the same demand check: only proven ones are made
+            try:
+                q = lib.gemini(f"How would a viewer search this on YouTube in {CH['language']}? Topic: {t}. "
+                               'Return JSON {"q": "...", "alt": "a second way (Hinglish for Hindi)"}',
+                               model=lib.FAST_MODEL, json_out=True, temperature=0)
+                st = yt_stats(q.get("q", t), t, q.get("alt"))
+                sc = score(st, False, False)
+                print(f"request {sc:5.2f}  big {st['big']}  top {st['top']:,}  {t[:80]}", file=sys.stderr, flush=True)
+                if sc < 0:
+                    log("skipping your request for now (no proven demand yet):", t)
+                    continue
+            except Exception as e:  # noqa: BLE001
+                log("could not check request demand, using it:", e)
             pick = {"topic": t + (f" ({row.get('Notes')})" if row.get("Notes") else ""), "source": "your request",
                     "request": t}
             json.dump(pick, open(os.path.join(WORK, "topic_pick.json"), "w"), ensure_ascii=False, indent=1)
