@@ -111,3 +111,56 @@ class Drive:
                         raise RuntimeError(f"upload failed at {pos}: HTTP {e.code}") from None
                 pos = end + 1
         raise RuntimeError("upload ended without a file id")
+
+    # ---- small state files and the owner's Topic Requests sheet ----
+    def _root(self):
+        return self.ensure_tree()["root"]
+
+    def read_json(self, name):
+        fid = self.find(name, self._root(), folder=False)
+        if not fid:
+            return None
+        req = urllib.request.Request(f"https://www.googleapis.com/drive/v3/files/{fid}?alt=media",
+                                     headers={"Authorization": f"Bearer {self.token()}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read() or b"null")
+
+    def write_json(self, name, obj):
+        path = f"/tmp/{name}"
+        with open(path, "w") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+        return self.upload(path, self._root(), name, "application/json")
+
+    SHEET = "Topic Requests"
+
+    def topic_requests(self):
+        """Create the sheet on first use; return rows as dicts."""
+        root = self._root()
+        q = ("trashed=false and name='Topic Requests' and mimeType='application/vnd.google-apps.spreadsheet' "
+             f"and '{root}' in parents")
+        url = "https://www.googleapis.com/drive/v3/files?" + urllib.parse.urlencode({"q": q, "fields": "files(id)"})
+        files = self._req("GET", url).get("files", [])
+        if not files:
+            csv = ("Channel,Topic,Notes\n"
+                   "Hindi,(example) कैलाश मंदिर कैसे बना?,Delete this row. Add your own topics; one per row.\n"
+                   "English,(example) Göbekli Tepe,Channel must be Hindi or English\n").encode()
+            boundary = "xxBOUNDARYxx"
+            meta = json.dumps({"name": "Topic Requests", "parents": [root],
+                               "mimeType": "application/vnd.google-apps.spreadsheet"})
+            body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n"
+                    f"--{boundary}\r\nContent-Type: text/csv\r\n\r\n").encode() + csv + f"\r\n--{boundary}--".encode()
+            req = urllib.request.Request("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
+                                         data=body, method="POST",
+                                         headers={"Authorization": f"Bearer {self.token()}",
+                                                  "Content-Type": f"multipart/related; boundary={boundary}"})
+            urllib.request.urlopen(req, timeout=60).read()
+            return []
+        fid = files[0]["id"]
+        req = urllib.request.Request(f"https://www.googleapis.com/drive/v3/files/{fid}/export?mimeType=text/csv",
+                                     headers={"Authorization": f"Bearer {self.token()}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            text = r.read().decode("utf-8", "replace")
+        import csv as _csv
+        import io
+        rows = list(_csv.DictReader(io.StringIO(text)))
+        return [r for r in rows if not (r.get("Topic") or "").startswith("(example)")]

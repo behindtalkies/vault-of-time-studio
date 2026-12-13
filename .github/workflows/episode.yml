@@ -1,7 +1,7 @@
 name: Make episode
 
-# Makes one full documentary (research -> script -> fact-check -> visuals -> voice -> render -> thumbnail)
-# and delivers it to Google Drive. A failed run resumes from its last finished step when re-run with the same slug.
+# Makes one full documentary (topic -> research -> script -> fact-check -> visuals -> voice -> render -> thumbnail)
+# and delivers it to Google Drive. Steps resume from saved work, so a retry never pays twice for finished steps.
 on:
   workflow_dispatch:
     inputs:
@@ -10,11 +10,13 @@ on:
         required: true
         default: dimeline
       topic:
-        description: Topic for this episode
+        description: Topic, or "auto" to pick from your Topic Requests sheet / research
         required: true
+        default: auto
       slug:
-        description: Short id for this episode (letters, numbers, dashes); reuse it to resume a failed run
-        required: true
+        description: Optional id; reuse a failed run's id to resume it. Empty = channel + date
+        required: false
+        default: ""
       kling_clips:
         description: Kling hero shots for this episode
         required: false
@@ -23,9 +25,16 @@ on:
         description: Leave empty for a full episode; a number (e.g. 3) makes a short test version
         required: false
         default: ""
+  workflow_call:
+    inputs:
+      channel: {type: string, required: true}
+      topic: {type: string, required: false, default: auto}
+      slug: {type: string, required: false, default: ""}
+      kling_clips: {type: string, required: false, default: "8"}
+      test_minutes: {type: string, required: false, default: ""}
 
 concurrency:
-  group: episode-${{ inputs.slug }}
+  group: episode-${{ inputs.channel }}-${{ inputs.slug || 'daily' }}
   cancel-in-progress: false
 
 permissions:
@@ -51,9 +60,16 @@ jobs:
       HINDI_VOICE_ID: ${{ vars.HINDI_VOICE_ID }}
       KLING_CLIPS: ${{ inputs.kling_clips }}
       TEST_MINUTES: ${{ inputs.test_minutes }}
+      CHANNEL: ${{ inputs.channel }}
       PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
+      - name: Episode id
+        id: id
+        run: |
+          s="${{ inputs.slug }}"
+          [ -n "$s" ] || s="${{ inputs.channel }}-$(TZ=Asia/Kolkata date +%Y-%m-%d)"
+          echo "slug=$s" >> "$GITHUB_OUTPUT"
       - name: Install tools
         run: |
           sudo apt-get update -qq
@@ -68,23 +84,35 @@ jobs:
             !work/seg*.mp4
             !work/video_only.mp4
             !work/video.mp4
-          key: ep-${{ inputs.slug }}-${{ github.run_id }}
-          restore-keys: ep-${{ inputs.slug }}-
+          key: ep-${{ steps.id.outputs.slug }}-${{ github.run_id }}
+          restore-keys: ep-${{ steps.id.outputs.slug }}-
+      - name: Pick topic
+        id: topic
+        working-directory: pipeline
+        run: |
+          if [ -f ../work/brief.json ]; then t=$(/usr/bin/python3 -c "import json;print(json.load(open('../work/brief.json'))['topic'])")
+          elif [ "${{ inputs.topic }}" = "auto" ] || [ -z "${{ inputs.topic }}" ]; then t=$(/usr/bin/python3 topic.py "$CHANNEL" ../work | tail -1)
+          else t="${{ inputs.topic }}"; fi
+          echo "Topic: $t"
+          { echo "topic<<EOF"; echo "$t"; echo "EOF"; } >> "$GITHUB_OUTPUT"
       - name: Research, script, fact-check, visuals, voice
-        id: assets
         working-directory: pipeline
-        run: /usr/bin/python3 episode.py "${{ inputs.channel }}" ../work "${{ inputs.topic }}"
+        run: |
+          for attempt in 1 2 3; do
+            /usr/bin/python3 episode.py "$CHANNEL" ../work "${{ steps.topic.outputs.topic }}" && exit 0
+            echo "attempt $attempt failed; retrying from the last finished step in 90s"; sleep 90
+          done
+          exit 1
       - name: Render
-        id: render
         working-directory: pipeline
-        run: /usr/bin/python3 render.py "${{ inputs.channel }}" ../work
+        run: /usr/bin/python3 render.py "$CHANNEL" ../work || (sleep 30 && /usr/bin/python3 render.py "$CHANNEL" ../work)
       - name: Thumbnail, quality check, deliver to Drive
         working-directory: pipeline
-        run: /usr/bin/python3 finish.py "${{ inputs.channel }}" ../work
+        run: /usr/bin/python3 finish.py "$CHANNEL" ../work || (sleep 60 && /usr/bin/python3 finish.py "$CHANNEL" ../work)
       - name: Report failure to Drive
         if: failure()
         working-directory: pipeline
-        run: /usr/bin/python3 finish.py "${{ inputs.channel }}" ../work --failed "step failed on GitHub run ${{ github.run_id }}" || true
+        run: /usr/bin/python3 finish.py "$CHANNEL" ../work --failed "a step failed (GitHub run ${{ github.run_id }}); re-run 'Make episode' with id ${{ steps.id.outputs.slug }} to resume" || true
       - name: Save work in progress
         if: always()
         uses: actions/cache/save@v4
@@ -94,26 +122,13 @@ jobs:
             !work/seg*.mp4
             !work/video_only.mp4
             !work/video.mp4
-          key: ep-${{ inputs.slug }}-${{ github.run_id }}
-      - name: Keep the script and plan for review
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: episode-${{ inputs.slug }}
-          path: |
-            work/*.json
-            work/upload.txt
-            work/script.txt
-            work/thumbnail.jpg
-            work/thumb_*.jpg
-          if-no-files-found: ignore
-          retention-days: 14
-      - name: Push review preview
-        if: always()
+          key: ep-${{ steps.id.outputs.slug }}-${{ github.run_id }}
+      - name: Push review preview (test runs only)
+        if: always() && inputs.test_minutes != ''
         run: |
           [ -d work/preview ] || exit 0
           git config user.name behindtalkies; git config user.email behindtalkies@users.noreply.github.com
           git checkout --orphan preview-tmp
           git rm -rq --cached . ; git clean -fdq -e work
-          mkdir -p p && cp -r work/preview/* p/ && git add p && git commit -qm "preview ${{ inputs.slug }}"
-          git push -qf origin HEAD:refs/heads/preview/${{ inputs.slug }}
+          mkdir -p p && cp -r work/preview/* p/ && git add p && git commit -qm "preview ${{ steps.id.outputs.slug }}"
+          git push -qf origin HEAD:refs/heads/preview/${{ steps.id.outputs.slug }}

@@ -228,6 +228,20 @@ def deliver(failed_reason=None):
         if os.path.exists(P(f"thumb_{i}.jpg")):
             d.upload(P(f"thumb_{i}.jpg"), folder, f"thumbnail_option_{i}.jpg", "image/jpeg")
     log("delivered to Drive:", f"{day:%Y-%m-%d} - {safe}")
+    # remember the topic so it is never repeated
+    try:
+        st = d.read_json("pipeline_state.json") or {}
+        tp = json.load(open(P("topic_pick.json"))) if os.path.exists(P("topic_pick.json")) else {}
+        name = tp.get("request") or tp.get("topic") or title
+        st.setdefault(CH_KEY, [])
+        for x in {name, title}:
+            if x not in st[CH_KEY]:
+                st[CH_KEY].append(x)
+        d.write_json("pipeline_state.json", st)
+    except Exception as e:  # noqa: BLE001
+        log("could not update topic history:", e)
+    if os.path.exists(P("topic_pick.json")):
+        d.upload(P("topic_pick.json"), folder, "why_this_topic.json", "application/json")
 
 
 def main():

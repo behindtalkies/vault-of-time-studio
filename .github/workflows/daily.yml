@@ -1,0 +1,25 @@
+name: Daily videos
+
+# Every night (23:05 India time) makes one Hindi (Dimeline) and one English (Vault of Time) documentary.
+# Topics come from the Topic Requests sheet in Drive first, otherwise from research.
+on:
+  schedule:
+    - cron: "35 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  hindi:
+    uses: ./.github/workflows/episode.yml
+    with:
+      channel: dimeline
+      topic: auto
+    secrets: inherit
+  english:
+    uses: ./.github/workflows/episode.yml
+    with:
+      channel: vault
+      topic: auto
+    secrets: inherit
