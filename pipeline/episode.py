@@ -481,14 +481,36 @@ def images():
 
 
 # ---------------------------------------------------------------- 7. kling hero shots
-@stage("clips.done")
 def clips():
     if not (os.environ.get("KLING_API_KEY") or os.environ.get("KLING_ACCESS_KEY")):
         open(P("clips.done"), "w").write("no kling key")
         return
-    model = os.environ.get("KLING_MODEL", "kling-v2-1")
+    models = os.environ.get("KLING_MODELS", "kling-v2-6,kling-v2-5-turbo,kling-v2-1-master,kling-v2-master,kling-v1-6").split(",")
     todo = [(si, bi, b) for si, bi, b in beat_list() if b["kling"] and not os.path.exists(P("clips", f"{si:02d}_{bi:03d}.mp4"))]
-    log(f"{len(todo)} Kling clips with {model}")
+    log(f"{len(todo)} Kling clips to make")
+    if not todo:
+        return
+    state = {"model": None}
+
+    def start(img_bytes, prompt):
+        tried = [state["model"]] if state["model"] else models
+        last = None
+        for m in tried:
+            try:
+                tid = lib.kling_start(img_bytes, prompt, m)
+                if not state["model"]:
+                    state["model"] = m
+                    log("kling model:", m)
+                return tid
+            except Exception as e:  # noqa: BLE001
+                last = e
+                if "1203" in str(e) or "model" in str(e).lower():
+                    continue
+                raise
+        raise RuntimeError(f"no Kling model accepted: {last}")
+
+    # find a working model on the first clip before starting the rest in parallel
+    first = todo[0]
 
     def make(item):
         si, bi, b = item
@@ -497,8 +519,8 @@ def clips():
             return False
         try:
             with open(img, "rb") as f:
-                tid = lib.kling_start(f.read(), f"{b['prompt']}. Camera: {b['motion'] or 'slow cinematic push in'}. "
-                                                "Realistic natural motion, cinematic.", model)
+                tid = start(f.read(), f"{b['prompt']}. Camera: {b['motion'] or 'slow cinematic push in'}. "
+                                      "Realistic natural motion, cinematic.")
             url = lib.kling_wait(tid)
             lib.download(url, P("clips", f"{si:02d}_{bi:03d}.mp4"))
             return True
@@ -506,9 +528,10 @@ def clips():
             log(f"kling {si}/{bi} failed (will use a moving still): {e}")
             return False
 
+    res = [make(first)]
     with cf.ThreadPoolExecutor(4) as ex:
-        res = list(ex.map(make, todo))
-    open(P("clips.done"), "w").write(f"{sum(res)}/{len(todo)}")
+        res += list(ex.map(make, todo[1:]))
+    log(f"kling: {sum(res)}/{len(todo)} clips made")
 
 
 # ---------------------------------------------------------------- 8. music

@@ -168,6 +168,36 @@ def quality_gate():
     return problems
 
 
+def preview():
+    """Small review copies (thumbnail + 12 frames) that are pushed to a git branch for checking."""
+    os.makedirs(P("preview"), exist_ok=True)
+    if os.path.exists(P("thumbnail.jpg")):
+        img = cv2.imread(P("thumbnail.jpg"))
+        cv2.imwrite(P("preview", "thumbnail.jpg"), img, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    v = P("video.mp4")
+    if os.path.exists(v):
+        dur = probe(v, "v:0")
+        tiles = []
+        for k in range(12):
+            t = dur * (k + 0.5) / 12
+            out = P("preview", f"f{k:02d}.jpg")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", v, "-frames:v", "1",
+                            "-vf", "scale=640:-2", out], check=False)
+            if os.path.exists(out):
+                tiles.append(cv2.imread(out))
+                os.remove(out)
+        if tiles:
+            rows = [np.hstack(tiles[i:i + 4]) for i in range(0, len(tiles) - len(tiles) % 4, 4)]
+            cv2.imwrite(P("preview", "frames.jpg"), np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, 80])
+        # a 20-second sample from the opening
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-t", "20", "-vf", "scale=960:-2",
+                        "-c:v", "libx264", "-crf", "28", "-c:a", "aac", "-b:a", "96k", P("preview", "opening.mp4")],
+                       check=False)
+    for n in ("upload.txt", "script.txt"):
+        if os.path.exists(P(n)):
+            open(P("preview", n), "w").write(open(P(n)).read())
+
+
 def deliver(failed_reason=None):
     d = drive.Drive()
     tree = d.ensure_tree()
@@ -202,6 +232,7 @@ def main():
         return
     thumbnail()
     upload_text()
+    preview()
     problems = quality_gate()
     if problems:
         log("QUALITY GATE FAILED:", problems)
