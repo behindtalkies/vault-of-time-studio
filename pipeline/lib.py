@@ -308,3 +308,33 @@ def commons_photo(query, min_width=1500):
         credit = f"{p.get('title', '').replace('File:', '')} by {artist[:80]}, {meta.get('LicenseShortName', {}).get('value', '')} (Wikimedia Commons)"
         return data, credit
     return None, None
+
+
+# ---------- backup voice: Gemini TTS ----------
+TTS_MODEL = os.environ.get("TTS_MODEL", "gemini-2.5-pro-preview-tts")
+
+
+def gemini_tts(text, voice="Charon", style="", path=None):
+    """Write a WAV file of the narration; returns its path."""
+    import struct
+    body = {"contents": [{"role": "user", "parts": [{"text": (style + "\n\n" if style else "") + text}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"],
+                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    for attempt in range(4):
+        r = http("POST", f"{GEMINI}/{TTS_MODEL}:generateContent", _gkey(), body, timeout=300)
+        try:
+            part = r["candidates"][0]["content"]["parts"][0]
+            d = part.get("inlineData") or part.get("inline_data")
+            pcm = base64.b64decode(d["data"])
+            break
+        except (KeyError, IndexError, TypeError):
+            log("tts: no audio, retrying", str(r)[:200])
+            time.sleep(5)
+    else:
+        raise RuntimeError("Gemini TTS failed")
+    rate = 24000
+    hdr = b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16) \
+        + b"data" + struct.pack("<I", len(pcm))
+    with open(path, "wb") as f:
+        f.write(hdr + pcm)
+    return path

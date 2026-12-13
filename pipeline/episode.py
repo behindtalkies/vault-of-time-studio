@@ -375,73 +375,112 @@ def mp3_seconds(path):
 @stage("timing.json")
 def voice():
     plan = load("plan.json")
-    if CH_KEY == "dimeline":
-        voice_id = pick_hindi_voice()
-    else:
-        voice_id = os.environ.get(CH["voice_env"]) or CH["voice_default"]
+    engine = "elevenlabs"
+    voice_id = None
+    try:
+        voice_id = pick_hindi_voice() if CH_KEY == "dimeline" else (os.environ.get(CH["voice_env"]) or CH["voice_default"])
+    except Exception as e:  # noqa: BLE001
+        log("ElevenLabs voice lookup failed, using Gemini voice:", e)
+        engine = "gemini"
+    if os.environ.get("VOICE_ENGINE") == "gemini":
+        engine = "gemini"
     t_start = int(time.time()) - 5
+    try:
+        out = _voice_run(plan, engine, voice_id)
+    except lib.HttpError as e:
+        if engine == "elevenlabs" and e.code in (401, 402, 429) or "quota" in str(e):
+            log("ElevenLabs out of credits; switching the whole video to the Gemini voice")
+            import shutil
+            shutil.rmtree(P("audio"), ignore_errors=True)
+            os.makedirs(P("audio"), exist_ok=True)
+            out = _voice_run(plan, "gemini", None)
+        else:
+            raise
+    if out["engine"] == "elevenlabs":
+        ids = lib.xi_history_ids_since(t_start)
+        deleted = lib.xi_delete_history(ids)
+        log(f"deleted {deleted}/{len(ids)} ElevenLabs history items")
+    save("timing.json", out)
+    return out
+
+
+def _voice_run(plan, engine, voice_id):
+    gap = 0.35 if engine == "elevenlabs" else 0.12
     parts, timing, cursor = [], [], 0.0
-    gap = 0.35
+    gvoice = os.environ.get("GEMINI_VOICE", "Charon" if CH_KEY == "dimeline" else "Algenib")
+    style = ("Read this as a gripping, warm Hindi documentary narrator - natural spoken Hindi, confident, with "
+             "rising tension and natural pauses:" if CH_KEY == "dimeline" else
+             "Read this as a confident, gripping American history-documentary narrator with natural pauses:")
     for si, sec in enumerate(plan["sections"]):
-        for bi, beat in enumerate(sec["beats"]):
-            pass
-        text = " ".join(b["text"] for b in sec["beats"])
-        sec_start = cursor
-        # chunk by beats so every beat lies inside one chunk
-        groups, cur, curlen = [], [], 0
-        for bi, beat in enumerate(sec["beats"]):
-            if cur and curlen + len(beat["text"]) > 1800:
+        if engine == "gemini":
+            # one call per beat keeps the pictures exactly in sync
+            def one(bi):
+                path = P("audio", f"g{si:02d}_{bi:03d}.wav")
+                if not os.path.exists(path):
+                    lib.gemini_tts(sec["beats"][bi]["text"], gvoice, style, path)
+                return path
+            with cf.ThreadPoolExecutor(4) as ex:
+                paths = list(ex.map(one, range(len(sec["beats"]))))
+            for bi, path in enumerate(paths):
+                timing.append({"s": si, "b": bi, "start": cursor})
+                parts.append(path)
+                cursor += mp3_seconds(path) + gap
+        else:
+            groups, cur, curlen = [], [], 0
+            for bi, beat in enumerate(sec["beats"]):
+                if cur and curlen + len(beat["text"]) > 1800:
+                    groups.append(cur)
+                    cur, curlen = [], 0
+                cur.append(bi)
+                curlen += len(beat["text"]) + 1
+            if cur:
                 groups.append(cur)
-                cur, curlen = [], 0
-            cur.append(bi)
-            curlen += len(beat["text"]) + 1
-        if cur:
-            groups.append(cur)
-        for gi, g in enumerate(groups):
-            gtext = " ".join(sec["beats"][i]["text"] for i in g)
-            path = P("audio", f"s{si:02d}_{gi:02d}.mp3")
-            align_path = path + ".json"
-            if not os.path.exists(path):
-                audio, align, _ = lib.tts(gtext, voice_id, language=CH["lang_code"])
-                with open(path, "wb") as f:
-                    f.write(audio)
-                with open(align_path, "w") as f:
-                    json.dump(align, f)
-            with open(align_path) as f:
-                align = json.load(f)
-            dur = mp3_seconds(path)
-            chars = align.get("characters") or []
-            starts = align.get("character_start_times_seconds") or []
-            pos = 0
-            for i in g:
-                t = sec["beats"][i]["text"]
-                a = pos
-                b_ = pos + len(t)
-                st = starts[min(a, len(starts) - 1)] if starts else dur * a / max(1, len(gtext))
-                timing.append({"s": si, "b": i, "start": cursor + st})
-                pos = b_ + 1
-            parts.append(path)
-            cursor += dur + gap
+            for gi, g in enumerate(groups):
+                gtext = " ".join(sec["beats"][i]["text"] for i in g)
+                path = P("audio", f"s{si:02d}_{gi:02d}.mp3")
+                align_path = path + ".json"
+                if not os.path.exists(path):
+                    audio, align, _ = lib.tts(gtext, voice_id, language=CH["lang_code"])
+                    with open(path, "wb") as f:
+                        f.write(audio)
+                    with open(align_path, "w") as f:
+                        json.dump(align, f)
+                with open(align_path) as f:
+                    align = json.load(f)
+                dur = mp3_seconds(path)
+                starts = align.get("character_start_times_seconds") or []
+                pos = 0
+                for i in g:
+                    t = sec["beats"][i]["text"]
+                    st = starts[min(pos, len(starts) - 1)] if starts else dur * pos / max(1, len(gtext))
+                    timing.append({"s": si, "b": i, "start": cursor + st})
+                    pos += len(t) + 1
+                parts.append(path)
+                cursor += dur + gap
         if si < len(plan["sections"]) - 1:
-            cursor += 0.6  # breath between sections
+            cursor += 0.6
             parts.append("PAUSE")
-    # fix ends
     for k, t in enumerate(timing):
         t["end"] = timing[k + 1]["start"] if k + 1 < len(timing) else cursor
-    # build narration track
     lst = P("audio", "list.txt")
-    silence = P("audio", "silence.mp3")
+    silence = P("audio", "silence.wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t",
-                    str(gap), "-c:a", "libmp3lame", "-b:a", "128k", silence], check=True)
-    long_sil = P("audio", "silence_long.mp3")
+                    str(gap), silence], check=True)
+    long_sil = P("audio", "silence_long.wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t",
-                    "0.6", "-c:a", "libmp3lame", "-b:a", "128k", long_sil], check=True)
+                    "0.6", long_sil], check=True)
+    # normalise every part to the same format so concat is clean
+    norm = []
+    for k, p_ in enumerate(parts):
+        if p_ == "PAUSE":
+            norm.append(long_sil)
+            continue
+        q = P("audio", f"n{k:04d}.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", p_, "-ar", "44100", "-ac", "1", q], check=True)
+        norm += [q, silence]
     with open(lst, "w") as f:
-        for p_ in parts:
-            if p_ == "PAUSE":
-                f.write(f"file '{long_sil}'\n")
-            else:
-                f.write(f"file '{p_}'\nfile '{silence}'\n")
+        for p_ in norm:
+            f.write(f"file '{p_}'\n")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst,
                     "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame",
                     "-b:a", "160k", P("narration.mp3")], check=True)
@@ -450,12 +489,8 @@ def voice():
     for t in timing:
         t["start"] *= scale
         t["end"] *= scale
-    ids = lib.xi_history_ids_since(t_start)
-    deleted = lib.xi_delete_history(ids)
-    log(f"narration {real / 60:.1f} min; deleted {deleted}/{len(ids)} ElevenLabs history items")
-    out = {"voice_id": voice_id, "duration": real, "beats": timing}
-    save("timing.json", out)
-    return out
+    log(f"narration {real / 60:.1f} min with {engine}")
+    return {"engine": engine, "voice_id": voice_id, "duration": real, "beats": timing}
 
 
 # ---------------------------------------------------------------- 6. images
