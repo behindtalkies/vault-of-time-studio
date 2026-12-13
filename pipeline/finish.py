@@ -38,9 +38,94 @@ def probe(path, entry):
     return vals[0] if vals else 0.0
 
 
+def _pill(img, text, font, x, y, size=46):
+    """White rounded label with dark text, like '5000 साल पुरानी खोज'."""
+    t = text_rgba(text, font, size, color=(0.08, 0.08, 0.08), max_w=900, outline=0, align="left")
+    h, w = t.shape[:2]
+    pad_x, pad_y = 30, 12
+    x2, y2 = x + w + 2 * pad_x, y + h + 2 * pad_y
+    r = (y2 - y) // 2
+    for col, grow in (((25, 25, 25), 4), ((245, 245, 245), 0)):
+        cv2.rectangle(img, (x + r, y - grow), (x2 - r, y2 + grow), col, -1, cv2.LINE_AA)
+        cv2.circle(img, (x + r, y + r), r + grow, col, -1, cv2.LINE_AA)
+        cv2.circle(img, (x2 - r, y + r), r + grow, col, -1, cv2.LINE_AA)
+    overlay(img, t, x + pad_x, y + pad_y)
+
+
+def thumbnail_discovery():
+    """Hindi 'discovery' thumbnails in the style that is winning in this niche: the found object huge in an
+    excavation, archaeologists at work, and 2-3 huge stacked Hindi lines (yellow + white) plus a white age label."""
+    b = load("brief.json")
+    rules = load("visual_rules.json").get("rules", []) if os.path.exists(P("visual_rules.json")) else []
+    script = load("script.json") if os.path.exists(P("script.json")) else {}
+    hook = (script.get("hook") or "")[:1500]
+    d = lib.gemini(f"""Design a YouTube thumbnail for a Hindi documentary.
+Title: {b['title']}
+Topic: {b['topic']}
+Opening of the script: {hook}
+Visual facts that must be right: {rules}
+
+Winning style in this niche (Indian archaeology / ancient history, Hindi):
+- An excavation trench at golden hour, 3-5 archaeologists in hats with brushes, trowels and tools working in the background.
+- The single most surprising real object or structure FROM THIS STORY shown HUGE and sharp in the foreground,
+  half-buried in earth, with dust and texture, slightly glowing/highlighted. It must be exactly what the script is about.
+- Earthy brown/orange tones, high contrast, photoreal, no text in the image.
+Decide if this story fits that style (a find, excavation, site, ruin, artifact, structure). If not, choose "default".
+Text: line1 = the shock or mystery word(s) (2-3 words, yellow), line2 = 2-3 words (white), optionally ending with "?" or "!",
+label = a short age/number label like "5000 साल पुरानी खोज". All Hindi, every claim true to the script.
+Return JSON {{"style": "discovery" or "default", "object": "what the hero object is", "scene": "detailed English image prompt",
+"line1": "...", "line2": "...", "label": "..."}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.6)
+    if not isinstance(d, dict) or d.get("style") != "discovery":
+        return None
+    font = "Noto Sans Devanagari Bold"
+    layouts = ["left", "left", "top"]
+    opts = []
+    for i, lay in enumerate(layouts):
+        place = ("Put the hero object large on the RIGHT two thirds; keep the LEFT 40% darker and simpler for text."
+                 if lay == "left" else "Hero object large in the lower two thirds; keep the top 30% simpler for text.")
+        try:
+            data = lib.gemini_image(f"YouTube thumbnail background, no text, no letters: {d['scene']}. {place} "
+                                    "Photoreal, golden hour, earthy tones, high contrast, crisp detail, vivid.", "16:9")
+        except Exception as e:  # noqa: BLE001
+            log("thumb image failed:", e)
+            continue
+        img = cover(cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR), 1280, 720)
+        img = cv2.convertScaleAbs(img, alpha=1.1, beta=6)
+        from xml.sax.saxutils import escape
+        l2 = escape(d.get("line2", ""))
+        l2 = re.sub(r"([?!])$", r"<span foreground='#FF3B30'>\1</span>", l2)
+        if lay == "left":
+            shade = np.linspace(0.55, 1.0, 560)[None, :, None]
+            img[:, :560] = (img[:, :560] * shade).astype(np.uint8)
+            a = text_rgba(escape(d.get("line1", "")), font, 120, color=(1, 0.82, 0.1), max_w=600, outline=9,
+                          align="left", markup=True)
+            c = text_rgba(l2, font, 104, color=(1, 1, 1), max_w=600, outline=9, align="left", markup=True)
+            overlay(img, a, 34, 40)
+            overlay(img, c, 34, 40 + a.shape[0] - 10)
+            if d.get("label"):
+                _pill(img, d["label"], font, 34, 720 - 120)
+        else:
+            mk = (f"{escape(d.get('line1', ''))} <span foreground='#FFD21A'>{l2}</span>")
+            t = text_rgba(mk, font, 112, color=(1, 1, 1), max_w=1220, outline=9, align="center", markup=True)
+            overlay(img, t, (1280 - t.shape[1]) // 2, 18)
+        path = P(f"thumb_{i + 1}.jpg")
+        cv2.imwrite(path, img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        opts.append(path)
+    log("discovery thumbnail:", d.get("object"), "|", d.get("line1"), "|", d.get("line2"), "|", d.get("label"))
+    return opts or None
+
+
 def thumbnail():
     if os.path.exists(P("thumbnail.jpg")):
         return
+    if CH_KEY == "dimeline":
+        try:
+            opts = thumbnail_discovery()
+        except Exception as e:  # noqa: BLE001
+            log("discovery thumbnail failed, using the standard style:", e)
+            opts = None
+        if opts:
+            return _pick_thumb(opts)
     b = load("brief.json")
     words_ = b.get("thumbnail_words") or []
     main_words = words_[0] if words_ else b["title"]
@@ -83,6 +168,11 @@ def thumbnail():
         opts.append(path)
     if not opts:
         raise RuntimeError("no thumbnail could be made")
+    _pick_thumb(opts)
+
+
+def _pick_thumb(opts):
+    b = load("brief.json")
     best = 0
     if len(opts) > 1:
         try:
