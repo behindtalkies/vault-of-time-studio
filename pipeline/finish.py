@@ -202,22 +202,38 @@ def preview():
             open(P("preview", n), "w").write(open(P(n)).read())
 
 
+NOT_READY = "_Not ready - ignore"
+
+
 def deliver(failed_reason=None):
+    """Only finished, checked full-length videos land in the channel folder, named 'READY - date - title'.
+    Tests and failures go to the '_Not ready - ignore' subfolder so the team never sees them."""
     d = drive.Drive()
     tree = d.ensure_tree()
     parent = tree[CH["drive_folder"]]
+    parked = d.folder(NOT_READY, parent)
     title = "untitled"
     if os.path.exists(P("brief.json")):
         title = load("brief.json")["title"]
-    safe = re.sub(r'[\\/:*?"<>|]', "", title)[:90].strip()
+    safe = re.sub(r"[^\w\s.\-]", "", title, flags=re.UNICODE)
+    safe = re.sub(r"\s+", " ", safe)[:90].strip()
     day = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
-    folder = d.folder(f"{day:%Y-%m-%d} - {safe}", parent)
-    if failed_reason:
-        p = P("FAILED.txt")
-        open(p, "w").write(f"This video could not be finished.\n\nReason: {failed_reason}\n\n"
-                           "The pipeline will resume from the last finished step on the next run.\n")
-        d.upload(p, folder, "FAILED - reason.txt", "text/plain")
-        return
+    base = f"{day:%Y-%m-%d} - {safe}"
+    is_test = bool(os.environ.get("TEST_MINUTES"))
+    if failed_reason or is_test:
+        name = ("TEST - " if is_test and not failed_reason else "FAILED - ") + base
+        folder = d.folder(name, parked)
+        if failed_reason:
+            p = P("FAILED.txt")
+            open(p, "w").write(f"This video could not be finished.\n\nReason: {failed_reason}\n\n"
+                               "The pipeline resumes from the last finished step on the next run.\n")
+            d.upload(p, folder, "reason.txt", "text/plain")
+            with open(P("drive_failed_folders.txt"), "a") as f:
+                f.write(folder + "\n")
+            return
+    else:
+        # upload under a temporary name; only rename to READY once every file is in
+        folder = d.folder("UPLOADING - " + base, parked)
     files = [("video.mp4", "video/mp4"), ("thumbnail.jpg", "image/jpeg"), ("narration.mp3", "audio/mpeg"),
              ("upload.txt", "text/plain"), ("script.txt", "text/plain"), ("captions.srt", "text/plain")]
     for n, mime in files:
@@ -227,7 +243,21 @@ def deliver(failed_reason=None):
     for i in (1, 2, 3):
         if os.path.exists(P(f"thumb_{i}.jpg")):
             d.upload(P(f"thumb_{i}.jpg"), folder, f"thumbnail_option_{i}.jpg", "image/jpeg")
-    log("delivered to Drive:", f"{day:%Y-%m-%d} - {safe}")
+    if os.path.exists(P("topic_pick.json")):
+        d.upload(P("topic_pick.json"), folder, "why_this_topic.json", "application/json")
+    if is_test:
+        log("test delivered to Drive:", NOT_READY, "/", "TEST - " + base)
+        return
+    d.rename(folder, "READY - " + base)
+    d.move(folder, parent, parked)
+    # earlier failure notes for this same video are no longer needed
+    if os.path.exists(P("drive_failed_folders.txt")):
+        for fid in set(open(P("drive_failed_folders.txt")).read().split()):
+            try:
+                d._req("PATCH", f"https://www.googleapis.com/drive/v3/files/{fid}", {"trashed": True})
+            except Exception as e:  # noqa: BLE001
+                log("could not clear old failure folder:", e)
+    log("delivered to Drive:", "READY - " + base)
     # remember the topic so it is never repeated
     try:
         st = d.read_json("pipeline_state.json") or {}
@@ -240,8 +270,6 @@ def deliver(failed_reason=None):
         d.write_json("pipeline_state.json", st)
     except Exception as e:  # noqa: BLE001
         log("could not update topic history:", e)
-    if os.path.exists(P("topic_pick.json")):
-        d.upload(P("topic_pick.json"), folder, "why_this_topic.json", "application/json")
 
 
 def main():

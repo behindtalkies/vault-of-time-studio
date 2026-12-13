@@ -72,6 +72,20 @@ class Drive:
             meta["parents"] = [parent]
         return self._req("POST", "https://www.googleapis.com/drive/v3/files?fields=id", meta)["id"]
 
+    def list_folders(self, parent):
+        url = "https://www.googleapis.com/drive/v3/files?" + urllib.parse.urlencode(
+            {"q": f"trashed=false and mimeType='{FOLDER}' and '{parent}' in parents",
+             "fields": "files(id,name)", "pageSize": 200, "spaces": "drive"})
+        return self._req("GET", url).get("files", [])
+
+    def rename(self, fid, name):
+        return self._req("PATCH", f"https://www.googleapis.com/drive/v3/files/{fid}", {"name": name})
+
+    def move(self, fid, new_parent, old_parent):
+        url = (f"https://www.googleapis.com/drive/v3/files/{fid}?addParents={new_parent}"
+               f"&removeParents={old_parent}")
+        return self._req("PATCH", url, {})
+
     def ensure_tree(self):
         root = self.folder(ROOT)
         ids = {"root": root}
