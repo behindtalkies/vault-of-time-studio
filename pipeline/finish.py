@@ -1,0 +1,214 @@
+"""Thumbnail, upload text, quality gate and delivery to Google Drive.
+
+usage: python3 finish.py <channel> <work_dir>
+       python3 finish.py <channel> <work_dir> --failed "<reason>"
+"""
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+
+import cv2
+import numpy as np
+
+import drive
+import lib
+from channels import CHANNELS
+from lib import log
+from render import text_rgba, overlay, cover
+
+CH_KEY, WORK = sys.argv[1], sys.argv[2]
+CH = CHANNELS[CH_KEY]
+
+
+def P(*a):
+    return os.path.join(WORK, *a)
+
+
+def load(n):
+    return json.load(open(P(n)))
+
+
+def probe(path, entry):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", entry, "-show_entries", "stream=duration",
+                        "-of", "csv=p=0", path], capture_output=True, text=True)
+    vals = [float(x) for x in r.stdout.split() if x.replace(".", "", 1).isdigit()]
+    return vals[0] if vals else 0.0
+
+
+def thumbnail():
+    if os.path.exists(P("thumbnail.jpg")):
+        return
+    b = load("brief.json")
+    words_ = b.get("thumbnail_words") or []
+    main_words = words_[0] if words_ else b["title"]
+    yellow = words_[1] if len(words_) > 1 else ""
+    font = "Noto Sans Devanagari Bold" if CH_KEY == "dimeline" else "Inter ExtraBold"
+    variants = [
+        b["thumbnail_scene"],
+        b["thumbnail_scene"] + ", even more dramatic lighting, closer on the person's face",
+        b["thumbnail_scene"] + ", wide epic composition, strong contrast between light and shadow",
+    ]
+    opts = []
+    for i, v in enumerate(variants):
+        try:
+            data = lib.gemini_image(f"YouTube thumbnail background, no text: {v}. Leave the top third simpler for text. "
+                                    f"{CH['image_style']}, high contrast, vivid", "16:9")
+        except Exception as e:  # noqa: BLE001
+            log("thumb image failed:", e)
+            continue
+        img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+        img = cover(img, 1280, 720)
+        img = cv2.convertScaleAbs(img, alpha=1.08, beta=4)
+        # text: main words white, the chosen word yellow
+        size = 92 if CH_KEY == "dimeline" else 104
+        txt = main_words.upper() if CH_KEY == "vault" else main_words
+        layer = text_rgba(txt, font, size, color=(1, 1, 1), max_w=1180, outline=7, align="center")
+        if yellow and yellow in main_words:
+            # redraw with the yellow word marked via Pango markup is complex; place a yellow version of the word below
+            pass
+        overlay(img, layer, (1280 - layer.shape[1]) // 2, 22)
+        if yellow and yellow not in main_words:
+            y2 = text_rgba(yellow.upper() if CH_KEY == "vault" else yellow, font, size, color=(1, 0.85, 0.1),
+                           max_w=1180, outline=7, align="center")
+            overlay(img, y2, (1280 - y2.shape[1]) // 2, 22 + layer.shape[0] - 18)
+        path = P(f"thumb_{i + 1}.jpg")
+        cv2.imwrite(path, img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        opts.append(path)
+    if not opts:
+        raise RuntimeError("no thumbnail could be made")
+    best = 0
+    if len(opts) > 1:
+        try:
+            res = lib.gemini_vision(
+                f"These are {len(opts)} YouTube thumbnail options for '{b['title']}' ({CH['language']} audience). "
+                "Pick the one most likely to get the highest click-through on a phone: instantly readable text, "
+                "strong emotion, clear subject, no AI artifacts. Return JSON {\"best\": <1-based index>, \"why\": \"...\"}.",
+                [open(o, "rb").read() for o in opts])
+            best = max(0, min(len(opts) - 1, int(res.get("best", 1)) - 1))
+            log("thumbnail pick:", res)
+        except Exception as e:  # noqa: BLE001
+            log("thumbnail scoring failed, using first:", e)
+    os.replace(opts[best], P("thumbnail.jpg"))
+
+
+def upload_text():
+    b, s, r = load("brief.json"), load("script.json"), load("research.json")
+    plan, timing = load("plan.json"), load("timing.json")
+    tmap = {(t["s"], t["b"]): t for t in timing["beats"]}
+    chapters = ["0:00 " + ("शुरुआत" if CH_KEY == "dimeline" else "Intro")]
+    for si, sec in enumerate(plan["sections"]):
+        if si == 0:
+            continue
+        t = int(tmap[(si, 0)]["start"])
+        chapters.append(f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d} {sec['title']}" if t >= 3600
+                        else f"{t // 60}:{t % 60:02d} {sec['title']}")
+    meta = lib.gemini(f"""Write YouTube upload text for the {CH['language']} documentary "{b['title']}" (angle: {b['angle']}).
+Opening of the script: {s['hook'][:1200]}
+Return JSON {{"description_intro": "2-3 gripping lines in {CH['language']} that make people click play, no spoilers",
+"tags": ["15 search tags mixing {CH['language']} and English"],
+"pinned_comment": "one question in {CH['language']} that invites comments"}}""", model=lib.FAST_MODEL, json_out=True)
+    srcs = "\n".join(f"- {x['title'] or x['url']}" for x in r["sources"][:15])
+    text = f"""TITLE
+{b['title']}
+
+ALTERNATIVE TITLES
+""" + "\n".join(b.get("title_alternatives", [])) + f"""
+
+DESCRIPTION
+{meta.get('description_intro', '')}
+
+""" + "\n".join(chapters) + f"""
+
+{'स्रोत' if CH_KEY == 'dimeline' else 'Sources'}:
+{srcs}
+
+TAGS
+{', '.join(meta.get('tags', []))}
+
+PINNED COMMENT
+{meta.get('pinned_comment', '')}
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt ({CH['language']})
+- Language: {CH['language']}
+"""
+    open(P("upload.txt"), "w").write(text)
+    with open(P("script.txt"), "w") as f:
+        f.write(b["title"] + "\n\n" + s["hook"] + "\n\n")
+        for c in s["chapters"]:
+            f.write(c["title"] + "\n\n" + c["text"] + "\n\n")
+        f.write("\nFact-check changes:\n" + "\n".join("- " + x for x in s.get("factcheck_changes", [])))
+        f.write("\n\nSources:\n" + "\n".join(f"- {x['title']} {x['url']}" for x in r["sources"]))
+
+
+def quality_gate():
+    v = P("video.mp4")
+    problems = []
+    test = bool(os.environ.get("TEST_MINUTES"))
+    if not os.path.exists(v) or os.path.getsize(v) < (2_000_000 if test else 50_000_000):
+        problems.append("video missing or too small")
+        return problems
+    vd, ad = probe(v, "v:0"), probe(v, "a:0")
+    narr = load("timing.json")["duration"]
+    if abs(vd - ad) > 2.0:
+        problems.append(f"audio {ad:.0f}s and video {vd:.0f}s lengths differ")
+    if vd < narr - 2:
+        problems.append("video shorter than narration")
+    if narr < 25 * 60 and not test:
+        problems.append(f"only {narr / 60:.1f} minutes long (target 30-45)")
+    r = subprocess.run(["ffmpeg", "-v", "info", "-i", v, "-vf", "fps=2,blackdetect=d=1.5:pic_th=0.97", "-an",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    blacks = re.findall(r"black_start:([\d.]+)", r.stderr)
+    if blacks:
+        problems.append(f"{len(blacks)} black section(s) at " + ", ".join(f"{float(x):.0f}s" for x in blacks[:5]))
+    return problems
+
+
+def deliver(failed_reason=None):
+    d = drive.Drive()
+    tree = d.ensure_tree()
+    parent = tree[CH["drive_folder"]]
+    title = "untitled"
+    if os.path.exists(P("brief.json")):
+        title = load("brief.json")["title"]
+    safe = re.sub(r'[\\/:*?"<>|]', "", title)[:90].strip()
+    day = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
+    folder = d.folder(f"{day:%Y-%m-%d} - {safe}", parent)
+    if failed_reason:
+        p = P("FAILED.txt")
+        open(p, "w").write(f"This video could not be finished.\n\nReason: {failed_reason}\n\n"
+                           "The pipeline will resume from the last finished step on the next run.\n")
+        d.upload(p, folder, "FAILED - reason.txt", "text/plain")
+        return
+    files = [("video.mp4", "video/mp4"), ("thumbnail.jpg", "image/jpeg"), ("narration.mp3", "audio/mpeg"),
+             ("upload.txt", "text/plain"), ("script.txt", "text/plain"), ("captions.srt", "text/plain")]
+    for n, mime in files:
+        if os.path.exists(P(n)):
+            log("uploading", n)
+            d.upload(P(n), folder, {"narration.mp3": "audio.mp3"}.get(n, n), mime)
+    for i in (1, 2, 3):
+        if os.path.exists(P(f"thumb_{i}.jpg")):
+            d.upload(P(f"thumb_{i}.jpg"), folder, f"thumbnail_option_{i}.jpg", "image/jpeg")
+    log("delivered to Drive:", f"{day:%Y-%m-%d} - {safe}")
+
+
+def main():
+    if "--failed" in sys.argv:
+        deliver(sys.argv[sys.argv.index("--failed") + 1])
+        return
+    thumbnail()
+    upload_text()
+    problems = quality_gate()
+    if problems:
+        log("QUALITY GATE FAILED:", problems)
+        deliver("Quality check: " + "; ".join(problems))
+        sys.exit(1)
+    deliver()
+
+
+if __name__ == "__main__":
+    main()

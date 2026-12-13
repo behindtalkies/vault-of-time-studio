@@ -1,0 +1,548 @@
+"""Make one documentary episode end to end. Each stage writes a file in the work folder and is
+skipped when that file already exists, so a failed run resumes where it stopped.
+
+usage: python3 episode.py <channel> <work_dir> [topic]
+"""
+import concurrent.futures as cf
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+
+import lib
+from channels import CHANNELS, COMMON_RULES
+from lib import log
+
+CH_KEY = sys.argv[1]
+WORK = sys.argv[2]
+TOPIC_IN = sys.argv[3] if len(sys.argv) > 3 else ""
+CH = CHANNELS[CH_KEY]
+os.makedirs(WORK, exist_ok=True)
+for d in ("images", "clips", "audio"):
+    os.makedirs(os.path.join(WORK, d), exist_ok=True)
+
+
+def P(*a):
+    return os.path.join(WORK, *a)
+
+
+def load(name):
+    with open(P(name)) as f:
+        return json.load(f)
+
+
+def save(name, obj):
+    tmp = P(name + ".tmp")
+    with open(tmp, "w") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, P(name))
+
+
+def stage(name):
+    def deco(fn):
+        def run():
+            if os.path.exists(P(name)):
+                log(f"skip {name} (done)")
+                return load(name) if name.endswith(".json") else None
+            log(f"=== {fn.__name__} ===")
+            t0 = time.time()
+            out = fn()
+            log(f"=== {fn.__name__} done in {time.time() - t0:.0f}s ===")
+            return out
+        return run
+    return deco
+
+
+# ---------------------------------------------------------------- competitors
+def yt_top(query, n=8, lang=None):
+    key = os.environ["YOUTUBE_API_KEY"]
+    params = {"part": "snippet", "q": query, "type": "video", "maxResults": 25, "order": "viewCount",
+              "videoDuration": "long", "key": key}
+    if lang == "hi":
+        params.update({"regionCode": "IN", "relevanceLanguage": "hi"})
+    else:
+        params.update({"regionCode": "US", "relevanceLanguage": "en"})
+    r = lib.http("GET", "https://www.googleapis.com/youtube/v3/search?" + urllib.parse.urlencode(params))
+    ids = [i["id"]["videoId"] for i in r.get("items", [])]
+    if not ids:
+        return []
+    v = lib.http("GET", "https://www.googleapis.com/youtube/v3/videos?" + urllib.parse.urlencode(
+        {"part": "snippet,statistics,contentDetails", "id": ",".join(ids), "key": key}))
+    out = []
+    for it in v.get("items", []):
+        out.append({"title": it["snippet"]["title"], "channel": it["snippet"]["channelTitle"],
+                    "views": int(it["statistics"].get("viewCount", 0)),
+                    "published": it["snippet"]["publishedAt"][:10],
+                    "duration": it["contentDetails"]["duration"],
+                    "thumb": it["snippet"]["thumbnails"].get("high", {}).get("url", "")})
+    out.sort(key=lambda x: -x["views"])
+    return out[:n]
+
+
+# ---------------------------------------------------------------- 1. brief
+@stage("brief.json")
+def make_brief():
+    topic = TOPIC_IN
+    comp = yt_top(topic, lang=CH["lang_code"])
+    comp_txt = "\n".join(f"- {c['title']} | {c['channel']} | {c['views']:,} views | {c['published']} | {c['duration']}"
+                         for c in comp)
+    prompt = f"""You are the head of content for the YouTube channel "{CH['name']}" ({CH['language']}; audience: {CH['audience']}).
+Winning lanes for this channel: {CH['lanes']}.
+Topic for this episode: {topic}
+
+The most-viewed long videos on this topic right now:
+{comp_txt or '(none found)'}
+
+Plan the episode to beat them. Find an angle that is more specific, more surprising and more emotional than theirs while staying 100% factual.
+Return JSON:
+{{"topic": "...", "angle": "one sentence: the specific promise of this video",
+ "title": "best title ({CH['title_rules']})", "title_alternatives": ["...", "..."],
+ "thumbnail_scene": "English description of the thumbnail image (no text in it): {CH['thumb_rules']}",
+ "thumbnail_words": ["2-4 huge words for the thumbnail in {CH['language']}", "the word to colour yellow"],
+ "hook_idea": "the cinematic opening scene or broken belief for the first 30 seconds",
+ "chapter_questions": ["exactly {CH['chapters']} chapter titles written as gripping questions in {CH['language']}"],
+ "research_questions": ["12-18 specific factual questions the research must answer"]}}"""
+    brief = lib.gemini(prompt, json_out=True, temperature=0.9)
+    brief["competitors"] = comp
+    save("brief.json", brief)
+    return brief
+
+
+# ---------------------------------------------------------------- 2. research
+@stage("research.json")
+def research():
+    b = load("brief.json")
+    qs = b["research_questions"]
+    notes, sources = [], []
+    groups = [qs[i:i + 4] for i in range(0, len(qs), 4)]
+    for g in groups:
+        q = "\n".join(f"- {x}" for x in g)
+        text, src = lib.gemini(
+            f"Research for a history documentary about: {b['topic']} (angle: {b['angle']}).\n"
+            f"Answer each question with precise facts: names, dates, numbers, places, and what is debated. "
+            f"Say clearly when something is uncertain, legendary or disputed. Be thorough.\n{q}",
+            search=True, temperature=0.3)
+        notes.append(text)
+        sources.extend(src)
+    seen, uniq = set(), []
+    for s in sources:
+        if s["url"] and s["url"] not in seen:
+            seen.add(s["url"])
+            uniq.append(s)
+    r = {"notes": "\n\n".join(notes), "sources": uniq}
+    save("research.json", r)
+    return r
+
+
+# ---------------------------------------------------------------- 3. script
+def words(t):
+    return len(re.findall(r"\S+", t))
+
+
+@stage("script_draft.json")
+def write_script():
+    b, r = load("brief.json"), load("research.json")
+    total = CH["minutes"] * CH["wpm"]
+    n = len(b["chapter_questions"])
+    per = int((total - 180) / n)
+    system = (f"You write scripts for the YouTube documentary channel {CH['name']}. Language and style: {CH['style']}\n"
+              f"Rules:{COMMON_RULES}\nWrite only narration text: no headings, stage directions, sound cues, or brackets.")
+    hook = lib.gemini(
+        f"""Write the opening of the documentary "{b['title']}" ({CH['language']}).
+Angle: {b['angle']}
+Hook idea: {b['hook_idea']}
+Research notes:
+{r['notes'][:24000]}
+
+The opening is about {120 if os.environ.get("TEST_MINUTES") else 185} words and must:
+1. Start instantly inside a vivid scene or by breaking a common belief - a year, a place, one person, one physical detail. No greeting, no channel name.
+2. Deliver a twist within 30 seconds that makes leaving impossible.
+3. Promise what the viewer will understand by the end (a specific payoff).
+4. Then one short line naturally inviting them to stay.
+Return only the narration.""", system=system, temperature=0.9)
+    # hook gate
+    for _ in range(2):
+        g = lib.gemini(f"""Rate this YouTube documentary opening for a {CH['language']} audience ({CH['audience']}).
+Score 1-10 for: instant intrigue in the first sentence, twist within 30 seconds, clear payoff promise, natural spoken language.
+Return JSON {{"score": <lowest of the four>, "fix": "what to change"}}.
+Opening:
+{hook}""", model=lib.FAST_MODEL, json_out=True, temperature=0.2)
+        if g.get("score", 0) >= 8:
+            break
+        hook = lib.gemini(f"Rewrite this opening to fix: {g.get('fix')}\nKeep the same facts and language.\n\n{hook}\n\n"
+                          "Return only the narration.", system=system, temperature=0.8)
+    chapters = []
+    prev_tail = hook[-600:]
+    for i, q in enumerate(b["chapter_questions"]):
+        extra = ""
+        if i == 0:
+            extra = f"Near the end of this chapter include this subscribe line naturally: {CH['subscribe']}\n"
+        if i == n - 1:
+            extra = "This is the final chapter: answer the big question from the opening, end with a memorable closing thought.\n"
+        text = lib.gemini(f"""Documentary: "{b['title']}" - angle: {b['angle']}
+All chapter questions: {json.dumps(b['chapter_questions'], ensure_ascii=False)}
+Now write chapter {i + 1}: "{q}" - about {per} words ({CH['language']}).
+- Open with a question or a small scene, build tension, reveal facts step by step.
+- End with an open loop that makes the viewer need the next chapter (except the final chapter).
+- Use only facts from the research notes. Mark nothing as certain that the notes call uncertain.
+- Continue naturally from the previous text (do not repeat it): "...{prev_tail}"
+{extra}
+Research notes:
+{r['notes'][:30000]}
+
+Return only the narration for this chapter.""", system=system, temperature=0.85)
+        chapters.append({"title": q, "text": text.strip()})
+        prev_tail = text[-600:]
+        log(f"chapter {i + 1}: {words(text)} words")
+    s = {"hook": hook.strip(), "chapters": chapters}
+    save("script_draft.json", s)
+    return s
+
+
+@stage("script.json")
+def fact_check():
+    s, r = load("script_draft.json"), load("research.json")
+    system = ("You are a strict history fact-checker for a documentary. You receive research notes (with the web sources "
+              "they came from) and one section of narration. Correct every claim that the notes do not support or that is "
+              "wrong: fix it if the notes give the right fact, otherwise soften it ('it is believed', 'historians debate') "
+              "or remove it. Myths must be framed as myths. Keep the language, style, length and storytelling exactly; change "
+              "only what is needed. Return JSON {\"text\": \"corrected narration\", \"changes\": [\"short list of what you fixed\"]}.")
+    notes = r["notes"][:60000]
+    srcs = "\n".join(f"- {x['title']} {x['url']}" for x in r["sources"][:60])
+
+    def check(label, text):
+        prompt = f"Research notes:\n{notes}\n\nSources:\n{srcs}\n\nSection ({label}):\n{text}"
+        out = None
+        try:
+            raw = lib.claude(prompt, system=system)
+            out = lib.parse_json(raw) if raw else None
+        except Exception as e:  # noqa: BLE001
+            log("claude fact-check failed, using gemini:", e)
+        if not out:
+            out = lib.gemini(prompt, system=system, json_out=True, temperature=0.1)
+        return out
+
+    log_changes = []
+    h = check("opening", s["hook"])
+    s["hook"] = h["text"].strip()
+    log_changes += h.get("changes", [])
+    for c in s["chapters"]:
+        o = check(c["title"], c["text"])
+        c["text"] = o["text"].strip()
+        log_changes += o.get("changes", [])
+    s["factcheck_changes"] = log_changes
+    s["total_words"] = words(s["hook"]) + sum(words(c["text"]) for c in s["chapters"])
+    save("script.json", s)
+    log(f"fact-check: {len(log_changes)} fixes; {s['total_words']} words")
+    return s
+
+
+# ---------------------------------------------------------------- 4. beats + visual plan
+SENT = re.compile(r"(?<=[\.\?\!।॥])\s+")
+
+
+def split_beats(text, max_words=22):
+    sents = [x.strip() for x in SENT.split(text) if x.strip()]
+    beats, cur = [], ""
+    for s in sents:
+        if cur and words(cur) + words(s) > max_words:
+            beats.append(cur)
+            cur = s
+        else:
+            cur = (cur + " " + s).strip()
+        while words(cur) > max_words * 1.6:
+            parts = cur.split(" ")
+            beats.append(" ".join(parts[:max_words]))
+            cur = " ".join(parts[max_words:])
+    if cur:
+        beats.append(cur)
+    return beats
+
+
+@stage("plan.json")
+def plan_visuals():
+    s, b = load("script.json"), load("brief.json")
+    sections = [{"title": "", "text": s["hook"]}] + s["chapters"]
+    plan = {"sections": []}
+    kling_left = int(os.environ.get("KLING_CLIPS", "8"))
+    for si, sec in enumerate(sections):
+        beats = split_beats(sec["text"])
+        numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(beats))
+        res = lib.gemini(f"""You are the visual director of a premium history documentary: "{b['title']}" ({b['angle']}).
+For each numbered narration beat below, write one image prompt (in English) that shows EXACTLY what that line is about,
+historically accurate for the place and period. Vary shot types (wide establishing, medium, close-up detail, aerial, people at work,
+artifacts, maps-like aerial views). Keep characters and places consistent across beats. No text in images. No real living people.
+Mark "kling": true only for the 1-2 most dramatic beats in this section that truly need real motion (construction, crowds, fire,
+water, storms, battles at a distance). Optionally add "stamp": a short place/year caption in {CH['language']} when the place or era changes.
+Return JSON {{"beats": [{{"n": 1, "prompt": "...", "kling": false, "motion": "short camera move for Kling if kling", "stamp": ""}}]}}
+with exactly {len(beats)} items.
+
+Beats:
+{numbered}""", model=lib.FAST_MODEL, json_out=True, temperature=0.7)
+        items = res.get("beats", []) if isinstance(res, dict) else res
+        out = []
+        for i, t in enumerate(beats):
+            it = items[i] if i < len(items) else {}
+            k = bool(it.get("kling")) and kling_left > 0 and si > 0
+            if k:
+                kling_left -= 1
+            out.append({"text": t, "prompt": it.get("prompt") or b["thumbnail_scene"], "kling": k,
+                        "motion": it.get("motion", ""), "stamp": it.get("stamp", "")})
+        # always give the opening a hero shot
+        if si == 0 and out and kling_left > 0:
+            out[0]["kling"] = True
+            out[0]["motion"] = out[0]["motion"] or "slow cinematic push in"
+            kling_left -= 1
+        plan["sections"].append({"title": sec["title"], "beats": out})
+    save("plan.json", plan)
+    return plan
+
+
+# ---------------------------------------------------------------- 5. voice
+def pick_hindi_voice():
+    vid = os.environ.get("HINDI_VOICE_ID")
+    if vid:
+        return vid
+    h = {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}
+    mine = lib.http("GET", f"{lib.XI}/voices", h).get("voices", [])
+    for v in mine:
+        lab = json.dumps(v.get("labels", {})).lower() + v.get("name", "").lower()
+        if ("hindi" in lab or '"hi"' in lab) and "male" in lab and "female" not in lab:
+            log("hindi voice (own):", v["name"])
+            return v["voice_id"]
+    q = urllib.parse.urlencode({"language": "hi", "gender": "male", "page_size": 30, "sort": "cloned_by_count",
+                                "category": "professional"})
+    shared = lib.http("GET", f"{lib.XI}/shared-voices?{q}", h).get("voices", [])
+    good = [v for v in shared if any(k in (v.get("use_case") or "") for k in ("narrat", "informative", "documentary"))] or shared
+    if not good:
+        raise RuntimeError("no Hindi voice found in the ElevenLabs library")
+    v = good[0]
+    log("hindi voice (library):", v.get("name"), v.get("use_case"), v.get("cloned_by_count"))
+    try:
+        r = lib.http("POST", f"{lib.XI}/voices/add/{v['public_owner_id']}/{v['voice_id']}", h,
+                     {"new_name": "Dimeline Hindi Narrator"})
+        return r.get("voice_id", v["voice_id"])
+    except lib.HttpError as e:
+        log("could not add library voice, trying it directly:", e)
+        return v["voice_id"]
+
+
+def chunks_of(text, limit=1800):
+    sents = [x for x in SENT.split(text) if x.strip()]
+    out, cur = [], ""
+    for s in sents:
+        if cur and len(cur) + len(s) + 1 > limit:
+            out.append(cur)
+            cur = s
+        else:
+            cur = (cur + " " + s).strip()
+    if cur:
+        out.append(cur)
+    return out
+
+
+def mp3_seconds(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                       capture_output=True, text=True)
+    return float(r.stdout.strip())
+
+
+@stage("timing.json")
+def voice():
+    plan = load("plan.json")
+    if CH_KEY == "dimeline":
+        voice_id = pick_hindi_voice()
+    else:
+        voice_id = os.environ.get(CH["voice_env"]) or CH["voice_default"]
+    t_start = int(time.time()) - 5
+    parts, timing, cursor = [], [], 0.0
+    gap = 0.35
+    for si, sec in enumerate(plan["sections"]):
+        for bi, beat in enumerate(sec["beats"]):
+            pass
+        text = " ".join(b["text"] for b in sec["beats"])
+        sec_start = cursor
+        # chunk by beats so every beat lies inside one chunk
+        groups, cur, curlen = [], [], 0
+        for bi, beat in enumerate(sec["beats"]):
+            if cur and curlen + len(beat["text"]) > 1800:
+                groups.append(cur)
+                cur, curlen = [], 0
+            cur.append(bi)
+            curlen += len(beat["text"]) + 1
+        if cur:
+            groups.append(cur)
+        for gi, g in enumerate(groups):
+            gtext = " ".join(sec["beats"][i]["text"] for i in g)
+            path = P("audio", f"s{si:02d}_{gi:02d}.mp3")
+            align_path = path + ".json"
+            if not os.path.exists(path):
+                audio, align, _ = lib.tts(gtext, voice_id, language=CH["lang_code"])
+                with open(path, "wb") as f:
+                    f.write(audio)
+                with open(align_path, "w") as f:
+                    json.dump(align, f)
+            with open(align_path) as f:
+                align = json.load(f)
+            dur = mp3_seconds(path)
+            chars = align.get("characters") or []
+            starts = align.get("character_start_times_seconds") or []
+            pos = 0
+            for i in g:
+                t = sec["beats"][i]["text"]
+                a = pos
+                b_ = pos + len(t)
+                st = starts[min(a, len(starts) - 1)] if starts else dur * a / max(1, len(gtext))
+                timing.append({"s": si, "b": i, "start": cursor + st})
+                pos = b_ + 1
+            parts.append(path)
+            cursor += dur + gap
+        if si < len(plan["sections"]) - 1:
+            cursor += 0.6  # breath between sections
+            parts.append("PAUSE")
+    # fix ends
+    for k, t in enumerate(timing):
+        t["end"] = timing[k + 1]["start"] if k + 1 < len(timing) else cursor
+    # build narration track
+    lst = P("audio", "list.txt")
+    silence = P("audio", "silence.mp3")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t",
+                    str(gap), "-c:a", "libmp3lame", "-b:a", "128k", silence], check=True)
+    long_sil = P("audio", "silence_long.mp3")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t",
+                    "0.6", "-c:a", "libmp3lame", "-b:a", "128k", long_sil], check=True)
+    with open(lst, "w") as f:
+        for p_ in parts:
+            if p_ == "PAUSE":
+                f.write(f"file '{long_sil}'\n")
+            else:
+                f.write(f"file '{p_}'\nfile '{silence}'\n")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst,
+                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame",
+                    "-b:a", "160k", P("narration.mp3")], check=True)
+    real = mp3_seconds(P("narration.mp3"))
+    scale = real / cursor if cursor else 1
+    for t in timing:
+        t["start"] *= scale
+        t["end"] *= scale
+    ids = lib.xi_history_ids_since(t_start)
+    deleted = lib.xi_delete_history(ids)
+    log(f"narration {real / 60:.1f} min; deleted {deleted}/{len(ids)} ElevenLabs history items")
+    out = {"voice_id": voice_id, "duration": real, "beats": timing}
+    save("timing.json", out)
+    return out
+
+
+# ---------------------------------------------------------------- 6. images
+def beat_list():
+    plan = load("plan.json")
+    out = []
+    for si, sec in enumerate(plan["sections"]):
+        for bi, beat in enumerate(sec["beats"]):
+            out.append((si, bi, beat))
+    return out
+
+
+@stage("images.done")
+def images():
+    todo = [(si, bi, b) for si, bi, b in beat_list() if not os.path.exists(P("images", f"{si:02d}_{bi:03d}.jpg"))]
+    log(f"{len(todo)} images to make")
+
+    def make(item):
+        si, bi, b = item
+        prompt = f"{b['prompt']}. {CH['image_style']}"
+        for attempt in range(3):
+            try:
+                data = lib.gemini_image(prompt, "16:9")
+                path = P("images", f"{si:02d}_{bi:03d}.jpg")
+                tmp = path + ".src"
+                with open(tmp, "wb") as f:
+                    f.write(data)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-q:v", "2", path], check=True)
+                os.remove(tmp)
+                return True
+            except Exception as e:  # noqa: BLE001
+                log(f"image {si}/{bi} attempt {attempt + 1} failed: {e}")
+                prompt = f"Historical documentary scene: {b['prompt'][:300]}. {CH['image_style']}"
+                time.sleep(5)
+        return False
+
+    with cf.ThreadPoolExecutor(int(os.environ.get("IMG_THREADS", "6"))) as ex:
+        results = list(ex.map(make, todo))
+    missing = [t for t, ok in zip(todo, results) if not ok]
+    if len(missing) > max(3, len(todo) // 20):
+        raise RuntimeError(f"{len(missing)} images failed")
+    with open(P("images.done"), "w") as f:
+        f.write(str(len(todo)))
+
+
+# ---------------------------------------------------------------- 7. kling hero shots
+@stage("clips.done")
+def clips():
+    if not (os.environ.get("KLING_API_KEY") or os.environ.get("KLING_ACCESS_KEY")):
+        open(P("clips.done"), "w").write("no kling key")
+        return
+    model = os.environ.get("KLING_MODEL", "kling-v2-1")
+    todo = [(si, bi, b) for si, bi, b in beat_list() if b["kling"] and not os.path.exists(P("clips", f"{si:02d}_{bi:03d}.mp4"))]
+    log(f"{len(todo)} Kling clips with {model}")
+
+    def make(item):
+        si, bi, b = item
+        img = P("images", f"{si:02d}_{bi:03d}.jpg")
+        if not os.path.exists(img):
+            return False
+        try:
+            with open(img, "rb") as f:
+                tid = lib.kling_start(f.read(), f"{b['prompt']}. Camera: {b['motion'] or 'slow cinematic push in'}. "
+                                                "Realistic natural motion, cinematic.", model)
+            url = lib.kling_wait(tid)
+            lib.download(url, P("clips", f"{si:02d}_{bi:03d}.mp4"))
+            return True
+        except Exception as e:  # noqa: BLE001
+            log(f"kling {si}/{bi} failed (will use a moving still): {e}")
+            return False
+
+    with cf.ThreadPoolExecutor(4) as ex:
+        res = list(ex.map(make, todo))
+    open(P("clips.done"), "w").write(f"{sum(res)}/{len(todo)}")
+
+
+# ---------------------------------------------------------------- 8. music
+@stage("music.done")
+def music():
+    t = load("timing.json")
+    try:
+        prompt = ("Cinematic documentary underscore, slow and mysterious, low strings and soft piano, subtle tension, "
+                  "no vocals, no drums at the start" + (", light Indian instrumentation (bansuri, santoor)" if CH_KEY == "dimeline" else ""))
+        data = lib.http("POST", f"{lib.XI}/music?output_format=mp3_44100_128",
+                        {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]},
+                        {"prompt": prompt, "music_length_ms": 180000}, timeout=600, raw=True, tries=2)
+        with open(P("music.mp3"), "wb") as f:
+            f.write(data)
+        log("music generated")
+    except Exception as e:  # noqa: BLE001
+        log("music unavailable, video will have narration only:", e)
+    open(P("music.done"), "w").write("ok")
+    _ = t
+
+
+# ---------------------------------------------------------------- run
+def main():
+    make_brief()
+    research()
+    write_script()
+    fact_check()
+    plan_visuals()
+    voice()
+    images()
+    clips()
+    music()
+    log("assets ready")
+
+
+if __name__ == "__main__":
+    main()

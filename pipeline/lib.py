@@ -1,0 +1,254 @@
+"""Shared helpers: HTTP with retries, Gemini (text, search, image), Claude, ElevenLabs, Kling."""
+import base64
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+GEMINI = "https://generativelanguage.googleapis.com/v1beta/models"
+TEXT_MODEL = os.environ.get("TEXT_MODEL", "gemini-pro-latest")
+FAST_MODEL = os.environ.get("FAST_MODEL", "gemini-flash-latest")
+IMAGE_MODEL = os.environ.get("IMAGE_MODEL", "gemini-3.1-flash-image")
+CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+class HttpError(RuntimeError):
+    def __init__(self, code, body):
+        super().__init__(f"HTTP {code}: {str(body)[:400]}")
+        self.code, self.body = code, body
+
+
+def http(method, url, headers=None, body=None, timeout=300, tries=4, raw=False):
+    data = None
+    h = dict(headers or {})
+    if body is not None:
+        if isinstance(body, (bytes, bytearray)):
+            data = bytes(body)
+        else:
+            data = json.dumps(body).encode()
+            h.setdefault("Content-Type", "application/json")
+    last = None
+    for attempt in range(tries):
+        req = urllib.request.Request(url, data=data, method=method, headers=h)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                content = r.read()
+                if raw:
+                    return content
+                return json.loads(content) if content else {}
+        except urllib.error.HTTPError as e:
+            b = e.read()
+            try:
+                b = json.loads(b)
+            except Exception:  # noqa: BLE001
+                b = b[:400]
+            last = HttpError(e.code, b)
+            if e.code in (408, 429, 500, 502, 503, 504) and attempt < tries - 1:
+                time.sleep(min(60, 8 * (attempt + 1) ** 2))
+                continue
+            raise last from None
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            last = e
+            if attempt < tries - 1:
+                time.sleep(10 * (attempt + 1))
+                continue
+            raise
+    raise last
+
+
+def _gkey():
+    return {"x-goog-api-key": os.environ["GEMINI_API_KEY"]}
+
+
+def gemini(prompt, model=None, search=False, json_out=False, system=None, temperature=0.8, max_tokens=None):
+    """Text generation. search=True grounds with Google Search and returns (text, sources)."""
+    model = model or TEXT_MODEL
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature}}
+    if max_tokens:
+        body["generationConfig"]["maxOutputTokens"] = max_tokens
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
+    if search:
+        body["tools"] = [{"google_search": {}}]
+    elif json_out:
+        body["generationConfig"]["responseMimeType"] = "application/json"
+    for attempt in range(3):
+        r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=600)
+        cands = r.get("candidates") or []
+        if not cands:
+            log("gemini: no candidates", str(r)[:300])
+            time.sleep(5)
+            continue
+        parts = cands[0].get("content", {}).get("parts", [])
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        if not text.strip():
+            log("gemini: empty text, finish", cands[0].get("finishReason"))
+            time.sleep(5)
+            continue
+        if json_out:
+            try:
+                return parse_json(text)
+            except ValueError:
+                log("gemini: bad JSON, retrying")
+                continue
+        if search:
+            meta = cands[0].get("groundingMetadata", {})
+            srcs = [{"title": c.get("web", {}).get("title", ""), "url": c.get("web", {}).get("uri", "")}
+                    for c in meta.get("groundingChunks", [])]
+            return text, srcs
+        return text
+    raise RuntimeError(f"gemini {model} failed after retries")
+
+
+def parse_json(text):
+    t = text.strip()
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
+    try:
+        return json.loads(t)
+    except json.JSONDecodeError:
+        m = re.search(r"(\{.*\}|\[.*\])", t, re.S)
+        if m:
+            return json.loads(m.group(1))
+        raise ValueError("no JSON found") from None
+
+
+def gemini_image(prompt, aspect="16:9", model=None, ref_images=None):
+    """Returns PNG/JPEG bytes."""
+    model = model or IMAGE_MODEL
+    parts = [{"text": prompt}]
+    for b in ref_images or []:
+        parts.append({"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}})
+    body = {"contents": [{"role": "user", "parts": parts}],
+            "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": aspect}}}
+    for attempt in range(3):
+        r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=300)
+        for c in r.get("candidates") or []:
+            for p in c.get("content", {}).get("parts", []):
+                d = p.get("inline_data") or p.get("inlineData")
+                if d and d.get("data"):
+                    return base64.b64decode(d["data"])
+        log("image: none returned", str(r.get("candidates", r))[:200])
+        time.sleep(4)
+    raise RuntimeError("image generation failed")
+
+
+def gemini_vision(prompt, images, model=None, json_out=True):
+    model = model or FAST_MODEL
+    parts = [{"text": prompt}] + [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}}
+                                  for b in images]
+    body = {"contents": [{"role": "user", "parts": parts}], "generationConfig": {"temperature": 0.2}}
+    if json_out:
+        body["generationConfig"]["responseMimeType"] = "application/json"
+    r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=300)
+    text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+    return parse_json(text) if json_out else text
+
+
+def claude(prompt, system=None, max_tokens=16000, model=None):
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        return None
+    body = {"model": model or CLAUDE_MODEL, "max_tokens": max_tokens,
+            "messages": [{"role": "user", "content": prompt}]}
+    if system:
+        body["system"] = system
+    r = http("POST", "https://api.anthropic.com/v1/messages",
+             {"x-api-key": key, "anthropic-version": "2023-06-01"}, body, timeout=900)
+    return "".join(b.get("text", "") for b in r.get("content", []) if b.get("type") == "text")
+
+
+# ---------- ElevenLabs ----------
+XI = "https://api.elevenlabs.io/v1"
+
+
+def _xi():
+    return {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}
+
+
+def tts(text, voice_id, model="eleven_v4", settings=None, language=None):
+    body = {"text": text, "model_id": model,
+            "voice_settings": settings or {"stability": 0.45, "similarity_boost": 0.8, "style": 0.35,
+                                           "use_speaker_boost": True}}
+    if language:
+        body["language_code"] = language
+    r = http("POST", f"{XI}/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128",
+             _xi(), body, timeout=600)
+    hist = None
+    return base64.b64decode(r["audio_base64"]), r.get("alignment") or r.get("normalized_alignment"), hist
+
+
+def xi_history_ids_since(t0):
+    try:
+        r = http("GET", f"{XI}/history?page_size=100", _xi())
+        return [h["history_item_id"] for h in r.get("history", []) if h.get("date_unix", 0) >= t0]
+    except Exception as e:  # noqa: BLE001
+        log("history list failed:", e)
+        return []
+
+
+def xi_delete_history(ids):
+    n = 0
+    for i in ids:
+        try:
+            http("DELETE", f"{XI}/history/{i}", _xi(), tries=2)
+            n += 1
+        except Exception as e:  # noqa: BLE001
+            log("history delete failed:", e)
+    return n
+
+
+# ---------- Kling ----------
+def kling_headers():
+    ak, sk = os.environ.get("KLING_ACCESS_KEY"), os.environ.get("KLING_SECRET_KEY")
+    if ak and sk:
+        import jwt
+        now = int(time.time())
+        tok = jwt.encode({"iss": ak, "exp": now + 1800, "nbf": now - 5}, sk, algorithm="HS256",
+                         headers={"alg": "HS256", "typ": "JWT"})
+    else:
+        tok = os.environ["KLING_API_KEY"]
+    return {"Authorization": f"Bearer {tok}"}
+
+
+KLING = os.environ.get("KLING_BASE", "https://api-singapore.klingai.com")
+
+
+def kling_start(image_bytes, prompt, model, duration="5", mode="std"):
+    body = {"model_name": model, "image": base64.b64encode(image_bytes).decode(), "prompt": prompt[:2400],
+            "negative_prompt": "text, watermark, logo, modern clothing, distorted faces, extra limbs",
+            "duration": duration, "mode": mode, "cfg_scale": 0.5}
+    r = http("POST", f"{KLING}/v1/videos/image2video", kling_headers(), body, timeout=120, tries=3)
+    if r.get("code", 0) != 0:
+        raise RuntimeError(f"kling start: {r.get('code')} {r.get('message')}")
+    return r["data"]["task_id"]
+
+
+def kling_wait(task_id, timeout=1500):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        r = http("GET", f"{KLING}/v1/videos/image2video/{task_id}", kling_headers(), timeout=60, tries=3)
+        d = r.get("data") or {}
+        st = d.get("task_status")
+        if st == "succeed":
+            vids = (d.get("task_result") or {}).get("videos") or []
+            v = vids[0]
+            return v.get("url_without_watermark") or v.get("watermark_free_url") or v["url"]
+        if st == "failed":
+            raise RuntimeError(f"kling failed: {d.get('task_status_msg')}")
+        time.sleep(15)
+    raise TimeoutError("kling timed out")
+
+
+def download(url, path):
+    data = http("GET", url, timeout=600, raw=True)
+    with open(path, "wb") as f:
+        f.write(data)
+    return path
