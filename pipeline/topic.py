@@ -64,7 +64,9 @@ not just the same broad theme? Return JSON {{"same": [indexes]}}.
         return empty
     views = sorted(x["views"] for x in rows)
     big = CH.get("big_views", 100_000)
+    recent = [x["views"] / x["days"] for x in rows if x["days"] <= 365]
     return {"top": views[-1], "median": views[len(views) // 2], "relevant": len(rows),
+            "views_per_day": int(max(recent)) if recent else 0,
             "big": sum(1 for x in views if x >= big),
             "strong_recent": sum(1 for x in rows if x["days"] <= 120 and x["views"] >= 3 * big),
             "examples": sorted(rows, key=lambda x: -x["views"])[:3]}
@@ -91,7 +93,8 @@ def score(st, fresh, first_mover_day):
     """Demand first. A topic must already pull views on YouTube, unless it is a first-mover day."""
     if st["big"] < 2 and not (fresh and first_mover_day):
         return -1.0  # not proven: nobody has got good views on this subject
-    demand = math.log10(max(st["top"], 1000)) + 0.5 * math.log10(max(st["median"], 1000)) + 0.4 * min(st["big"], 6)
+    demand = (math.log10(max(st["top"], 1000)) + 0.5 * math.log10(max(st["median"], 1000)) + 0.4 * min(st["big"], 6)
+              + 0.6 * math.log10(max(st.get("views_per_day", 0), 10)))  # demand that is alive right now
     saturation = 0.8 * max(0, st["strong_recent"] - 2)
     return round(demand - saturation + (1.0 if fresh and first_mover_day else 0), 2)
 
@@ -168,6 +171,24 @@ Return JSON {{"candidates": [{{"topic": "specific topic with its angle, in Engli
     if scored[0]["score"] < 0:
         raise RuntimeError("no candidate has proven YouTube demand")
     best = scored[0]
+    # final editor's check among the strongest few: the one this audience is most likely to click and watch
+    top = [x for x in scored[:4] if x["score"] >= 0]
+    if len(top) > 1:
+        try:
+            listing = "\n".join(f"{i}. {x['topic']} | proven views: top {x['stats'].get('top', 0):,}, "
+                                 f"{x['stats'].get('big', 0)} big videos, best recent {x['stats'].get('views_per_day', 0):,}/day | "
+                                 f"examples: {[e['title'] for e in x['stats'].get('examples', [])]}" for i, x in enumerate(top))
+            j = lib.gemini(f"""You are the head of content for the YouTube channel "{CH['name']}" ({CH['language']}; {CH['audience']}).
+All of these topics have proven demand. Pick the ONE most likely to get the most views for a new video now:
+strongest curiosity for this audience, a clear angle the existing videos missed, works as a 2-3 word thumbnail.
+{listing}
+Return JSON {{"pick": index, "why": "one line"}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.2)
+            k = int(j.get("pick", 0))
+            if 0 <= k < len(top):
+                best = top[k]
+                best["why"] = (best.get("why") or "") + " | editor: " + str(j.get("why", ""))
+        except Exception as e:  # noqa: BLE001
+            log("editor check skipped:", e)
     pick = {"topic": best["topic"], "source": "first-mover" if best.get("fresh") else "proven demand",
             "why": best.get("why"), "score": best["score"], "stats": best["stats"],
             "runner_ups": [{"topic": x["topic"], "score": x["score"]} for x in scored[1:5]]}
