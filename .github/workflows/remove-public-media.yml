@@ -1,0 +1,30 @@
+name: Remove public media
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Delete old video releases and their tags
+        run: |
+          for tag in ep-younger-dryas ep-how-many-civilizations ep-dimeline-east-india-company ep-ancient-structures; do
+            gh release delete "$tag" --repo "$REPO" --yes --cleanup-tag && echo "deleted release $tag" || echo "no release $tag"
+          done
+      - name: Delete preview and audio branches
+        run: |
+          for b in $(gh api "repos/$REPO/branches?per_page=100" --jq '.[].name' | grep -E '^(preview/|qutub-minar$)'); do
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$b" && echo "deleted branch $b"
+          done
+      - name: What is left
+        run: |
+          echo "releases:"; gh release list --repo "$REPO"
+          echo "branches:"; gh api "repos/$REPO/branches" --jq '.[].name'
