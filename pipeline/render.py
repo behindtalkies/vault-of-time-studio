@@ -37,7 +37,7 @@ def pango():
     return _PG
 
 
-def text_rgba(text, font, size, color=(1, 1, 1), max_w=1700, outline=0, align="left", spacing=0):
+def text_rgba(text, font, size, color=(1, 1, 1), max_w=1700, outline=0, align="left", spacing=0, markup=False):
     """Return an RGBA numpy image of shaped text (works for Devanagari)."""
     Pango, PangoCairo, cairo = pango()
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 10, 10)
@@ -49,7 +49,7 @@ def text_rgba(text, font, size, color=(1, 1, 1), max_w=1700, outline=0, align="l
     lay.set_alignment({"left": Pango.Alignment.LEFT, "center": Pango.Alignment.CENTER}[align])
     if spacing:
         lay.set_spacing(spacing * Pango.SCALE)
-    lay.set_text(text, -1)
+    (lay.set_markup if markup else lay.set_text)(text, -1)
     ink, logical = lay.get_pixel_extents()
     pad = outline + 8
     w = max(1, logical.width + 2 * pad)
@@ -64,7 +64,7 @@ def text_rgba(text, font, size, color=(1, 1, 1), max_w=1700, outline=0, align="l
     lay2.set_alignment(lay.get_alignment())
     if spacing:
         lay2.set_spacing(spacing * Pango.SCALE)
-    lay2.set_text(text, -1)
+    (lay2.set_markup if markup else lay2.set_text)(text, -1)
     if outline:
         PangoCairo.layout_path(ctx, lay2)
         ctx.set_source_rgba(0, 0, 0, 1)

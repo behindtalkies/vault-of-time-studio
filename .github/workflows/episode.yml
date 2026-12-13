@@ -75,15 +75,6 @@ jobs:
       - name: Thumbnail, quality check, deliver to Drive
         working-directory: pipeline
         run: /usr/bin/python3 finish.py "${{ inputs.channel }}" ../work
-      - name: Push review preview
-        if: always()
-        run: |
-          [ -d work/preview ] || exit 0
-          git config user.name behindtalkies; git config user.email behindtalkies@users.noreply.github.com
-          git checkout --orphan preview-tmp
-          git rm -rq --cached . ; git clean -fdq -e work
-          mkdir -p p && cp -r work/preview/* p/ && git add p && git commit -qm "preview ${{ inputs.slug }}"
-          git push -qf origin HEAD:refs/heads/preview/${{ inputs.slug }}
       - name: Report failure to Drive
         if: failure()
         working-directory: pipeline
@@ -111,3 +102,12 @@ jobs:
             work/thumb_*.jpg
           if-no-files-found: ignore
           retention-days: 14
+      - name: Push review preview
+        if: always()
+        run: |
+          [ -d work/preview ] || exit 0
+          git config user.name behindtalkies; git config user.email behindtalkies@users.noreply.github.com
+          git checkout --orphan preview-tmp
+          git rm -rq --cached . ; git clean -fdq -e work
+          mkdir -p p && cp -r work/preview/* p/ && git add p && git commit -qm "preview ${{ inputs.slug }}"
+          git push -qf origin HEAD:refs/heads/preview/${{ inputs.slug }}

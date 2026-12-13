@@ -263,9 +263,24 @@ def split_beats(text, max_words=22):
     return beats
 
 
+@stage("visual_rules.json")
+def visual_rules():
+    b, r = load("brief.json"), load("research.json")
+    v = lib.gemini(f"""From these research notes about "{b['topic']}", list the visual facts an illustrator must get right
+and the common mistakes to avoid (architecture style and how it was built, landscape and vegetation of the region,
+clothing and tools of the period, what did NOT exist then). Be concrete.
+Return JSON {{"rules": ["...", "..."]}} with 8-14 short rules in English.
+Notes:
+{r['notes'][:20000]}""", model=lib.FAST_MODEL, json_out=True, temperature=0.2)
+    out = {"rules": v.get("rules", []) if isinstance(v, dict) else v}
+    save("visual_rules.json", out)
+    return out
+
+
 @stage("plan.json")
 def plan_visuals():
     s, b = load("script.json"), load("brief.json")
+    rules = "\n".join("- " + x for x in load("visual_rules.json")["rules"])
     sections = [{"title": "", "text": s["hook"]}] + s["chapters"]
     plan = {"sections": []}
     kling_left = int(os.environ.get("KLING_CLIPS", "8"))
@@ -274,7 +289,9 @@ def plan_visuals():
         numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(beats))
         res = lib.gemini(f"""You are the visual director of a premium history documentary: "{b['title']}" ({b['angle']}).
 For each numbered narration beat below, write one image prompt (in English) that shows EXACTLY what that line is about,
-historically accurate for the place and period. Vary shot types (wide establishing, medium, close-up detail, aerial, people at work,
+historically accurate for the place and period. Follow these visual facts strictly:
+{rules}
+Vary shot types (wide establishing, medium, close-up detail, aerial, people at work,
 artifacts, maps-like aerial views). Keep characters and places consistent across beats. No text in images. No real living people.
 Mark "kling": true only for the 1-2 most dramatic beats in this section that truly need real motion (construction, crowds, fire,
 water, storms, battles at a distance). Optionally add "stamp": a short place/year caption in {CH['language']} when the place or era changes.
@@ -476,8 +493,60 @@ def images():
     missing = [t for t, ok in zip(todo, results) if not ok]
     if len(missing) > max(3, len(todo) // 20):
         raise RuntimeError(f"{len(missing)} images failed")
+    image_qa()
     with open(P("images.done"), "w") as f:
         f.write(str(len(todo)))
+
+
+def image_qa():
+    """A vision model checks every image against its line and the visual facts; bad ones are regenerated."""
+    rules = "\n".join("- " + x for x in load("visual_rules.json")["rules"])
+    items = [(si, bi, b) for si, bi, b in beat_list() if os.path.exists(P("images", f"{si:02d}_{bi:03d}.jpg"))]
+    batches = [items[i:i + 6] for i in range(0, len(items), 6)]
+
+    def check(batch):
+        imgs = [open(P("images", f"{si:02d}_{bi:03d}.jpg"), "rb").read() for si, bi, _ in batch]
+        lines = "\n".join(f"Image {k + 1}: narration = {b['text'][:300]} | intended = {b['prompt'][:200]}"
+                          for k, (_, _, b) in enumerate(batch))
+        try:
+            res = lib.gemini_vision(
+                "You check images for a historical documentary. Reject an image if it contradicts these facts, shows the "
+                "wrong architecture style, region, period, clothing or landscape, shows modern objects, has text or "
+                "watermarks, has deformed people or hands, or does not match its narration line.\n"
+                f"Visual facts:\n{rules}\n\n{lines}\n\n"
+                'Return JSON {"bad": [{"image": <number>, "problem": "...", "fixed_prompt": "a corrected prompt"}]}; '
+                "empty list if all are fine.", imgs)
+            return [(batch[x["image"] - 1], x) for x in res.get("bad", []) if 1 <= int(x.get("image", 0)) <= len(batch)]
+        except Exception as e:  # noqa: BLE001
+            log("image QA batch failed (keeping images):", e)
+            return []
+
+    for rnd in range(2):
+        with cf.ThreadPoolExecutor(4) as ex:
+            bad = [y for x in ex.map(check, batches) for y in x]
+        log(f"image QA round {rnd + 1}: {len(bad)} of {len(items)} images rejected")
+        if not bad:
+            break
+        for (si, bi, b), info in bad:
+            log(f"  redo {si}/{bi}: {info.get('problem', '')[:150]}")
+
+        def redo(arg):
+            (si, bi, b), info = arg
+            prompt = f"{info.get('fixed_prompt') or b['prompt']}. Must follow: {rules[:900]}. {CH['image_style']}"
+            try:
+                data = lib.gemini_image(prompt, "16:9")
+                path = P("images", f"{si:02d}_{bi:03d}.jpg")
+                with open(path + ".src", "wb") as f:
+                    f.write(data)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path + ".src", "-q:v", "2", path], check=True)
+                os.remove(path + ".src")
+            except Exception as e:  # noqa: BLE001
+                log("redo failed:", e)
+
+        with cf.ThreadPoolExecutor(6) as ex:
+            list(ex.map(redo, bad))
+        batches = [[x[0] for x in bad[i:i + 6]] for i in range(0, len(bad), 6)]
+        items = [x[0] for x in bad]
 
 
 # ---------------------------------------------------------------- 7. kling hero shots
@@ -559,6 +628,7 @@ def main():
     research()
     write_script()
     fact_check()
+    visual_rules()
     plan_visuals()
     voice()
     images()

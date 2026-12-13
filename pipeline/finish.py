@@ -64,13 +64,17 @@ def thumbnail():
         img = cv2.convertScaleAbs(img, alpha=1.08, beta=4)
         # text: main words white, the chosen word yellow
         size = 92 if CH_KEY == "dimeline" else 104
+        from xml.sax.saxutils import escape
         txt = main_words.upper() if CH_KEY == "vault" else main_words
-        layer = text_rgba(txt, font, size, color=(1, 1, 1), max_w=1180, outline=7, align="center")
-        if yellow and yellow in main_words:
-            # redraw with the yellow word marked via Pango markup is complex; place a yellow version of the word below
-            pass
+        yw = (yellow.upper() if CH_KEY == "vault" else yellow).strip()
+        if yw and yw in txt:
+            a, _, c = txt.partition(yw)
+            mk = f"{escape(a)}<span foreground='#FFD21A'>{escape(yw)}</span>{escape(c)}"
+            layer = text_rgba(mk, font, size, color=(1, 1, 1), max_w=1180, outline=7, align="center", markup=True)
+        else:
+            layer = text_rgba(txt, font, size, color=(1, 1, 1), max_w=1180, outline=7, align="center")
         overlay(img, layer, (1280 - layer.shape[1]) // 2, 22)
-        if yellow and yellow not in main_words:
+        if yellow and yw not in txt:
             y2 = text_rgba(yellow.upper() if CH_KEY == "vault" else yellow, font, size, color=(1, 0.85, 0.1),
                            max_w=1180, outline=7, align="center")
             overlay(img, y2, (1280 - y2.shape[1]) // 2, 22 + layer.shape[0] - 18)
