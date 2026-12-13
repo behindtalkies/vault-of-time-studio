@@ -138,7 +138,46 @@ Return JSON {{"style": "discovery" or "default", "object": "what the hero object
     return opts or None
 
 
+def thumbnail_brief():
+    """The team designs thumbnails by hand: give them a ready brief and one clean background picture."""
+    b = load("brief.json")
+    rules = load("visual_rules.json").get("rules", []) if os.path.exists(P("visual_rules.json")) else []
+    hook = ((load("script.json") if os.path.exists(P("script.json")) else {}).get("hook") or "")[:1500]
+    style = ("Winning Hindi style in this niche: the find/subject HUGE in the foreground (e.g. in an excavation trench "
+             "with archaeologists at work), 2-3 short stacked Hindi lines (first yellow, rest white, red ?/!), "
+             "white pill label like '5000 साल पुरानी खोज'." if CH_KEY == "dimeline" else CH["thumb_rules"])
+    d = lib.gemini(f"""Write a thumbnail design brief for a human designer.
+Channel: {CH['name']} ({CH['language']}). Title: {b['title']}. Topic: {b['topic']}
+Opening of the script: {hook}
+Visual facts that must be right: {rules}
+Style to follow: {style}
+Everything shown or written must be true to the script.
+Return JSON {{"text_options": ["3 options of the thumbnail words, in {CH['language']}"], "hero": "the one subject to show big",
+"composition": "where things go", "scene": "English image prompt for a clean background with no text",
+"avoid": "what would be historically wrong"}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.6)
+    if not isinstance(d, dict):
+        d = {}
+    lines = [f"THUMBNAIL BRIEF - {b['title']}", "",
+             "Text options:"] + [f"  {i + 1}. {t}" for i, t in enumerate(d.get("text_options", []))] + [
+             "", f"Show big: {d.get('hero', '')}", f"Layout: {d.get('composition', '')}",
+             f"Style: {style}", f"Avoid: {d.get('avoid', '')}", "",
+             "thumbnail_background.jpg = a clean picture with no text you can build on (or replace)."]
+    open(P("thumbnail_brief.txt"), "w").write("\n".join(lines) + "\n")
+    try:
+        data = lib.gemini_image(f"YouTube thumbnail background, no text, no letters: {d.get('scene') or b['thumbnail_scene']}. "
+                                f"{CH['image_style']}, high contrast, vivid, room for big text", "16:9")
+        img = cover(cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR), 1280, 720)
+        cv2.imwrite(P("thumbnail_background.jpg"), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    except Exception as e:  # noqa: BLE001
+        log("thumbnail background failed:", e)
+    log("thumbnail brief written for the design team")
+
+
 def thumbnail():
+    if os.environ.get("THUMBNAILS", "brief") == "brief":
+        if not os.path.exists(P("thumbnail_brief.txt")):
+            thumbnail_brief()
+        return
     if os.path.exists(P("thumbnail.jpg")):
         return
     if CH_KEY == "dimeline":
@@ -377,7 +416,8 @@ def deliver(failed_reason=None):
         # upload under a temporary name; only rename to READY once every file is in
         folder = d.folder("UPLOADING - " + base, parked)
     cost_report()
-    files = [("cost.txt", "text/plain"), ("video.mp4", "video/mp4"), ("thumbnail.jpg", "image/jpeg"), ("narration.mp3", "audio/mpeg"),
+    files = [("thumbnail_brief.txt", "text/plain"), ("thumbnail_background.jpg", "image/jpeg"),
+             ("cost.txt", "text/plain"), ("video.mp4", "video/mp4"), ("thumbnail.jpg", "image/jpeg"), ("narration.mp3", "audio/mpeg"),
              ("upload.txt", "text/plain"), ("script.txt", "text/plain"), ("captions.srt", "text/plain")]
     for n, mime in files:
         if os.path.exists(P(n)):
