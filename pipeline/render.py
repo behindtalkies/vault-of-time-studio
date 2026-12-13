@@ -209,7 +209,7 @@ def render_segment(args):
 
 
 def main():
-    ch, work = sys.argv[1], sys.argv[2]
+    ch, work = sys.argv[1], os.path.abspath(sys.argv[2])
     lang = "hi" if ch == "dimeline" else "en"
     plan = json.load(open(P(work, "plan.json")))
     timing = json.load(open(P(work, "timing.json")))

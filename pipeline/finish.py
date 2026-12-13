@@ -19,7 +19,7 @@ from channels import CHANNELS
 from lib import log
 from render import text_rgba, overlay, cover
 
-CH_KEY, WORK = sys.argv[1], sys.argv[2]
+CH_KEY, WORK = sys.argv[1], os.path.abspath(sys.argv[2])
 CH = CHANNELS[CH_KEY]
 
 

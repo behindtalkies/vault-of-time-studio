@@ -18,7 +18,7 @@ from channels import CHANNELS, COMMON_RULES
 from lib import log
 
 CH_KEY = sys.argv[1]
-WORK = sys.argv[2]
+WORK = os.path.abspath(sys.argv[2])
 TOPIC_IN = sys.argv[3] if len(sys.argv) > 3 else ""
 CH = CHANNELS[CH_KEY]
 os.makedirs(WORK, exist_ok=True)
