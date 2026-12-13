@@ -1,0 +1,14 @@
+name: Kling budget check
+on: workflow_dispatch
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt
+      - working-directory: pipeline
+        env:
+          KLING_ACCESS_KEY: ${{ secrets.KLING_ACCESS_KEY }}
+          KLING_SECRET_KEY: ${{ secrets.KLING_SECRET_KEY }}
+          KLING_API_KEY: ${{ secrets.KLING_API_KEY }}
+        run: python3 _kb.py

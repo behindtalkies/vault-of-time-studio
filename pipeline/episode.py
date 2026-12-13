@@ -283,7 +283,16 @@ def plan_visuals():
     rules = "\n".join("- " + x for x in load("visual_rules.json")["rules"])
     sections = [{"title": "", "text": s["hook"]}] + s["chapters"]
     plan = {"sections": []}
-    kling_left = int(os.environ.get("KLING_CLIPS", "4"))
+    kc = os.environ.get("KLING_CLIPS", "auto")
+    if kc == "auto":
+        try:
+            kc = lib.kling_budget_clips()
+        except Exception as e:  # noqa: BLE001
+            log("could not read Kling balance, using 6 clips:", e)
+            kc = 6
+        os.environ["KLING_CLIPS"] = str(kc)
+        log("kling clips for this video:", kc)
+    kling_left = int(kc)
     # clips go where retention is decided: the hook and the first chapter
     kling_upto = int(os.environ.get("KLING_SECTIONS", str(max(1, kling_left // 3))))
     if kling_left > 0:

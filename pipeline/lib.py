@@ -225,6 +225,30 @@ def kling_headers():
 KLING = os.environ.get("KLING_BASE", "https://api-singapore.klingai.com")
 
 
+def kling_budget_clips(videos_per_day=2, units_per_clip=1.5, lo=2, hi=14):
+    """How many clips each video may use so every active pack is spent exactly by its expiry date."""
+    now = time.time() * 1000
+    q = urllib.parse.urlencode({"start_time": int(now - 120 * 86400000), "end_time": int(now)})
+    body = http("GET", f"{KLING}/account/costs?{q}", kling_headers(), tries=2, timeout=60)
+    packs = (body.get("data") or {}).get("resource_pack_subscribe_infos") or []
+    total = 0.0
+    for p in packs:
+        if str(p.get("status", "")).lower() not in ("online", "active", "1", ""):
+            continue
+        rem = float(p.get("remaining_quantity") or 0)
+        if rem <= 0:
+            continue
+        end = p.get("invalid_time") or p.get("expire_time") or p.get("end_time")
+        if not end and p.get("effective_time"):
+            end = float(p["effective_time"]) + 30 * 86400000
+        days = max(1.0, (float(end) - now) / 86400000) if end else 30.0
+        total += rem / (days * videos_per_day * units_per_clip)
+        log(f"kling pack {p.get('resource_pack_name')}: {rem} units, {days:.1f} days left")
+    if total <= 0:
+        return 0
+    return max(lo, min(hi, int(total)))
+
+
 def kling_start(image_bytes, prompt, model, duration="5", mode="std"):
     body = {"model_name": model, "image": base64.b64encode(image_bytes).decode(), "prompt": prompt[:2400],
             "negative_prompt": "text, watermark, logo, modern clothing, distorted faces, extra limbs",
