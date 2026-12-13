@@ -170,6 +170,8 @@ def render_segment(args):
         img_path = P(work, "images", it["key"] + ".jpg")
         clip_path = P(work, "clips", it["key"] + ".mp4")
         frames = None
+        fade_at = None
+        mid = None
         if os.path.exists(clip_path):
             frames = clip_frames(clip_path, n)
         if frames is None:
@@ -177,7 +179,19 @@ def render_segment(args):
             if img is None:
                 img = np.zeros((H, W, 3), np.uint8)
             base = cover(img, int(W * 1.12), int(H * 1.12))
-            frames = ken_burns(base, n, it["key"])
+            if n > FPS * 9:  # long line: wide shot, then a closer crop of a different part
+                n1 = n // 2
+                r = int(hashlib.md5(it["key"].encode()).hexdigest(), 16)
+                ih, iw = img.shape[:2]
+                cw, chh = int(iw * 0.62), int(ih * 0.62)
+                cx = [0, (iw - cw) // 2, iw - cw][r % 3]
+                cy = [0, (ih - chh) // 2, ih - chh][(r // 3) % 3]
+                close = cover(img[cy:cy + chh, cx:cx + cw], int(W * 1.12), int(H * 1.12))
+                frames = list(ken_burns(base, n1, it["key"])) + list(ken_burns(close, n - n1, it["key"] + "c"))
+                fade_at = n1
+            else:
+                frames = ken_burns(base, n, it["key"])
+                fade_at = None
         if vign is None:
             yy, xx = np.mgrid[0:H, 0:W]
             d = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
@@ -200,6 +214,11 @@ def render_segment(args):
             if prev is not None and j < FADE:
                 a = (j + 1) / (FADE + 1)
                 f = cv2.addWeighted(f, a, prev, 1 - a, 0)
+            if fade_at and fade_at <= j < fade_at + FADE:
+                a = (j - fade_at + 1) / (FADE + 1)
+                f = cv2.addWeighted(f, a, mid, 1 - a, 0)
+            if fade_at and j == fade_at - 1:
+                mid = f
             proc.stdin.write(f.tobytes())
             last = f
         prev = last

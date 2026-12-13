@@ -61,7 +61,11 @@ jobs:
       - name: Restore work in progress
         uses: actions/cache/restore@v4
         with:
-          path: work
+          path: |
+            work
+            !work/seg*.mp4
+            !work/video_only.mp4
+            !work/video.mp4
           key: ep-${{ inputs.slug }}-${{ github.run_id }}
           restore-keys: ep-${{ inputs.slug }}-
       - name: Research, script, fact-check, visuals, voice

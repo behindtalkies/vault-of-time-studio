@@ -245,7 +245,7 @@ def fact_check():
 SENT = re.compile(r"(?<=[\.\?\!।॥])\s+")
 
 
-def split_beats(text, max_words=22):
+def split_beats(text, max_words=30):
     sents = [x.strip() for x in SENT.split(text) if x.strip()]
     beats, cur = [], ""
     for s in sents:
