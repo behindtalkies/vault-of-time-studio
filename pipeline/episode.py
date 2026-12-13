@@ -663,8 +663,21 @@ def clips():
             return False
         try:
             with open(img, "rb") as f:
-                tid = start(f.read(), f"{b['prompt']}. Camera: {b['motion'] or 'slow cinematic push in'}. "
-                                      "Realistic natural motion, cinematic.")
+                data = f.read()
+            prompt = (f"{b['prompt']}. Camera: {b['motion'] or 'slow cinematic push in'}. "
+                      "Realistic natural motion, cinematic.")
+            # both channels share one Kling pack with a 5-task limit: wait for a free slot instead of failing
+            for wait in range(30):
+                try:
+                    tid = start(data, prompt)
+                    break
+                except Exception as e:  # noqa: BLE001
+                    if "parallel" in str(e).lower() or "limit" in str(e).lower() or "1303" in str(e):
+                        time.sleep(30)
+                        continue
+                    raise
+            else:
+                raise RuntimeError("no free Kling slot after 15 minutes")
             url = lib.kling_wait(tid)
             lib.download(url, P("clips", f"{si:02d}_{bi:03d}.mp4"))
             return True
@@ -673,7 +686,7 @@ def clips():
             return False
 
     res = [make(first)]
-    with cf.ThreadPoolExecutor(4) as ex:
+    with cf.ThreadPoolExecutor(2) as ex:
         res += list(ex.map(make, todo[1:]))
     log(f"kling: {sum(res)}/{len(todo)} clips made")
 
