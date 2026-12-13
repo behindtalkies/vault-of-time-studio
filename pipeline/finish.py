@@ -95,18 +95,26 @@ Return JSON {{"style": "discovery" or "default", "object": "what the hero object
         l2 = escape(d.get("line2", ""))
         l2 = re.sub(r"([?!])$", r"<span foreground='#FF3B30'>\1</span>", l2)
         if lay == "left":
-            shade = np.linspace(0.55, 1.0, 560)[None, :, None]
-            img[:, :560] = (img[:, :560] * shade).astype(np.uint8)
-            for k in (1.0, 0.88, 0.78, 0.68):
-                a = text_rgba(escape(d.get("line1", "")), font, int(120 * k), color=(1, 0.82, 0.1), max_w=600,
-                              outline=9, align="left", markup=True)
-                c = text_rgba(l2, font, int(104 * k), color=(1, 1, 1), max_w=600, outline=9, align="left",
-                              markup=True)
-                bottom = 36 + a.shape[0] - 10 + c.shape[0]
-                if bottom <= 720 - 130:
-                    break
+            shade = np.linspace(0.5, 1.0, 680)[None, :, None]
+            img[:, :680] = (img[:, :680] * shade).astype(np.uint8)
+            def fit(layer, w):
+                if layer.shape[1] > w:
+                    f = w / layer.shape[1]
+                    layer = cv2.resize(layer, (w, int(layer.shape[0] * f)), interpolation=cv2.INTER_AREA)
+                return layer
+            # each line on one row, as big as fits the left 46% (like the winning thumbnails)
+            a = fit(text_rgba(escape(d.get("line1", "")), font, 190, color=(1, 0.82, 0.1), max_w=4000, outline=11,
+                              align="left", markup=True), 600)
+            c = fit(text_rgba(l2, font, 175, color=(1, 1, 1), max_w=4000, outline=11, align="left",
+                              markup=True), 600)
+            bottom = 36 + a.shape[0] - 14 + c.shape[0]
+            if bottom > 720 - 130:
+                f = (720 - 130 - 36) / (a.shape[0] + c.shape[0] - 14)
+                a = cv2.resize(a, (int(a.shape[1] * f), int(a.shape[0] * f)), interpolation=cv2.INTER_AREA)
+                c = cv2.resize(c, (int(c.shape[1] * f), int(c.shape[0] * f)), interpolation=cv2.INTER_AREA)
+                bottom = 36 + a.shape[0] - 14 + c.shape[0]
             overlay(img, a, 34, 36)
-            overlay(img, c, 34, 36 + a.shape[0] - 10)
+            overlay(img, c, 34, 36 + a.shape[0] - 14)
             if d.get("label"):
                 _pill(img, d["label"], font, 34, max(bottom + 16, 720 - 118))
         else:
