@@ -152,7 +152,8 @@ Opening of the script: {hook}
 Visual facts that must be right: {rules}
 Style to follow: {style}
 Everything shown or written must be true to the script.
-Return JSON {{"text_options": ["3 options of the thumbnail words, in {CH['language']}"], "hero": "the one subject to show big",
+Give 6 different text options: shock/mystery, number-led, question, and short 2-3 word punches; each 2-5 words.
+Return JSON {{"text_options": ["6 options of the thumbnail words, in {CH['language']}"], "hero": "the one subject to show big",
 "composition": "where things go", "scene": "English image prompt for a clean background with no text",
 "avoid": "what would be historically wrong"}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.6)
     if not isinstance(d, dict):
@@ -163,6 +164,7 @@ Return JSON {{"text_options": ["3 options of the thumbnail words, in {CH['langua
              f"Style: {style}", f"Avoid: {d.get('avoid', '')}", "",
              "thumbnail_background.jpg = a clean picture with no text you can build on (or replace)."]
     open(P("thumbnail_brief.txt"), "w").write("\n".join(lines) + "\n")
+    json.dump(d.get("text_options", []), open(P("thumb_text.json"), "w"), ensure_ascii=False)
     try:
         data = lib.gemini_image(f"YouTube thumbnail background, no text, no letters: {d.get('scene') or b['thumbnail_scene']}. "
                                 f"{CH['image_style']}, high contrast, vivid, room for big text", "16:9")
@@ -267,8 +269,12 @@ Return JSON {{"description_intro": "2-3 gripping lines in {CH['language']} that 
 "tags": ["15 search tags mixing {CH['language']} and English"],
 "pinned_comment": "one question in {CH['language']} that invites comments"}}""", model=lib.FAST_MODEL, json_out=True)
     srcs = "\n".join(f"- {x['title'] or x['url']}" for x in r["sources"][:15])
+    thumb_opts = json.load(open(P("thumb_text.json"))) if os.path.exists(P("thumb_text.json")) else []
     text = f"""TITLE
 {b['title']}
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief in thumbnail_brief.txt)
+""" + "\n".join(f"{i + 1}. {t}" for i, t in enumerate(thumb_opts)) + f"""
 
 ALTERNATIVE TITLES
 """ + "\n".join(b.get("title_alternatives", [])) + f"""
