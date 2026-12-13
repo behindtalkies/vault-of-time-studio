@@ -112,12 +112,16 @@ def parse_json(text):
     t = text.strip()
     t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
     try:
-        return json.loads(t)
+        v = json.loads(t)
     except json.JSONDecodeError:
         m = re.search(r"(\{.*\}|\[.*\])", t, re.S)
-        if m:
-            return json.loads(m.group(1))
-        raise ValueError("no JSON found") from None
+        if not m:
+            raise ValueError("no JSON found") from None
+        v = json.loads(m.group(1))
+    # models sometimes wrap a single object in a list
+    if isinstance(v, list) and len(v) == 1 and isinstance(v[0], dict):
+        v = v[0]
+    return v
 
 
 def gemini_image(prompt, aspect="16:9", model=None, ref_images=None):
