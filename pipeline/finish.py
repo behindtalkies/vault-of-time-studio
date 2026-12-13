@@ -97,13 +97,18 @@ Return JSON {{"style": "discovery" or "default", "object": "what the hero object
         if lay == "left":
             shade = np.linspace(0.55, 1.0, 560)[None, :, None]
             img[:, :560] = (img[:, :560] * shade).astype(np.uint8)
-            a = text_rgba(escape(d.get("line1", "")), font, 120, color=(1, 0.82, 0.1), max_w=600, outline=9,
-                          align="left", markup=True)
-            c = text_rgba(l2, font, 104, color=(1, 1, 1), max_w=600, outline=9, align="left", markup=True)
-            overlay(img, a, 34, 40)
-            overlay(img, c, 34, 40 + a.shape[0] - 10)
+            for k in (1.0, 0.88, 0.78, 0.68):
+                a = text_rgba(escape(d.get("line1", "")), font, int(120 * k), color=(1, 0.82, 0.1), max_w=600,
+                              outline=9, align="left", markup=True)
+                c = text_rgba(l2, font, int(104 * k), color=(1, 1, 1), max_w=600, outline=9, align="left",
+                              markup=True)
+                bottom = 36 + a.shape[0] - 10 + c.shape[0]
+                if bottom <= 720 - 130:
+                    break
+            overlay(img, a, 34, 36)
+            overlay(img, c, 34, 36 + a.shape[0] - 10)
             if d.get("label"):
-                _pill(img, d["label"], font, 34, 720 - 120)
+                _pill(img, d["label"], font, 34, max(bottom + 16, 720 - 118))
         else:
             mk = (f"{escape(d.get('line1', ''))} <span foreground='#FFD21A'>{l2}</span>")
             t = text_rgba(mk, font, 112, color=(1, 1, 1), max_w=1220, outline=9, align="center", markup=True)

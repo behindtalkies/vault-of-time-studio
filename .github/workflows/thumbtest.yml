@@ -1,4 +1,6 @@
 name: Thumbnail test
+permissions:
+  contents: write
 on:
   workflow_dispatch:
     inputs:
@@ -30,8 +32,8 @@ jobs:
           rm -f ../work/thumbnail.jpg ../work/thumb_*.jpg
           /usr/bin/python3 -c "import sys; sys.argv=['finish.py','${{ inputs.channel }}','../work']; import finish; finish.thumbnail()"
           mkdir -p /tmp/out && cp ../work/thumb*.jpg /tmp/out/ 2>/dev/null; cp ../work/thumbnail.jpg /tmp/out/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: thumbs
-          path: /tmp/out
-          retention-days: 1
+      - name: Push for review (temporary branch)
+        run: |
+          git config user.name pipeline && git config user.email pipeline@users.noreply.github.com
+          git checkout --orphan preview/thumbtest && git rm -rqf . && mkdir p && cp /tmp/out/* p/
+          git add p && git commit -qm thumbs && git push -fq origin preview/thumbtest
