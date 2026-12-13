@@ -71,10 +71,11 @@ Winning style in this niche (Indian archaeology / ancient history, Hindi):
   half-buried in earth, with dust and texture, slightly glowing/highlighted. It must be exactly what the script is about.
 - Earthy brown/orange tones, high contrast, photoreal, no text in the image.
 Decide if this story fits that style (a find, excavation, site, ruin, artifact, structure). If not, choose "default".
-Text: line1 = the shock or mystery word(s) (2-3 words, yellow), line2 = 2-3 words (white), optionally ending with "?" or "!",
+Text: 2-3 SHORT lines stacked like "महाभारत / से पहले? / मिले 2 राजमुकुट": line1 = the shock or mystery word (1-2 words,
+yellow), line2 = 1-2 words (white), line3 = optional 1-3 words (white); the last line may end with "?" or "!",
 label = a short age/number label like "5000 साल पुरानी खोज". All Hindi, every claim true to the script.
 Return JSON {{"style": "discovery" or "default", "object": "what the hero object is", "scene": "detailed English image prompt",
-"line1": "...", "line2": "...", "label": "..."}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.6)
+"line1": "...", "line2": "...", "line3": "", "label": "..."}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.6)
     if not isinstance(d, dict) or d.get("style") != "discovery":
         return None
     font = "Noto Sans Devanagari Bold"
@@ -102,23 +103,32 @@ Return JSON {{"style": "discovery" or "default", "object": "what the hero object
                     f = w / layer.shape[1]
                     layer = cv2.resize(layer, (w, int(layer.shape[0] * f)), interpolation=cv2.INTER_AREA)
                 return layer
-            # each line on one row, as big as fits the left 46% (like the winning thumbnails)
-            a = fit(text_rgba(escape(d.get("line1", "")), font, 190, color=(1, 0.82, 0.1), max_w=4000, outline=11,
-                              align="left", markup=True), 600)
-            c = fit(text_rgba(l2, font, 175, color=(1, 1, 1), max_w=4000, outline=11, align="left",
-                              markup=True), 600)
-            bottom = 36 + a.shape[0] - 14 + c.shape[0]
-            if bottom > 720 - 130:
-                f = (720 - 130 - 36) / (a.shape[0] + c.shape[0] - 14)
-                a = cv2.resize(a, (int(a.shape[1] * f), int(a.shape[0] * f)), interpolation=cv2.INTER_AREA)
-                c = cv2.resize(c, (int(c.shape[1] * f), int(c.shape[0] * f)), interpolation=cv2.INTER_AREA)
-                bottom = 36 + a.shape[0] - 14 + c.shape[0]
-            overlay(img, a, 34, 36)
-            overlay(img, c, 34, 36 + a.shape[0] - 14)
+            # 2-3 short lines stacked, each as big as fits the left side (like the winning thumbnails)
+            lines = [d.get("line1", ""), d.get("line2", ""), d.get("line3", "")]
+            lines = [x for x in lines if x and x.strip()]
+            layers = []
+            for k, ln in enumerate(lines):
+                ln_m = re.sub(r"([?!])$", r"<span foreground='#FF3B30'>\1</span>", escape(ln))
+                lay_ = text_rgba(ln_m, font, 180, color=(1, 0.82, 0.1) if k == 0 else (1, 1, 1), max_w=4000,
+                                 outline=11, align="left", markup=True)
+                layers.append(fit(lay_, 610))
+            avail = 720 - 130 - 30
+            total = sum(x.shape[0] - 14 for x in layers)
+            if total > avail:
+                f = avail / total
+                layers = [cv2.resize(x, (int(x.shape[1] * f), int(x.shape[0] * f)), interpolation=cv2.INTER_AREA)
+                          for x in layers]
+            yy = 30
+            for x in layers:
+                overlay(img, x, 30, yy)
+                yy += x.shape[0] - 14
+            bottom = yy
             if d.get("label"):
                 _pill(img, d["label"], font, 34, max(bottom + 16, 720 - 118))
         else:
-            mk = (f"{escape(d.get('line1', ''))} <span foreground='#FFD21A'>{l2}</span>")
+            rest = " ".join(x for x in (d.get("line2", ""), d.get("line3", "")) if x)
+            rest = re.sub(r"([?!])$", r"<span foreground='#FF3B30'>\1</span>", escape(rest))
+            mk = (f"{escape(d.get('line1', ''))} <span foreground='#FFD21A'>{rest}</span>")
             t = text_rgba(mk, font, 112, color=(1, 1, 1), max_w=1220, outline=9, align="center", markup=True)
             overlay(img, t, (1280 - t.shape[1]) // 2, 18)
         path = P(f"thumb_{i + 1}.jpg")
