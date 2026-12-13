@@ -215,7 +215,8 @@ def deliver(failed_reason=None):
     title = "untitled"
     if os.path.exists(P("brief.json")):
         title = load("brief.json")["title"]
-    safe = re.sub(r"[^\w\s.\-]", "", title, flags=re.UNICODE)
+    import unicodedata
+    safe = "".join(c for c in title if unicodedata.category(c)[0] in "LMN" or c in " ._-")
     safe = re.sub(r"\s+", " ", safe)[:90].strip()
     day = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
     base = f"{day:%Y-%m-%d} - {safe}"
