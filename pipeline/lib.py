@@ -67,6 +67,35 @@ def _gkey():
     return {"x-goog-api-key": os.environ["GEMINI_API_KEY"]}
 
 
+# ---------- cost tracking (approximate list prices, USD) ----------
+PRICES = {"pro": (2.0, 12.0), "flash": (0.5, 3.0), "flash-lite": (0.1, 0.4), "tts": (1.0, 20.0)}
+
+
+def _track(kind, model="", r=None, usd=None, note=""):
+    """Append one billable call to $USAGE_FILE so every video gets a cost report."""
+    path = os.environ.get("USAGE_FILE")
+    if not path:
+        return
+    try:
+        if usd is None:
+            u = (r or {}).get("usageMetadata") or {}
+            tin = u.get("promptTokenCount", 0)
+            tout = u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)
+            m = model.lower()
+            tier = "tts" if "tts" in m else "flash-lite" if "lite" in m else "flash" if "flash" in m else "pro"
+            pin, pout = PRICES[tier]
+            usd = tin / 1e6 * pin + tout / 1e6 * pout
+            if "image" in m:
+                usd += 0.045
+            for c in (r or {}).get("candidates") or []:
+                usd += 0.014 * len((c.get("groundingMetadata") or {}).get("webSearchQueries") or [])
+        with open(path, "a") as f:
+            f.write(json.dumps({"t": int(time.time()), "kind": kind, "model": model, "usd": round(usd, 5),
+                                "note": note}) + "\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def gemini(prompt, model=None, search=False, json_out=False, system=None, temperature=0.8, max_tokens=None):
     """Text generation. search=True grounds with Google Search and returns (text, sources)."""
     model = model or TEXT_MODEL
@@ -82,6 +111,7 @@ def gemini(prompt, model=None, search=False, json_out=False, system=None, temper
         body["generationConfig"]["responseMimeType"] = "application/json"
     for attempt in range(3):
         r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=600)
+        _track("gemini-text", model, r)
         cands = r.get("candidates") or []
         if not cands:
             log("gemini: no candidates", str(r)[:300])
@@ -134,6 +164,7 @@ def gemini_image(prompt, aspect="16:9", model=None, ref_images=None):
             "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": aspect}}}
     for attempt in range(3):
         r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=300)
+        _track("gemini-image", model, r)
         for c in r.get("candidates") or []:
             for p in c.get("content", {}).get("parts", []):
                 d = p.get("inline_data") or p.get("inlineData")
@@ -152,6 +183,7 @@ def gemini_vision(prompt, images, model=None, json_out=True):
     if json_out:
         body["generationConfig"]["responseMimeType"] = "application/json"
     r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=300)
+    _track("gemini-vision", model, r)
     text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
     return parse_json(text) if json_out else text
 
@@ -166,6 +198,8 @@ def claude(prompt, system=None, max_tokens=16000, model=None):
         body["system"] = system
     r = http("POST", "https://api.anthropic.com/v1/messages",
              {"x-api-key": key, "anthropic-version": "2023-06-01"}, body, timeout=900)
+    u = r.get("usage") or {}
+    _track("claude", body["model"], usd=u.get("input_tokens", 0) / 1e6 * 3 + u.get("output_tokens", 0) / 1e6 * 15)
     return "".join(b.get("text", "") for b in r.get("content", []) if b.get("type") == "text")
 
 
@@ -254,6 +288,7 @@ def kling_start(image_bytes, prompt, model, duration="5", mode="std"):
             "negative_prompt": "text, watermark, logo, modern clothing, distorted faces, extra limbs",
             "duration": duration, "mode": mode, "cfg_scale": 0.5}
     r = http("POST", f"{KLING}/v1/videos/image2video", kling_headers(), body, timeout=120, tries=3)
+    _track("kling", model, usd=1.5 * 0.098, note="1.5 units, prepaid pack")
     if r.get("code", 0) != 0:
         raise RuntimeError(f"kling start: {r.get('code')} {r.get('message')}")
     return r["data"]["task_id"]
@@ -290,6 +325,7 @@ def flux_image(prompt, w=1344, h=768):
                  {"Authorization": f"Bearer {os.environ['DEEPINFRA_API_KEY']}"},
                  {"model": os.environ.get("FLUX_MODEL", "black-forest-labs/FLUX-1-schnell"), "prompt": prompt[:1900],
                   "size": f"{w}x{h}", "n": 1, "response_format": "b64_json"}, timeout=180)
+        _track("flux", "deepinfra", usd=0.0005)
         return base64.b64decode(r["data"][0]["b64_json"])
     if os.environ.get("FAL_KEY"):
         r = http("POST", "https://fal.run/fal-ai/flux/schnell", {"Authorization": f"Key {os.environ['FAL_KEY']}"},
@@ -346,6 +382,7 @@ def gemini_tts(text, voice="Charon", style="", path=None):
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
     for attempt in range(4):
         r = http("POST", f"{GEMINI}/{TTS_MODEL}:generateContent", _gkey(), body, timeout=300)
+        _track("gemini-tts", TTS_MODEL, r)
         try:
             part = r["candidates"][0]["content"]["parts"][0]
             d = part.get("inlineData") or part.get("inline_data")

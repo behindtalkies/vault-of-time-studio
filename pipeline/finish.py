@@ -203,6 +203,31 @@ def preview():
 
 
 NOT_READY = "_Not ready - ignore"
+USD_INR = 88.0
+
+
+def cost_report():
+    """Writes cost.txt from the per-call usage log; returns the total in rupees."""
+    path = os.environ.get("USAGE_FILE") or P("usage.jsonl")
+    if not os.path.exists(path):
+        return None
+    tot = {}
+    for line in open(path):
+        try:
+            x = json.loads(line)
+        except ValueError:
+            continue
+        tot[x["kind"]] = tot.get(x["kind"], 0) + x["usd"]
+    google = sum(v for k, v in tot.items() if k.startswith("gemini"))
+    lines = ["Approximate cost of this video (list prices, 1 USD = Rs 88)", ""]
+    for k, v in sorted(tot.items(), key=lambda kv: -kv[1]):
+        lines.append(f"{k:15s} Rs {v * USD_INR:8.1f}")
+    lines += ["", f"Google AI Studio (Gemini) total: Rs {google * USD_INR:.0f}",
+              f"Everything above:              Rs {sum(tot.values()) * USD_INR:.0f}",
+              "ElevenLabs voice uses plan credits and is not counted here."]
+    open(P("cost.txt"), "w").write("\n".join(lines) + "\n")
+    log("cost:", " | ".join(lines[2:]).replace("  ", " "))
+    return google * USD_INR
 
 
 def deliver(failed_reason=None):
@@ -238,7 +263,8 @@ def deliver(failed_reason=None):
             return
         # upload under a temporary name; only rename to READY once every file is in
         folder = d.folder("UPLOADING - " + base, parked)
-    files = [("video.mp4", "video/mp4"), ("thumbnail.jpg", "image/jpeg"), ("narration.mp3", "audio/mpeg"),
+    cost_report()
+    files = [("cost.txt", "text/plain"), ("video.mp4", "video/mp4"), ("thumbnail.jpg", "image/jpeg"), ("narration.mp3", "audio/mpeg"),
              ("upload.txt", "text/plain"), ("script.txt", "text/plain"), ("captions.srt", "text/plain")]
     for n, mime in files:
         if os.path.exists(P(n)):
