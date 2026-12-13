@@ -1,6 +1,6 @@
 name: Daily videos
 
-# Every night (23:05 India time) makes one Hindi (Dimeline) and one English (Vault of Time) documentary.
+# Every night (21:45 India time) makes one Hindi (Dimeline) and one English (Vault of Time) documentary.
 # Topics come from the Topic Requests sheet in Drive first, otherwise from research.
 on:
   schedule:
