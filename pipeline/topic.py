@@ -24,17 +24,19 @@ os.makedirs(WORK, exist_ok=True)
 TODAY = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
 
 
-def yt_stats(query):
+def yt_stats(query, topic):
+    """YouTube demand for this exact subject: only videos that are really about the topic are counted."""
     key = os.environ["YOUTUBE_API_KEY"]
-    after = (datetime.datetime.utcnow() - datetime.timedelta(days=730)).strftime("%Y-%m-%dT00:00:00Z")
-    p = {"part": "snippet", "q": query, "type": "video", "maxResults": 15, "order": "viewCount",
+    after = (datetime.datetime.utcnow() - datetime.timedelta(days=1095)).strftime("%Y-%m-%dT00:00:00Z")
+    p = {"part": "snippet", "q": query, "type": "video", "maxResults": 20, "order": "viewCount",
          "videoDuration": "long", "publishedAfter": after, "key": key}
     p.update({"regionCode": "IN", "relevanceLanguage": "hi"} if CH["lang_code"] == "hi"
              else {"regionCode": "US", "relevanceLanguage": "en"})
     r = lib.http("GET", "https://www.googleapis.com/youtube/v3/search?" + urllib.parse.urlencode(p))
     ids = [i["id"]["videoId"] for i in r.get("items", [])]
+    empty = {"top": 0, "median": 0, "relevant": 0, "big": 0, "strong_recent": 0, "examples": []}
     if not ids:
-        return {"top": 0, "median": 0, "strong_recent": 0, "examples": []}
+        return empty
     v = lib.http("GET", "https://www.googleapis.com/youtube/v3/videos?" + urllib.parse.urlencode(
         {"part": "snippet,statistics", "id": ",".join(ids), "key": key}))
     rows = []
@@ -42,16 +44,35 @@ def yt_stats(query):
         pub = datetime.datetime.strptime(it["snippet"]["publishedAt"][:10], "%Y-%m-%d")
         rows.append({"title": it["snippet"]["title"], "views": int(it["statistics"].get("viewCount", 0)),
                      "days": max(1, (datetime.datetime.utcnow() - pub).days)})
+    # YouTube search returns loosely related hits; keep only videos truly about this subject
+    listing = "\n".join(f"{i}. {x['title']}" for i, x in enumerate(rows))
+    try:
+        res = lib.gemini(f"""Topic: {topic}
+Which of these YouTube videos are mainly about this same specific subject (same place/event/person/thing),
+not just the same broad theme? Return JSON {{"same": [indexes]}}.
+{listing}""", model=lib.FAST_MODEL, json_out=True, temperature=0)
+        keep = set(int(i) for i in (res.get("same", []) if isinstance(res, dict) else res))
+    except Exception as e:  # noqa: BLE001
+        log("relevance check failed:", e)
+        keep = set(range(len(rows)))
+    rows = [x for i, x in enumerate(rows) if i in keep]
+    if not rows:
+        return empty
     views = sorted(x["views"] for x in rows)
-    strong_recent = sum(1 for x in rows if x["days"] <= 120 and x["views"] >= 300_000)
-    return {"top": views[-1], "median": views[len(views) // 2], "strong_recent": strong_recent,
+    big = CH.get("big_views", 100_000)
+    return {"top": views[-1], "median": views[len(views) // 2], "relevant": len(rows),
+            "big": sum(1 for x in views if x >= big),
+            "strong_recent": sum(1 for x in rows if x["days"] <= 120 and x["views"] >= 3 * big),
             "examples": sorted(rows, key=lambda x: -x["views"])[:3]}
 
 
-def score(st, fresh):
-    demand = math.log10(max(st["top"], 1000)) + 0.5 * math.log10(max(st["median"], 1000))
-    saturation = 0.8 * max(0, st["strong_recent"] - 1)
-    return round(demand - saturation + (1.5 if fresh else 0), 2)
+def score(st, fresh, first_mover_day):
+    """Demand first. A topic must already pull views on YouTube, unless it is a first-mover day."""
+    if st["big"] < 2 and not (fresh and first_mover_day):
+        return -1.0  # not proven: nobody has got good views on this subject
+    demand = math.log10(max(st["top"], 1000)) + 0.5 * math.log10(max(st["median"], 1000)) + 0.4 * min(st["big"], 6)
+    saturation = 0.8 * max(0, st["strong_recent"] - 2)
+    return round(demand - saturation + (1.0 if fresh and first_mover_day else 0), 2)
 
 
 def main():
@@ -79,31 +100,41 @@ def main():
 
     # 2. research
     first_mover_day = TODAY.weekday() in (1, 4)  # Tue and Fri: fresh topics
-    cands = lib.gemini(f"""You pick topics for the YouTube documentary channel "{CH['name']}" ({CH['language']}; {CH['audience']}).
-Winning lanes: {CH['lanes']}.
-Already covered (never repeat or near-repeat):
-{done_txt}
-
-Give 8 PROVEN topics (subjects with big existing search demand where a better, more specific angle can win) and
-4 FRESH topics (based on history/archaeology news, discoveries or rising interest from the last 30 days - search the web).
-Avoid communal, caste or religious-dispute topics and anything about living politicians.
-Return JSON {{"candidates": [{{"topic": "specific topic with its angle, in English", "search_query": "how a viewer would search it on YouTube in {CH['language']}", "fresh": true/false, "why": "one line"}}]}}""",
-                       search=False, json_out=True, temperature=0.9)
-    cands = cands.get("candidates", []) if isinstance(cands, dict) else cands
     scored = []
-    for c in cands[:12]:
-        try:
-            st = yt_stats(c["search_query"])
-        except Exception as e:  # noqa: BLE001
-            log("yt stats failed:", e)
-            continue
-        c["stats"] = st
-        c["score"] = score(st, bool(c.get("fresh")) and first_mover_day)
-        scored.append(c)
-        log(f"{c['score']:5.2f}  top {st['top']:>10,}  med {st['median']:>9,}  strong {st['strong_recent']}  {c['topic'][:80]}")
-    if not scored:
-        raise RuntimeError("no topic candidates")
+    extra = ""
+    for rnd in range(3):
+        cands = lib.gemini(f"""You pick topics for the YouTube documentary channel "{CH['name']}" ({CH['language']}; {CH['audience']}).
+    Winning lanes: {CH['lanes']}.
+    Already covered (never repeat or near-repeat):
+    {done_txt}
+
+    Give 8 PROVEN topics (subjects with big existing search demand where a better, more specific angle can win) and
+    4 FRESH topics (based on history/archaeology news, discoveries or rising interest from the last 30 days - search the web).
+    Avoid communal, caste or religious-dispute topics and anything about living politicians.
+    {extra}
+Return JSON {{"candidates": [{{"topic": "specific topic with its angle, in English", "search_query": "how a viewer would search it on YouTube in {CH['language']}", "fresh": true/false, "why": "one line"}}]}}""",
+                           search=False, json_out=True, temperature=0.9)
+        cands = cands.get("candidates", []) if isinstance(cands, dict) else cands
+        for c in cands[:12]:
+            try:
+                st = yt_stats(c["search_query"], c["topic"])
+            except Exception as e:  # noqa: BLE001
+                log("yt stats failed:", e)
+                continue
+            c["stats"] = st
+            c["score"] = score(st, bool(c.get("fresh")), first_mover_day)
+            scored.append(c)
+            print(f"{c['score']:5.2f}  top {st['top']:>10,}  med {st['median']:>9,}  big {st['big']}  rel {st['relevant']}  "
+                  f"{c['topic'][:80]}", file=sys.stderr, flush=True)
+        if not scored:
+            raise RuntimeError("no topic candidates")
+        if any(x["score"] >= 0 for x in scored):
+            break
+        extra = ("\nIMPORTANT: none of the last ideas had proven YouTube demand. Suggest only famous subjects that "
+                 "already have several long videos with big views in this language, with a sharper angle.")
     scored.sort(key=lambda x: -x["score"])
+    if scored[0]["score"] < 0:
+        raise RuntimeError("no candidate has proven YouTube demand")
     best = scored[0]
     pick = {"topic": best["topic"], "source": "first-mover" if best.get("fresh") else "proven demand",
             "why": best.get("why"), "score": best["score"], "stats": best["stats"],

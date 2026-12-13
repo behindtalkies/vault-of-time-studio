@@ -16,6 +16,7 @@ CHANNELS = {
         "audience": "North Indian Hindi-speaking viewers, mostly men 18-44, on mobile and TV",
         "minutes": 36,
         "wpm": 140,
+        "big_views": 100_000,
         "chapters": 8,
         "voice_env": "HINDI_VOICE_ID",
         "style": ("natural spoken Hindi (Hindustani) like a top Hindi YouTube documentary narrator: simple everyday "
@@ -39,6 +40,7 @@ CHANNELS = {
         "audience": "US viewers, mostly men 35-54, watching on TV from the home feed",
         "minutes": 36,
         "wpm": 150,
+        "big_views": 200_000,
         "chapters": 8,
         "voice_env": "ENGLISH_VOICE_ID",
         "voice_default": "nPczCjzI2devNBz1zQrb",
