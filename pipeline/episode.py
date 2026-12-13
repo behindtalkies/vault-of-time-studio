@@ -285,7 +285,7 @@ def plan_visuals():
     plan = {"sections": []}
     kling_left = int(os.environ.get("KLING_CLIPS", "4"))
     # clips go where retention is decided: the hook and the first chapter
-    kling_upto = int(os.environ.get("KLING_SECTIONS", "1"))
+    kling_upto = int(os.environ.get("KLING_SECTIONS", str(max(1, kling_left // 3))))
     if kling_left > 0:
         kling_left -= 1  # reserved for the opening shot
     for si, sec in enumerate(sections):
