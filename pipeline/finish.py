@@ -135,7 +135,7 @@ TAGS
 PINNED COMMENT
 {meta.get('pinned_comment', '')}
 
-UPLOAD SETTINGS
+""" + (("PHOTO CREDITS (paste into description)\n" + "\n".join("- " + c for c in sorted(set(json.load(open(P("photo_credits.json"))).values()))) + "\n\n") if os.path.exists(P("photo_credits.json")) and json.load(open(P("photo_credits.json"))) else "") + f"""UPLOAD SETTINGS
 - Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
 - Captions: upload captions.srt ({CH['language']})
 - Language: {CH['language']}

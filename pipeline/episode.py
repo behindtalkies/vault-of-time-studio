@@ -295,7 +295,10 @@ Vary shot types (wide establishing, medium, close-up detail, aerial, people at w
 artifacts, maps-like aerial views). Keep characters and places consistent across beats. No text in images. No real living people.
 Mark "kling": true only for the 1-2 most dramatic beats in this section that truly need real motion (construction, crowds, fire,
 water, storms, battles at a distance). Optionally add "stamp": a short place/year caption in {CH['language']} when the place or era changes.
-Return JSON {{"beats": [{{"n": 1, "prompt": "...", "kling": false, "motion": "short camera move for Kling if kling", "stamp": ""}}]}}
+When the line is about a real monument, site, artifact, inscription or landscape that exists today and a real photograph
+would show it best, add "photo": a short English Wikimedia Commons search query (e.g. "Kailasa temple Ellora"); use this
+for up to a third of the beats, never for reconstructed scenes of people in the past.
+Return JSON {{"beats": [{{"n": 1, "prompt": "...", "kling": false, "motion": "short camera move for Kling if kling", "stamp": "", "photo": ""}}]}}
 with exactly {len(beats)} items.
 
 Beats:
@@ -308,7 +311,8 @@ Beats:
             if k:
                 kling_left -= 1
             out.append({"text": t, "prompt": it.get("prompt") or b["thumbnail_scene"], "kling": k,
-                        "motion": it.get("motion", ""), "stamp": it.get("stamp", "")})
+                        "motion": it.get("motion", ""), "stamp": it.get("stamp", ""),
+                        "photo": "" if k else (it.get("photo") or "")})
         # always give the opening a hero shot
         if si == 0 and out and kling_left > 0:
             out[0]["kling"] = True
@@ -471,12 +475,28 @@ def images():
 
     rules = "; ".join(load("visual_rules.json")["rules"][:8])
 
+    credits = {}
+    if os.path.exists(P("photo_credits.json")):
+        credits = load("photo_credits.json")
+
     def make(item):
         si, bi, b = item
         prompt = f"{b['prompt']}. Historical accuracy: {rules}. {CH['image_style']}"
+        key = f"{si:02d}_{bi:03d}"
+        if b.get("photo"):
+            data, credit = lib.commons_photo(b["photo"])
+            if data:
+                path = P("images", key + ".jpg")
+                with open(path + ".src", "wb") as f:
+                    f.write(data)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path + ".src", "-q:v", "2", path], check=True)
+                os.remove(path + ".src")
+                credits[key] = credit
+                return True
+        hero = b.get("kling") or (si == 0 and bi == 0)
         for attempt in range(3):
             try:
-                data = lib.gemini_image(prompt, "16:9")
+                data = lib.gemini_image(prompt, "16:9") if hero else lib.flux_image(prompt)
                 path = P("images", f"{si:02d}_{bi:03d}.jpg")
                 tmp = path + ".src"
                 with open(tmp, "wb") as f:
@@ -492,6 +512,7 @@ def images():
 
     with cf.ThreadPoolExecutor(int(os.environ.get("IMG_THREADS", "6"))) as ex:
         results = list(ex.map(make, todo))
+    save("photo_credits.json", credits)
     missing = [t for t, ok in zip(todo, results) if not ok]
     if len(missing) > max(3, len(todo) // 20):
         raise RuntimeError(f"{len(missing)} images failed")
@@ -536,7 +557,11 @@ def image_qa():
             (si, bi, b), info = arg
             prompt = f"{info.get('fixed_prompt') or b['prompt']}. Must follow: {rules[:900]}. {CH['image_style']}"
             try:
-                data = lib.gemini_image(prompt, "16:9")
+                hero = b.get("kling") or (si == 0 and bi == 0)
+                data = lib.gemini_image(prompt, "16:9") if hero else lib.flux_image(prompt)
+                cr = load("photo_credits.json") if os.path.exists(P("photo_credits.json")) else {}
+                if cr.pop(f"{si:02d}_{bi:03d}", None):
+                    save("photo_credits.json", cr)
                 path = P("images", f"{si:02d}_{bi:03d}.jpg")
                 with open(path + ".src", "wb") as f:
                     f.write(data)

@@ -256,3 +256,55 @@ def download(url, path):
     with open(path, "wb") as f:
         f.write(data)
     return path
+
+
+# ---------- cheap images: FLUX (DeepInfra or fal.ai) ----------
+def flux_image(prompt, w=1344, h=768):
+    """Returns image bytes from FLUX schnell via DeepInfra (preferred) or fal.ai."""
+    if os.environ.get("DEEPINFRA_API_KEY"):
+        r = http("POST", "https://api.deepinfra.com/v1/openai/images/generations",
+                 {"Authorization": f"Bearer {os.environ['DEEPINFRA_API_KEY']}"},
+                 {"model": os.environ.get("FLUX_MODEL", "black-forest-labs/FLUX-1-schnell"), "prompt": prompt[:1900],
+                  "size": f"{w}x{h}", "n": 1, "response_format": "b64_json"}, timeout=180)
+        return base64.b64decode(r["data"][0]["b64_json"])
+    if os.environ.get("FAL_KEY"):
+        r = http("POST", "https://fal.run/fal-ai/flux/schnell", {"Authorization": f"Key {os.environ['FAL_KEY']}"},
+                 {"prompt": prompt[:1900], "image_size": {"width": w, "height": h}, "num_images": 1,
+                  "enable_safety_checker": True}, timeout=180)
+        return http("GET", r["images"][0]["url"], raw=True, timeout=120)
+    return gemini_image(prompt, "16:9")
+
+
+# ---------- real photos: Wikimedia Commons ----------
+OK_LICENSES = ("cc0", "public domain", "pd", "cc by", "cc-by")
+
+
+def commons_photo(query, min_width=1500):
+    """Find a freely licensed photo on Wikimedia Commons. Returns (bytes, credit) or (None, None)."""
+    params = {"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
+              "gsrsearch": f"{query} filetype:bitmap", "gsrlimit": 12, "prop": "imageinfo",
+              "iiprop": "url|size|extmetadata", "iiurlwidth": 2400}
+    h = {"User-Agent": "VideoPipeline/1.0 (documentary research; hi@behindtalkies.com)"}
+    try:
+        r = http("GET", "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params), h, timeout=60)
+    except Exception as e:  # noqa: BLE001
+        log("commons search failed:", e)
+        return None, None
+    pages = sorted((r.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
+    for p in pages:
+        ii = (p.get("imageinfo") or [{}])[0]
+        if ii.get("width", 0) < min_width or ii.get("width", 0) < ii.get("height", 1):
+            continue
+        meta = ii.get("extmetadata", {})
+        lic = (meta.get("LicenseShortName", {}).get("value", "") or "").lower()
+        if not any(lic.startswith(x) or x in lic for x in OK_LICENSES):
+            continue
+        artist = re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "") or "Unknown").strip()
+        url = ii.get("thumburl") or ii.get("url")
+        try:
+            data = http("GET", url, h, raw=True, timeout=120)
+        except Exception:  # noqa: BLE001
+            continue
+        credit = f"{p.get('title', '').replace('File:', '')} by {artist[:80]}, {meta.get('LicenseShortName', {}).get('value', '')} (Wikimedia Commons)"
+        return data, credit
+    return None, None
