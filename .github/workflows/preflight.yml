@@ -26,6 +26,7 @@ jobs:
           KLING_SECRET_KEY: ${{ secrets.KLING_SECRET_KEY }}
           KLING_API_KEY: ${{ secrets.KLING_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
         run: python3 preflight.py
       - name: Keep the report
         if: always()

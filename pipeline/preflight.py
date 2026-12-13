@@ -71,6 +71,25 @@ def check_gemini():
         json.dump(names, f, indent=1)
 
 
+def check_gemini_billing():
+    key = os.environ.get("GEMINI_API_KEY")
+    st, body = http("POST", "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+                    {"x-goog-api-key": key, "Content-Type": "application/json"},
+                    {"contents": [{"parts": [{"text": "Reply with OK"}]}]})
+    report("Gemini balance", st == 200, "can generate" if st == 200 else f"HTTP {st}: {short_err(body)}")
+
+
+def check_deepinfra():
+    key = os.environ.get("DEEPINFRA_API_KEY")
+    if not key:
+        return report("DeepInfra (FLUX images)", False, "DEEPINFRA_API_KEY not added")
+    st, body = http("POST", "https://api.deepinfra.com/v1/openai/images/generations",
+                    {"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                    {"model": "black-forest-labs/FLUX-1-schnell", "prompt": "ancient stone temple at sunrise",
+                     "size": "512x512", "n": 1, "response_format": "b64_json"})
+    report("DeepInfra (FLUX images)", st == 200, "test image made" if st == 200 else f"HTTP {st}: {short_err(body)}")
+
+
 def check_elevenlabs():
     key = os.environ.get("ELEVENLABS_API_KEY")
     h = {"xi-api-key": key}
@@ -156,7 +175,7 @@ def main():
     missing = [k for k in REQUIRED if not os.environ.get(k)]
     for k in missing:
         report(k, False, "secret missing or empty")
-    for fn in (check_gemini, check_elevenlabs, check_youtube, check_drive, check_kling, check_anthropic):
+    for fn in (check_gemini, check_gemini_billing, check_deepinfra, check_elevenlabs, check_youtube, check_drive, check_kling, check_anthropic):
         try:
             fn()
         except Exception as e:  # noqa: BLE001
