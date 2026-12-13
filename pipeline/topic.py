@@ -24,7 +24,7 @@ os.makedirs(WORK, exist_ok=True)
 TODAY = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
 
 
-def yt_stats(query, topic):
+def yt_stats(query, topic, alt=None):
     """YouTube demand for this exact subject: only videos that are really about the topic are counted."""
     key = os.environ["YOUTUBE_API_KEY"]
     after = (datetime.datetime.utcnow() - datetime.timedelta(days=1095)).strftime("%Y-%m-%dT00:00:00Z")
@@ -32,8 +32,12 @@ def yt_stats(query, topic):
          "videoDuration": "long", "publishedAfter": after, "key": key}
     p.update({"regionCode": "IN", "relevanceLanguage": "hi"} if CH["lang_code"] == "hi"
              else {"regionCode": "US", "relevanceLanguage": "en"})
-    r = lib.http("GET", "https://www.googleapis.com/youtube/v3/search?" + urllib.parse.urlencode(p))
-    ids = [i["id"]["videoId"] for i in r.get("items", [])]
+    ids = []
+    for q in [query] + ([alt] if alt and alt != query else []):
+        p["q"] = q
+        r = lib.http("GET", "https://www.googleapis.com/youtube/v3/search?" + urllib.parse.urlencode(p))
+        ids += [i["id"]["videoId"] for i in r.get("items", []) if i["id"]["videoId"] not in ids]
+    ids = ids[:50]
     empty = {"top": 0, "median": 0, "relevant": 0, "big": 0, "strong_recent": 0, "examples": []}
     if not ids:
         return empty
@@ -66,6 +70,23 @@ not just the same broad theme? Return JSON {{"same": [indexes]}}.
             "examples": sorted(rows, key=lambda x: -x["views"])[:3]}
 
 
+def channel_titles():
+    """Titles already public on the channel, so a topic is never repeated."""
+    key = os.environ["YOUTUBE_API_KEY"]
+    uploads = "UU" + CH["youtube_id"][2:]
+    out, tok = [], ""
+    for _ in range(4):
+        q = {"part": "snippet", "playlistId": uploads, "maxResults": 50, "key": key}
+        if tok:
+            q["pageToken"] = tok
+        r = lib.http("GET", "https://www.googleapis.com/youtube/v3/playlistItems?" + urllib.parse.urlencode(q))
+        out += [i["snippet"]["title"] for i in r.get("items", [])]
+        tok = r.get("nextPageToken")
+        if not tok:
+            break
+    return out
+
+
 def score(st, fresh, first_mover_day):
     """Demand first. A topic must already pull views on YouTube, unless it is a first-mover day."""
     if st["big"] < 2 and not (fresh and first_mover_day):
@@ -78,7 +99,11 @@ def score(st, fresh, first_mover_day):
 def main():
     d = drive.Drive()
     state = d.read_json("pipeline_state.json") or {}
-    done = state.get(CH_KEY, [])
+    done = list(state.get(CH_KEY, []))
+    try:
+        done += channel_titles()
+    except Exception as e:  # noqa: BLE001
+        log("could not read the channel's videos:", e)
     done_txt = "\n".join("- " + x for x in done[-60:]) or "(none yet)"
 
     # 1. owner's requests
@@ -112,12 +137,12 @@ def main():
     4 FRESH topics (based on history/archaeology news, discoveries or rising interest from the last 30 days - search the web).
     Avoid communal, caste or religious-dispute topics and anything about living politicians.
     {extra}
-Return JSON {{"candidates": [{{"topic": "specific topic with its angle, in English", "search_query": "how a viewer would search it on YouTube in {CH['language']}", "fresh": true/false, "why": "one line"}}]}}""",
+Return JSON {{"candidates": [{{"topic": "specific topic with its angle, in English", "search_query": "how a viewer would search it on YouTube in {CH['language']}", "search_query_alt": "a second common way to search it (for Hindi: in Hinglish/Roman letters)", "fresh": true/false, "why": "one line"}}]}}""",
                            search=False, json_out=True, temperature=0.9)
         cands = cands.get("candidates", []) if isinstance(cands, dict) else cands
         for c in cands[:12]:
             try:
-                st = yt_stats(c["search_query"], c["topic"])
+                st = yt_stats(c["search_query"], c["topic"], c.get("search_query_alt"))
             except Exception as e:  # noqa: BLE001
                 log("yt stats failed:", e)
                 continue

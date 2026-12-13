@@ -17,6 +17,7 @@ CHANNELS = {
         "minutes": 36,
         "wpm": 140,
         "big_views": 100_000,
+        "youtube_id": "UCsKXITblm7rtajPlTOB3gnQ",
         "chapters": 8,
         "voice_env": "HINDI_VOICE_ID",
         "style": ("natural spoken Hindi (Hindustani) like a top Hindi YouTube documentary narrator: simple everyday "
@@ -41,6 +42,7 @@ CHANNELS = {
         "minutes": 36,
         "wpm": 150,
         "big_views": 200_000,
+        "youtube_id": "UChkz-8eueaCNJQFssMwzxSQ",
         "chapters": 8,
         "voice_env": "ENGLISH_VOICE_ID",
         "voice_default": "nPczCjzI2devNBz1zQrb",
