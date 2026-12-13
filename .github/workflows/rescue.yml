@@ -1,0 +1,43 @@
+name: Rescue missing videos
+
+# 03:30 India time: if tonight's Hindi or English video is not READY in Drive,
+# run it again with the same id so it resumes from the last finished step.
+on:
+  schedule:
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      dimeline: ${{ steps.c.outputs.dimeline }}
+      vault: ${{ steps.c.outputs.vault }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        working-directory: pipeline
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: python3 check_ready.py
+  hindi:
+    needs: check
+    if: needs.check.outputs.dimeline == 'true'
+    uses: ./.github/workflows/episode.yml
+    with:
+      channel: dimeline
+      topic: auto
+    secrets: inherit
+  english:
+    needs: check
+    if: needs.check.outputs.vault == 'true'
+    uses: ./.github/workflows/episode.yml
+    with:
+      channel: vault
+      topic: auto
+    secrets: inherit

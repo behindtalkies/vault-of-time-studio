@@ -1,10 +1,12 @@
 name: Daily videos
 
-# Every night (21:45 India time) makes one Hindi (Dimeline) and one English (Vault of Time) documentary.
+# Hindi (Dimeline) starts at 21:45 India time, English (Vault of Time) at 22:45,
+# so the two never compete for Kling slots or render time.
 # Topics come from the Topic Requests sheet in Drive first, otherwise from research.
 on:
   schedule:
-    - cron: "15 16 * * *"
+    - cron: "15 16 * * *"   # 21:45 IST - Hindi
+    - cron: "15 17 * * *"   # 22:45 IST - English
   workflow_dispatch:
 
 permissions:
@@ -12,12 +14,14 @@ permissions:
 
 jobs:
   hindi:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '15 16 * * *'
     uses: ./.github/workflows/episode.yml
     with:
       channel: dimeline
       topic: auto
     secrets: inherit
   english:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '15 17 * * *'
     uses: ./.github/workflows/episode.yml
     with:
       channel: vault

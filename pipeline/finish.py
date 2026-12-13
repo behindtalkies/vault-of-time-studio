@@ -218,7 +218,7 @@ def deliver(failed_reason=None):
     import unicodedata
     safe = "".join(c for c in title if unicodedata.category(c)[0] in "LMN" or c in " ._-")
     safe = re.sub(r"\s+", " ", safe)[:90].strip()
-    day = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
+    day = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30) - datetime.timedelta(hours=6)
     base = f"{day:%Y-%m-%d} - {safe}"
     is_test = bool(os.environ.get("TEST_MINUTES"))
     if failed_reason or is_test:

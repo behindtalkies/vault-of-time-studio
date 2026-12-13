@@ -68,7 +68,7 @@ jobs:
         id: id
         run: |
           s="${{ inputs.slug }}"
-          [ -n "$s" ] || s="${{ inputs.channel }}-$(TZ=Asia/Kolkata date +%Y-%m-%d)"
+          [ -n "$s" ] || s="${{ inputs.channel }}-$(TZ=Asia/Kolkata date -d '6 hours ago' +%Y-%m-%d)"
           echo "slug=$s" >> "$GITHUB_OUTPUT"
       - name: Install tools
         run: |
