@@ -92,6 +92,7 @@ def make_brief():
                          for c in comp)
     prompt = f"""You are the head of content for the YouTube channel "{CH['name']}" ({CH['language']}; audience: {CH['audience']}).
 Winning lanes for this channel: {CH['lanes']}.
+{('Required format (chapters follow it): ' + CH['format']) if CH.get('format') else ''}
 Topic for this episode: {topic}
 
 The most-viewed long videos on this topic right now:
@@ -150,6 +151,7 @@ def write_script():
     n = len(b["chapter_questions"])
     per = int((total - 180) / n)
     system = (f"You write scripts for the YouTube documentary channel {CH['name']}. Language and style: {CH['style']}\n"
+              f"{('Format: ' + CH['format'] + chr(10)) if CH.get('format') else ''}"
               f"Rules:{COMMON_RULES}\nWrite only narration text: no headings, stage directions, sound cues, or brackets.")
     hook = lib.gemini(
         f"""Write the opening of the documentary "{b['title']}" ({CH['language']}).

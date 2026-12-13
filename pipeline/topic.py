@@ -146,6 +146,7 @@ def main():
     for rnd in range(2):  # YouTube search quota: 10,000 units/day, 100 per search
         cands = lib.gemini(f"""You pick topics for the YouTube documentary channel "{CH['name']}" ({CH['language']}; {CH['audience']}).
     Winning lanes: {CH['lanes']}.
+{('Required format: ' + CH['format']) if CH.get('format') else ''}
     Already covered (never repeat or near-repeat):
     {done_txt}
 
