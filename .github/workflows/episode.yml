@@ -90,7 +90,26 @@ jobs:
             !work/video.mp4
           key: ep-${{ steps.id.outputs.slug }}-${{ github.run_id }}
           restore-keys: ep-${{ steps.id.outputs.slug }}-
+      - name: Already delivered today?
+        id: ready
+        if: inputs.test_minutes == ''
+        working-directory: pipeline
+        run: |
+          r=$(/usr/bin/python3 - <<'PY2'
+          import datetime, drive
+          day = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30) - datetime.timedelta(hours=6)).strftime("%Y-%m-%d")
+          try:
+              d = drive.Drive(); tree = d.ensure_tree()
+              names = [f["name"] for f in d.list_folders(tree["${{ inputs.channel }}"])]
+              print("yes" if any(n.startswith(f"READY - {day}") for n in names) else "no")
+          except Exception as e:
+              print("no")
+          PY2
+          )
+          echo "done=$([ "$r" = yes ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          [ "$r" = yes ] && echo "Today's video for this channel is already in Drive - nothing to do." || true
       - name: Pick topic
+        if: steps.ready.outputs.done != 'true'
         id: topic
         working-directory: pipeline
         run: |
@@ -100,6 +119,7 @@ jobs:
           echo "Topic: $t"
           { echo "topic<<EOF"; echo "$t"; echo "EOF"; } >> "$GITHUB_OUTPUT"
       - name: Research, script, fact-check, visuals, voice
+        if: steps.ready.outputs.done != 'true'
         working-directory: pipeline
         run: |
           for attempt in 1 2 3; do
@@ -108,9 +128,11 @@ jobs:
           done
           exit 1
       - name: Render
+        if: steps.ready.outputs.done != 'true'
         working-directory: pipeline
         run: /usr/bin/python3 render.py "$CHANNEL" ../work || (sleep 30 && /usr/bin/python3 render.py "$CHANNEL" ../work)
       - name: Thumbnail, quality check, deliver to Drive
+        if: steps.ready.outputs.done != 'true'
         working-directory: pipeline
         run: /usr/bin/python3 finish.py "$CHANNEL" ../work || (sleep 60 && /usr/bin/python3 finish.py "$CHANNEL" ../work)
       - name: Report failure to Drive
