@@ -1,0 +1,29 @@
+name: Cost check
+on:
+  workflow_dispatch:
+    inputs:
+      slug: {required: true}
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            work
+            !work/seg*.mp4
+            !work/video_only.mp4
+            !work/video.mp4
+          key: ep-${{ inputs.slug }}-none
+          restore-keys: ep-${{ inputs.slug }}-
+      - run: |
+          python3 - <<'PY'
+          import json, collections
+          t = collections.defaultdict(float); n = collections.Counter()
+          for l in open("work/usage.jsonl"):
+              x = json.loads(l); k = x["kind"] + " " + x["model"]; t[k] += x["usd"]; n[k] += 1
+          for k, v in sorted(t.items(), key=lambda kv: -kv[1]):
+              print(f"COST {k:55s} calls {n[k]:4d}  Rs {v*88:8.1f}")
+          print("COST TOTAL Rs", round(sum(t.values())*88))
+          PY
