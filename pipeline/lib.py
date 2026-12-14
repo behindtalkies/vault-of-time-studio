@@ -71,6 +71,32 @@ def _gkey():
 PRICES = {"pro": (2.0, 12.0), "flash": (0.5, 3.0), "flash-lite": (0.1, 0.4), "tts": (1.0, 20.0)}
 
 
+GEMINI_BUDGET_INR = float(os.environ.get("GEMINI_BUDGET_INR", "180"))  # hard ceiling per video
+
+
+def gemini_spent_inr():
+    path = os.environ.get("USAGE_FILE")
+    if not path or not os.path.exists(path):
+        return 0.0
+    tot = 0.0
+    for line in open(path):
+        try:
+            x = json.loads(line)
+        except ValueError:
+            continue
+        if x.get("kind", "").startswith("gemini"):
+            tot += x.get("usd", 0)
+    return tot * 88
+
+
+def over_budget():
+    spent = gemini_spent_inr()
+    if spent > GEMINI_BUDGET_INR:
+        log(f"Gemini budget reached for this video (Rs {spent:.0f} > Rs {GEMINI_BUDGET_INR:.0f}): cheap mode")
+        return True
+    return False
+
+
 def _track(kind, model="", r=None, usd=None, note=""):
     """Append one billable call to $USAGE_FILE so every video gets a cost report."""
     path = os.environ.get("USAGE_FILE")
@@ -99,6 +125,8 @@ def _track(kind, model="", r=None, usd=None, note=""):
 def gemini(prompt, model=None, search=False, json_out=False, system=None, temperature=0.8, max_tokens=None):
     """Text generation. search=True grounds with Google Search and returns (text, sources)."""
     model = model or TEXT_MODEL
+    if "pro" in model and over_budget():
+        model = FAST_MODEL
     body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": temperature}}
     if max_tokens:
@@ -157,6 +185,8 @@ def parse_json(text):
 
 def gemini_image(prompt, aspect="16:9", model=None, ref_images=None):
     """Returns PNG/JPEG bytes."""
+    if over_budget() and os.environ.get("DEEPINFRA_API_KEY"):
+        return flux_image(prompt)
     model = model or IMAGE_MODEL
     parts = [{"text": prompt}]
     for b in ref_images or []:
@@ -215,6 +245,8 @@ def _small_jpeg(b, side=768):
 
 
 def gemini_vision(prompt, images, model=None, json_out=True):
+    if over_budget():
+        raise RuntimeError("Gemini budget reached - picture check skipped")
     model = model or FAST_MODEL
     parts = [{"text": prompt}] + [{"inline_data": {"mime_type": "image/jpeg",
                                                    "data": base64.b64encode(_small_jpeg(b)).decode()}}
