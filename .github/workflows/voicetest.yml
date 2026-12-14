@@ -1,5 +1,7 @@
 name: Voice test (AbhiBots)
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   t:
     runs-on: ubuntu-latest
@@ -9,15 +11,33 @@ jobs:
       - working-directory: pipeline
         env:
           ABHIBOTS_API_KEY: ${{ secrets.ABHIBOTS_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
+          mkdir -p /tmp/out
           python3 - <<'PY'
-          import lib, subprocess
-          for name, vid, text in [("en", "nPczCjzI2devNBz1zQrb", "In 1925, a twenty-six year old from Brooklyn took over the most dangerous city in America."),
-                                  ("hi", "pNInz6obpgDQGcFmaJgB", "साल 1025 में, भारत के एक राजा ने समुद्र पार करके एक पूरा साम्राज्य हिला दिया।")]:
+          import lib, subprocess, json, urllib.parse
+          h = {"xi-api-key": __import__("os").environ["ELEVENLABS_API_KEY"]}
+          cands = []
+          for v in lib.http("GET", f"{lib.XI}/voices", h).get("voices", []):
+              lab = json.dumps(v.get("labels", {})).lower() + v.get("name", "").lower()
+              if "hindi" in lab or '"hi"' in lab or "viraj" in lab or "dimeline" in lab:
+                  cands.append(("own:" + v["name"], v["voice_id"]))
+          q = urllib.parse.urlencode({"language": "hi", "gender": "male", "page_size": 5, "sort": "cloned_by_count", "category": "professional"})
+          for v in lib.http("GET", f"{lib.XI}/shared-voices?{q}", h).get("voices", [])[:3]:
+              cands.append(("library:" + v.get("name", ""), v["voice_id"]))
+          hi = "साल 1025 में, दक्षिण भारत के एक राजा ने समुद्र पार करके एक पूरा साम्राज्य हिला दिया। लेकिन सवाल यह है — उसने यह किया कैसे?"
+          en = "In 1925, a twenty-six year old from Brooklyn took over the most dangerous city in America. Within five years, he was making a hundred million dollars a year."
+          tests = [("english_brian", "nPczCjzI2devNBz1zQrb", en)] + [("hindi_" + n.split(":")[0] + "_" + n.split(":")[1].split()[0].lower(), vid, hi) for n, vid in cands[:4]]
+          for name, vid, text in tests:
               try:
-                  p = lib.abhi_tts(text, vid, f"/tmp/{name}.mp3")
+                  p = lib.abhi_tts(text, vid, f"/tmp/out/{name}.mp3")
                   d = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",p],capture_output=True,text=True).stdout.strip()
-                  print(name, "OK", d, "seconds")
+                  print("RESULT", name, vid, "OK", d, "s")
               except Exception as e:
-                  print(name, "FAILED", str(e)[:300])
+                  print("RESULT", name, vid, "FAILED", str(e)[:200])
           PY
+      - name: Samples for review (temporary branch)
+        run: |
+          git config user.name pipeline && git config user.email pipeline@users.noreply.github.com
+          git checkout --orphan preview/voicetest && git rm -rqf . && mkdir p && cp /tmp/out/* p/ 2>/dev/null || true
+          git add p && git commit -qm samples && git push -fq origin preview/voicetest
