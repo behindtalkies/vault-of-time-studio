@@ -87,7 +87,11 @@ def yt_top(query, n=8, lang=None):
 @stage("brief.json")
 def make_brief():
     topic = TOPIC_IN
-    comp = yt_top(topic, lang=CH["lang_code"])
+    try:
+        comp = yt_top(topic, lang=CH["lang_code"])
+    except Exception as e:  # noqa: BLE001  (YouTube quota out: write the brief without competitor list)
+        log("competitor lookup skipped:", e)
+        comp = []
     comp_txt = "\n".join(f"- {c['title']} | {c['channel']} | {c['views']:,} views | {c['published']} | {c['duration']}"
                          for c in comp)
     prompt = f"""You are the head of content for the YouTube channel "{CH['name']}" ({CH['language']}; audience: {CH['audience']}).
