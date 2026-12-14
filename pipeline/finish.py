@@ -269,13 +269,18 @@ Opening of the script: {s['hook'][:1200]}
 {('Description style: ' + CH['description_rules']) if CH.get('description_rules') else ''}
 Return JSON {{"description_intro": "{'one paragraph in that style' if CH.get('description_rules') else '2-3 gripping lines'} in {CH['language']} that makes people click play, no spoilers",
 "tags": ["15 search tags mixing {CH['language']} and English"],
-"pinned_comment": "one question in {CH['language']} that invites comments"}}""", model=lib.FAST_MODEL, json_out=True)
+"pinned_comment": "one question in {CH['language']} that invites comments"{', "icon": "the icon name exactly as Americans search it"' if CH_KEY == 'fullarc' else ''}}}""", model=lib.FAST_MODEL, json_out=True)
     srcs = "\n".join(f"- {x['title'] or x['url']}" for x in r["sources"][:15])
     thumb_opts = json.load(open(P("thumb_text.json"))) if os.path.exists(P("thumb_text.json")) else []
     mins = max(1, round(timing.get("duration", 0) / 60))
     fix = lambda t: re.sub(r"in \d+ [Mm]inutes", f"in {mins} Minutes", t)  # noqa: E731
     b["title"] = fix(b["title"])
     b["title_alternatives"] = [fix(t) for t in b.get("title_alternatives", [])]
+    series_line = ""
+    if CH_KEY == "fullarc":
+        icon = meta.get("icon") or b.get("topic") or ""
+        series_line = f"The ENTIRE History of {icon} in {mins} Minutes.\n\n"
+        b["title_alternatives"].append(f"The ENTIRE History of {icon} in {mins} Minutes")
     text = f"""TITLE
 {b['title']}
 
@@ -286,14 +291,14 @@ ALTERNATIVE TITLES
 """ + "\n".join(b.get("title_alternatives", [])) + f"""
 
 DESCRIPTION
-{meta.get('description_intro', '')}
+{series_line}{meta.get('description_intro', '')}
 
 """ + "\n".join(chapters) + f"""
 
 {'स्रोत' if CH_KEY == 'dimeline' else 'Sources'}:
 {srcs}
 
-TAGS
+{'PLAYLIST' + chr(10) + 'The ENTIRE History' + chr(10) + chr(10) if CH_KEY == 'fullarc' else ''}TAGS
 {', '.join(meta.get('tags', []))}
 
 PINNED COMMENT

@@ -89,15 +89,20 @@ CHANNELS = {
                   "Roosevelts), modern icons (Jobs, Musk); families and companies with a rise-and-fall arc"),
         "image_style": ("photorealistic cinematic film still, period-accurate setting and costume, dramatic natural light, "
                         "rich colour, 35mm film grain, no text, no watermark, no logo"),
-        "title_rules": ("exactly the pattern 'The ENTIRE History of <Icon> in <N> Minutes' (write <N> as 40; it is "
-                        "corrected to the real runtime), or 'How <Icon> <did something huge> in <N> Minutes' when "
-                        "that is clearly stronger. Icon name exactly as Americans search it."),
+        "title_rules": ("a catchy curiosity hook in Title Case, under 60 characters, that names the icon exactly as "
+                        "Americans search it and promises one shocking turn of the story, ideally with an age, number "
+                        "or money figure (e.g. 'How a 26-Year-Old Gangster Bought an Entire City | Al Capone', "
+                        "'The Man Who Owned Chicago', 'Why America Feared Rockefeller'). NEVER use the words "
+                        "'ENTIRE History' or 'in N Minutes' in the title; that phrase lives in the description."),
         "description_rules": ("Ziro-History style: a cold-open paragraph that starts with a concrete astonishing fact "
                               "(place, year, number), then one question, then a 'From <first thing> ... to <last thing>' "
                               "rundown of the main stops in the story, ending with a short punchy line."),
-        "thumb_rules": ("the icon large and realistic on one side (cutout), period setting or map behind, a black box label "
-                        "with the NAME in huge white capitals and the life years (e.g. 'ROCKEFELLER 1839-1937'), plus one "
-                        "1-2 word tag in a second box ('RICHEST EVER?', 'BLOODY?'); bold, high contrast"),
+        "thumb_rules": ("ONE dramatic symbolic image: the icon as a figure glowing in a single strong colour (red, gold "
+                        "or orange rim light) against a dark teal or navy background, doing something that shows the "
+                        "hook (looming over a city, pulling puppet strings, sitting on a mountain of cash, holding a "
+                        "crown); 2-4 word punchy text in huge white capitals with black outline ('HE OWNED CHICAGO', "
+                        "'$100M AT 26', 'AMERICA FEARED HIM'); text must add to the title, never repeat it; optional "
+                        "hand-drawn white arrow; very high contrast, readable on a phone"),
         "subscribe": "If you like the whole story, start to finish, subscribe to The Full Arc.",
         "already_made": ["The ENTIRE History of Rockefeller", "The ENTIRE History of Warren Buffett",
                          "The ENTIRE History of the American Mafia", "The ENTIRE History of Money"],
