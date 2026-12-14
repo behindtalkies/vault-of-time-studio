@@ -9,7 +9,7 @@ import datetime
 import json
 import sys
 
-PER = int(sys.argv[1]) if len(sys.argv) > 1 else 25
+PER = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 25
 _argv, sys.argv = sys.argv, ["topic.py", "dimeline", "/tmp/bank_work"]
 import drive  # noqa: E402
 import lib  # noqa: E402
@@ -38,6 +38,19 @@ Return JSON {{"candidates": [{{"topic": "the topic as a clear working title in {
 "search_query": "how a viewer would search it on YouTube{' (Hinglish/Roman letters)' if key == 'dimeline' else ''}"}}]}}""",
                    model=lib.TEXT_MODEL, json_out=True, search=True, temperature=0.7)
     return (r.get("candidates") if isinstance(r, dict) else r) or []
+
+
+def seed(path):
+    """Put a hand-researched list of verified topics into the sheet (owner rows and unused bank rows kept)."""
+    d = drive.Drive()
+    rows = d.topic_requests()
+    new = json.load(open(path))
+    have = {(r.get("Channel"), r.get("Topic")) for r in rows}
+    rows = [r for r in rows if r.get("Topic")]
+    # seeded rows go first for their channel, then anything already in the sheet
+    out = new + [r for r in rows if (r.get("Channel"), r.get("Topic")) not in {(n["Channel"], n["Topic"]) for n in new}]
+    d.write_topic_sheet(out)
+    log(f"seeded {len(new)} verified topics; sheet now has {len(out)} rows ({len(have)} before)")
 
 
 def main():
@@ -89,4 +102,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--seed" in _argv:
+        seed(_argv[_argv.index("--seed") + 1])
+    else:
+        main()

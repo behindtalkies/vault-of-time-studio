@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       per_channel: {description: "candidates researched per channel", required: false, default: "25"}
+      seed: {description: "write pipeline/seed_bank.json instead of researching (yes/no)", required: false, default: "no"}
 
 jobs:
   bank:
@@ -23,4 +24,5 @@ jobs:
           GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
           GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
-        run: python3 bank.py ${{ inputs.per_channel || '25' }}
+        run: |
+          if [ "${{ inputs.seed }}" = "yes" ]; then python3 bank.py --seed seed_bank.json; else python3 bank.py ${{ inputs.per_channel || '25' }}; fi
