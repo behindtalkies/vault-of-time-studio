@@ -110,7 +110,8 @@ def gemini(prompt, model=None, search=False, json_out=False, system=None, temper
     elif json_out:
         body["generationConfig"]["responseMimeType"] = "application/json"
     for attempt in range(3):
-        r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=600)
+        # Pro writes the script: keep its thinking moderate; everything else thinks little
+        r = _post_gemini(model, body, timeout=600, think="low" if "pro" not in model else "medium")
         _track("gemini-text", model, r)
         cands = r.get("candidates") or []
         if not cands:
@@ -175,14 +176,53 @@ def gemini_image(prompt, aspect="16:9", model=None, ref_images=None):
     raise RuntimeError("image generation failed")
 
 
+_THINK_OK = {}
+
+
+def _post_gemini(model, body, timeout=600, think=None):
+    """POST with a cheaper thinking setting when the model accepts it (falls back silently if not)."""
+    if think and _THINK_OK.get(model) is not False:
+        b = json.loads(json.dumps(body))
+        b.setdefault("generationConfig", {})["thinkingConfig"] = (
+            {"thinkingLevel": think} if _THINK_OK.get(model + ":style") != "budget" else
+            {"thinkingBudget": {"minimal": 0, "low": 1024, "medium": 4096}.get(think, 1024)})
+        try:
+            r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), b, timeout=timeout)
+            _THINK_OK[model] = True
+            return r
+        except HttpError as e:
+            if e.code != 400:
+                raise
+            if _THINK_OK.get(model + ":style") != "budget":
+                _THINK_OK[model + ":style"] = "budget"
+                return _post_gemini(model, body, timeout, think)
+            _THINK_OK[model] = False
+    return http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=timeout)
+
+
+def _small_jpeg(b, side=768):
+    try:
+        import cv2
+        import numpy as np
+        im = cv2.imdecode(np.frombuffer(b, np.uint8), cv2.IMREAD_COLOR)
+        h, w = im.shape[:2]
+        f = side / max(h, w)
+        if f < 1:
+            im = cv2.resize(im, (int(w * f), int(h * f)), interpolation=cv2.INTER_AREA)
+        return cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes()
+    except Exception:  # noqa: BLE001
+        return b
+
+
 def gemini_vision(prompt, images, model=None, json_out=True):
     model = model or FAST_MODEL
-    parts = [{"text": prompt}] + [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}}
+    parts = [{"text": prompt}] + [{"inline_data": {"mime_type": "image/jpeg",
+                                                   "data": base64.b64encode(_small_jpeg(b)).decode()}}
                                   for b in images]
     body = {"contents": [{"role": "user", "parts": parts}], "generationConfig": {"temperature": 0.2}}
     if json_out:
         body["generationConfig"]["responseMimeType"] = "application/json"
-    r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=300)
+    r = _post_gemini(model, body, timeout=300, think="minimal")
     _track("gemini-vision", model, r)
     text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
     return parse_json(text) if json_out else text
