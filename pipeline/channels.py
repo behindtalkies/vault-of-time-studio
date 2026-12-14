@@ -141,9 +141,13 @@ CHANNELS = {
                               "video answers; then one line of English search keywords (names, brand, 'business case "
                               "study', 'explained in Hindi')."),
         "thumb_lang": "English (2-4 words, capitals, ideally a big ₹ number, e.g. '₹4,000 CRORE SCAM', 'HE FOOLED RBI')",
-        "thumb_rules": ("the brand's product or the founder large on one side; huge English question in yellow/white "
-                        "capitals ('WHY TOYOTA KILLED QUALIS', 'HOW BIG BAZAAR DIED'), a red box with a short Hindi "
-                        "line ('जब बिक्री रिकॉर्ड तोड़ रही थी!'), an arrow or red X; bold, high contrast"),
+        "thumb_rules": ("dark cinematic look, cold blue vs hot red: dark teal/navy night background with fog; the founder or "
+                        "key person in high-contrast black-and-white with an electric-blue rim glow; the product, brand "
+                        "building or money as ONE glowing neon-red symbolic object doing the hook (a car cracking in half, "
+                        "a receipt stamped FAKE, a crashing chart); company building/logo dark with a soft glow; crowd as "
+                        "blue silhouettes; text in huge bold capitals with black outline: either a full-width top line "
+                        "question ('WHY NANO FAILED?', key word in yellow) or 2-3 stacked words with a big ₹ number "
+                        "('₹4,000 CR TRICK'); real archival likeness for real people, never actors or film stills"),
         "subscribe": "ऐसी ही Indian brands की पूरी कहानी के लिए Crore Story को subscribe करें।",
     },
 }

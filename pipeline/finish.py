@@ -155,7 +155,8 @@ Everything shown or written must be true to the script.
 Give 6 different text options: shock/mystery, number-led, question, and short 2-3 word punches; each 2-5 words.
 Return JSON {{"text_options": ["6 options of the thumbnail words, in {CH.get('thumb_lang', CH['language'])}"], "hero": "the one subject to show big",
 "composition": "where things go", "scene": "English image prompt for a clean background with no text",
-"avoid": "what would be historically wrong"}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.6)
+"avoid": "what would be historically wrong",
+"chatgpt_prompts": ["3 complete, ready-to-paste prompts for ChatGPT image generation, each a DIFFERENT concept (different symbolic object or scene and different text option). Each prompt must describe: 1280x720 16:9 YouTube thumbnail; the background, lighting and colours in the style above; where the person/subject sits and what they do; the exact thumbnail text in quotes, its language, size, colours (which word is yellow) and position, with thick black outline; that the text must not cover faces; 'no watermark, no extra text, readable on a small phone screen'. For real people ask for a realistic likeness of the real person, never an actor or film still. Never copy another channel's thumbnail text. Facts shown must be true to the script."]}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.6)
     if not isinstance(d, dict):
         d = {}
     lines = [f"THUMBNAIL BRIEF - {b['title']}", "",
@@ -163,6 +164,12 @@ Return JSON {{"text_options": ["6 options of the thumbnail words, in {CH.get('th
              "", f"Show big: {d.get('hero', '')}", f"Layout: {d.get('composition', '')}",
              f"Style: {style}", f"Avoid: {d.get('avoid', '')}", "",
              "thumbnail_background.jpg = a clean picture with no text you can build on (or replace)."]
+    gp = [x for x in (d.get("chatgpt_prompts") or []) if isinstance(x, str)][:3]
+    if gp:
+        lines += ["", "=" * 60, "CHATGPT PROMPTS (paste one into ChatGPT to generate the thumbnail)", "=" * 60]
+        for i, x in enumerate(gp, 1):
+            lines += ["", f"--- OPTION {i} ---", x.strip()]
+        lines += ["", "If ChatGPT misspells the text or the ₹ symbol, ask it to fix only that part."]
     open(P("thumbnail_brief.txt"), "w").write("\n".join(lines) + "\n")
     json.dump(d.get("text_options", []), open(P("thumb_text.json"), "w"), ensure_ascii=False)
     try:
@@ -284,7 +291,7 @@ Return JSON {{"description_intro": "{'one paragraph in that style' if CH.get('de
     text = f"""TITLE
 {b['title']}
 
-THUMBNAIL TEXT OPTIONS (pick one; full brief in thumbnail_brief.txt)
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
 """ + "\n".join(f"{i + 1}. {t}" for i, t in enumerate(thumb_opts)) + f"""
 
 ALTERNATIVE TITLES
