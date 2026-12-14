@@ -111,11 +111,11 @@ def check_elevenlabs():
 
 def check_youtube():
     key = os.environ.get("YOUTUBE_API_KEY")
-    q = urllib.parse.urlencode({"part": "snippet", "q": "history documentary", "maxResults": 1,
-                                "type": "video", "key": key})
-    st, body = http("GET", "https://www.googleapis.com/youtube/v3/search?" + q)
+    # a channel lookup, not a search: it does not use up the small daily search allowance
+    q = urllib.parse.urlencode({"part": "statistics", "id": "UChkz-8eueaCNJQFssMwzxSQ", "key": key})
+    st, body = http("GET", "https://www.googleapis.com/youtube/v3/channels?" + q)
     if st == 200:
-        report("YouTube Data API", True, "search works")
+        report("YouTube Data API", True, "key works (searches are used only by the weekly topic bank)")
     else:
         report("YouTube Data API", False, f"HTTP {st}: {short_err(body)}")
 
