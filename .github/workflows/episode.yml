@@ -59,6 +59,7 @@ jobs:
       FAL_KEY: ${{ secrets.FAL_KEY }}
       HINDI_VOICE_ID: ${{ vars.HINDI_VOICE_ID }}
       FULLARC_VOICE_ID: ${{ vars.FULLARC_VOICE_ID }}
+      KUNDLI_VOICE_ID: ${{ vars.KUNDLI_VOICE_ID }}
       ABHIBOTS_API_KEY: ${{ secrets.ABHIBOTS_API_KEY }}
       KLING_CLIPS: ${{ inputs.kling_clips }}
       TEST_MINUTES: ${{ inputs.test_minutes }}

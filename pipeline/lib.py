@@ -331,7 +331,7 @@ def kling_headers():
 KLING = os.environ.get("KLING_BASE", "https://api-singapore.klingai.com")
 
 
-def kling_budget_clips(videos_per_day=3, units_per_clip=1.5, lo=2, hi=14):
+def kling_budget_clips(videos_per_day=4, units_per_clip=1.5, lo=2, hi=14):
     """How many clips each video may use so every active pack is spent exactly by its expiry date."""
     now = time.time() * 1000
     q = urllib.parse.urlencode({"start_time": int(now - 120 * 86400000), "end_time": int(now)})

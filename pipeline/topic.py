@@ -75,6 +75,8 @@ not just the same broad theme? Return JSON {{"same": [indexes]}}.
 def channel_of(name):
     """Sheet 'Channel' column -> channel key."""
     n = name.strip().lower()
+    if "kundli" in n or n.startswith("company"):
+        return "kundli"
     if n.startswith(("dime", "hin", "हिं")):
         return "dimeline"
     if "full" in n or "arc" in n:

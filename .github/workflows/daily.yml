@@ -1,10 +1,11 @@
 name: Daily videos
 
-# The Full Arc (English) starts at 20:45 India time, Hindi (Dimeline) at 21:45, English (Vault of Time) at 22:45,
+# Company Ki Kundli (Hindi business) starts at 19:45 India time, The Full Arc (English) at 20:45, Hindi (Dimeline) at 21:45, English (Vault of Time) at 22:45,
 # so the two never compete for Kling slots or render time.
 # Topics come from the Topic Requests sheet in Drive first, otherwise from research.
 on:
   schedule:
+    - cron: "15 14 * * *"   # 19:45 IST - Company Ki Kundli
     - cron: "15 15 * * *"   # 20:45 IST - The Full Arc
     - cron: "15 16 * * *"   # 21:45 IST - Hindi
     - cron: "15 17 * * *"   # 22:45 IST - English
@@ -33,5 +34,12 @@ jobs:
     uses: ./.github/workflows/episode.yml
     with:
       channel: fullarc
+      topic: auto
+    secrets: inherit
+  kundli:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '15 14 * * *'
+    uses: ./.github/workflows/episode.yml
+    with:
+      channel: kundli
       topic: auto
     secrets: inherit

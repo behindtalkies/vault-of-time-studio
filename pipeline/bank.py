@@ -17,7 +17,7 @@ from channels import CHANNELS  # noqa: E402
 import topic as T  # noqa: E402
 sys.argv = _argv
 KEEP = 14  # verified topics kept per channel (two weeks of daily videos)
-NAMES = {"dimeline": "Dimeline", "vault": "Vault of Time", "fullarc": "The Full Arc"}
+NAMES = {"dimeline": "Dimeline", "vault": "Vault of Time", "fullarc": "The Full Arc", "kundli": "Company Ki Kundli"}
 
 
 def log(*a):

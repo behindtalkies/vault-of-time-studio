@@ -102,6 +102,43 @@ CHANNELS = {
         "already_made": ["The ENTIRE History of Rockefeller", "The ENTIRE History of Warren Buffett",
                          "The ENTIRE History of the American Mafia", "The ENTIRE History of Money"],
     },
+    "kundli": {
+        "name": "Company Ki Kundli",
+        "drive_folder": "kundli",
+        "language": "Hindi",
+        "lang_code": "hi",
+        "audience": "Hindi-speaking India (North India, 18-40), curious about Indian brands, money and business drama",
+        "minutes": 22,
+        "wpm": 140,
+        "big_views": 100_000,
+        "youtube_id": "",
+        "chapters": 6,
+        "voice_env": "KUNDLI_VOICE_ID",
+        "voice_default": "zgqefOY5FPQ3bB7OZTVR",
+        "style": ("Conversational Hindi the way young Indians actually talk (Devanagari, with common English business "
+                  "words like brand, market share, loss, strategy kept in English): a sharp business storyteller. "
+                  "Open with one shocking number or moment (₹ crore, market share, a date), then tell it like a case "
+                  "study: background, the big bet, the mistake or masterstroke, the result, and the lesson. Real "
+                  "numbers in ₹ crore/lakh, clear cause and effect, no lecturing."),
+        "format": ("BUSINESS CASE STUDY of one Indian (or India-relevant) company, brand, founder, family split, scam "
+                   "or business model: how it rose, how it fell or won, and why. Chapters in story order."),
+        "lanes": ("Indian brand rise-and-fall (Nokia, Ambassador, Kingfisher, Jet, Byju's, Big Bazaar), how a brand "
+                  "won India (Jio, Maruti, Royal Enfield, Parle-G, Amul, Haldiram's, Indigo), family business splits "
+                  "(Hero-Honda, Ambani, TVS), scams (Harshad Mehta, Satyam, Sahara, Mallya, Nirav Modi), "
+                  "the economics of owning a business (petrol pump, bus, dhaba), car and bike brands in India"),
+        "image_style": ("photorealistic cinematic documentary still set in India, accurate products, places and era, "
+                        "natural light, rich colour, no text, no watermark, no real company logos"),
+        "title_rules": ("HinExp style: an English hook question/claim + optional short Hindi phrase + "
+                        "' | Business Case Study' (e.g. 'Why Toyota Killed Its Own Best-Selling Car | The QUALIS "
+                        "Story | Business Case Study', 'How BIG BAZAAR Died ? किशोर बियानी की पूरी कहानी | Business "
+                        "Case Study'). Brand name in CAPITALS, under 95 characters."),
+        "description_rules": ("Hinglish: a 2-3 line hook with the key ₹ number, what the video answers, then a short "
+                              "'इस वीडियो में' list of the main stops, then chapters."),
+        "thumb_rules": ("the brand's product or the founder large on one side; huge English question in yellow/white "
+                        "capitals ('WHY TOYOTA KILLED QUALIS', 'HOW BIG BAZAAR DIED'), a red box with a short Hindi "
+                        "line ('जब बिक्री रिकॉर्ड तोड़ रही थी!'), an arrow or red X; bold, high contrast"),
+        "subscribe": "ऐसी ही Indian brands की पूरी कुंडली के लिए Company Ki Kundli को subscribe करें।",
+    },
 }
 
 import os as _os

@@ -256,7 +256,7 @@ def upload_text():
     b, s, r = load("brief.json"), load("script.json"), load("research.json")
     plan, timing = load("plan.json"), load("timing.json")
     tmap = {(t["s"], t["b"]): t for t in timing["beats"]}
-    chapters = ["0:00 " + ("शुरुआत" if CH_KEY == "dimeline" else "Cold Open" if CH_KEY == "fullarc" else "Intro")]
+    chapters = ["0:00 " + ("शुरुआत" if CH_KEY == "dimeline" else "Cold Open" if CH_KEY == "fullarc" else "शुरुआत" if CH_KEY == "kundli" else "Intro")]
     for si, sec in enumerate(plan["sections"]):
         if si == 0:
             continue

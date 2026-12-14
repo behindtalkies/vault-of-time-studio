@@ -17,6 +17,7 @@ jobs:
       dimeline: ${{ steps.c.outputs.dimeline }}
       vault: ${{ steps.c.outputs.vault }}
       fullarc: ${{ steps.c.outputs.fullarc }}
+      kundli: ${{ steps.c.outputs.kundli }}
     steps:
       - uses: actions/checkout@v4
       - id: c
@@ -48,5 +49,13 @@ jobs:
     uses: ./.github/workflows/episode.yml
     with:
       channel: fullarc
+      topic: auto
+    secrets: inherit
+  kundli:
+    needs: check
+    if: needs.check.outputs.kundli == 'true'
+    uses: ./.github/workflows/episode.yml
+    with:
+      channel: kundli
       topic: auto
     secrets: inherit
