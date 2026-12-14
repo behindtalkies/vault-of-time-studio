@@ -119,6 +119,7 @@ jobs:
         id: topic
         working-directory: pipeline
         run: |
+          mkdir -p ../work
           if [ -f ../work/brief.json ]; then t=$(/usr/bin/python3 -c "import json;print(json.load(open('../work/brief.json'))['topic'])")
           elif [ "${{ inputs.topic }}" = "auto" ] || [ -z "${{ inputs.topic }}" ]; then t=$(/usr/bin/python3 topic.py "$CHANNEL" ../work | tail -1)
           else t="${{ inputs.topic }}"
