@@ -1,0 +1,37 @@
+name: Diagnose
+on:
+  workflow_dispatch:
+    inputs:
+      slug: {required: true}
+      at: {required: true}
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet opencv-python-headless numpy
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            work
+            !work/seg*.mp4
+            !work/video_only.mp4
+            !work/video.mp4
+          key: ep-${{ inputs.slug }}-none
+          restore-keys: ep-${{ inputs.slug }}-
+      - run: |
+          python3 - <<'PY'
+          import json, cv2, os
+          at = float("${{ inputs.at }}")
+          t = json.load(open("work/timing.json")); plan = json.load(open("work/plan.json"))
+          print("DIAG duration", t["duration"], "beats", len(t["beats"]))
+          for b in t["beats"]:
+              if b["start"] - 12 <= at <= b["end"] + 12:
+                  sec = plan["sections"][b["s"]]; beat = sec["beats"][b["b"]]
+                  key = beat.get("key") or f"s{b['s']:02d}b{b['b']:03d}"
+                  cands = [f for f in os.listdir("work/images") if f.startswith(f"s{b['s']:02d}") ] if os.path.isdir("work/images") else []
+                  print("DIAG beat", b, "| section", sec.get("title"), "| keys", [k for k in beat if k not in ("text",)])
+                  print("DIAG text", beat["text"][:120])
+          print("DIAG image files", len(os.listdir("work/images")), sorted(os.listdir("work/images"))[:5])
+          print("DIAG clips", os.listdir("work/clips") if os.path.isdir("work/clips") else None)
+          PY
