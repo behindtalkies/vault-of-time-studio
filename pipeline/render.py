@@ -185,13 +185,16 @@ def render_segment(args):
         mid = None
         if os.path.exists(clip_path):
             frames = clip_frames(clip_path, n)
+            if frames is not None and len(frames) and (cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY) < 30).mean() > 0.8:
+                print("very dark clip for", it["key"], "- using the still instead", flush=True)
+                frames = None
         if frames is None:
             img = cv2.imread(img_path) if os.path.exists(img_path) else None
             if img is None:
                 # never show black: reuse the nearest earlier picture (a different crop is taken below)
                 img = last_img if last_img is not None else fallback_image(work)
                 print("missing image for", it["key"], "- reused a neighbour", flush=True)
-            elif img.mean() < 40:
+            elif img.mean() < 40 or (cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) < 30).mean() > 0.8:
                 # very dark shot: lift the shadows so it never reads as a black screen
                 lut = np.array([min(255, int(255 * (i / 255) ** 0.6)) for i in range(256)], np.uint8)
                 img = cv2.LUT(img, lut)
