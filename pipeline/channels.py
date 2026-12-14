@@ -72,7 +72,7 @@ CHANNELS = {
         "minutes": 40,
         "wpm": 150,
         "big_views": 200_000,
-        "youtube_id": "",
+        "youtube_id": "UCWMa7UQjihWECWm2am-4P-A",
         "chapters": 9,
         "voice_env": "FULLARC_VOICE_ID",
         "voice_default": "nPczCjzI2devNBz1zQrb",
