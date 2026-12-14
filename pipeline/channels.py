@@ -103,7 +103,7 @@ CHANNELS = {
                          "The ENTIRE History of the American Mafia", "The ENTIRE History of Money"],
     },
     "kundli": {
-        "name": "Company Ki Kundli",
+        "name": "Crore Story",
         "drive_folder": "kundli",
         "language": "Hindi",
         "lang_code": "hi",
@@ -137,7 +137,7 @@ CHANNELS = {
         "thumb_rules": ("the brand's product or the founder large on one side; huge English question in yellow/white "
                         "capitals ('WHY TOYOTA KILLED QUALIS', 'HOW BIG BAZAAR DIED'), a red box with a short Hindi "
                         "line ('जब बिक्री रिकॉर्ड तोड़ रही थी!'), an arrow or red X; bold, high contrast"),
-        "subscribe": "ऐसी ही Indian brands की पूरी कुंडली के लिए Company Ki Kundli को subscribe करें।",
+        "subscribe": "ऐसी ही Indian brands की पूरी कहानी के लिए Crore Story को subscribe करें।",
     },
 }
 
