@@ -1,0 +1,26 @@
+name: Weekly topic bank
+
+# Mondays 13:45 India time (just after the YouTube search limit resets): research demand once,
+# fill the Topic Requests sheet with verified topics for every channel. Nightly runs then need no searches.
+on:
+  schedule:
+    - cron: "15 8 * * 1"
+  workflow_dispatch:
+    inputs:
+      per_channel: {description: "candidates researched per channel", required: false, default: "25"}
+
+jobs:
+  bank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build topic bank
+        working-directory: pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: python3 bank.py ${{ inputs.per_channel || '25' }}

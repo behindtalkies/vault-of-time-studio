@@ -147,6 +147,30 @@ class Drive:
 
     SHEET = "Topic Requests"
 
+    def _sheet_id(self):
+        root = self._root()
+        q = ("trashed=false and name='Topic Requests' and mimeType='application/vnd.google-apps.spreadsheet' "
+             f"and '{root}' in parents")
+        url = "https://www.googleapis.com/drive/v3/files?" + urllib.parse.urlencode({"q": q, "fields": "files(id)"})
+        files = self._req("GET", url).get("files", [])
+        return files[0]["id"] if files else None
+
+    def write_topic_sheet(self, rows):
+        """Overwrite the Topic Requests sheet with these rows (dicts with Channel, Topic, Notes)."""
+        import csv as _csv
+        import io
+        self.topic_requests()  # makes sure the sheet exists
+        fid = self._sheet_id()
+        buf = io.StringIO()
+        w = _csv.DictWriter(buf, fieldnames=["Channel", "Topic", "Notes"], extrasaction="ignore")
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+        req = urllib.request.Request(f"https://www.googleapis.com/upload/drive/v3/files/{fid}?uploadType=media",
+                                     data=buf.getvalue().encode(), method="PATCH",
+                                     headers={"Authorization": f"Bearer {self.token()}", "Content-Type": "text/csv"})
+        urllib.request.urlopen(req, timeout=60).read()
+
     def topic_requests(self):
         """Create the sheet on first use; return rows as dicts."""
         root = self._root()

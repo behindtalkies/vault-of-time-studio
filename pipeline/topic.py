@@ -72,6 +72,18 @@ not just the same broad theme? Return JSON {{"same": [indexes]}}.
             "examples": sorted(rows, key=lambda x: -x["views"])[:3]}
 
 
+def channel_of(name):
+    """Sheet 'Channel' column -> channel key."""
+    n = name.strip().lower()
+    if n.startswith(("dime", "hin", "हिं")):
+        return "dimeline"
+    if "full" in n or "arc" in n:
+        return "fullarc"
+    if n.startswith(("vault", "eng")):
+        return "vault"
+    return n
+
+
 def channel_titles():
     """Titles already public on the channel, so a topic is never repeated."""
     if not CH.get("youtube_id"):
@@ -117,11 +129,16 @@ def main():
     except Exception as e:  # noqa: BLE001
         log("could not read Topic Requests sheet:", e)
         reqs = []
-    want = "hindi" if CH_KEY == "dimeline" else "english"
     for row in reqs:
-        ch = (row.get("Channel") or "").strip().lower()
+        ch = (row.get("Channel") or "").strip()
         t = (row.get("Topic") or "").strip()
-        if t and (ch.startswith(want[:2]) or ch.startswith(CH_KEY[:3])) and t not in done:
+        if t and channel_of(ch) == CH_KEY and t not in done:
+            if (row.get("Notes") or "").lower().startswith("verified"):
+                # already demand-checked by the weekly topic bank: no YouTube search needed
+                pick = {"topic": t, "source": "topic bank", "request": t, "why": row.get("Notes")}
+                json.dump(pick, open(os.path.join(WORK, "topic_pick.json"), "w"), ensure_ascii=False, indent=1)
+                print(t)
+                return
             # owner's ideas get the same demand check: only proven ones are made
             try:
                 q = lib.gemini(f"How would a viewer search this on YouTube in {CH['language']}? Topic: {t}. "
