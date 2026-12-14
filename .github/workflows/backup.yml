@@ -1,0 +1,38 @@
+name: Backup videos
+
+# Makes one spare video per channel, one after another. Each lands in Drive as
+# "BACKUP - <title>" and does not count as that day's video.
+on:
+  workflow_dispatch:
+    inputs:
+      kundli_topic: {description: Crore Story topic, default: "Why TATA NANO Failed: ₹1 लाख की कार की पूरी कहानी"}
+      fullarc_topic: {description: The Full Arc topic, default: "Pablo Escobar"}
+      dimeline_topic: {description: Dimeline topic, default: "पृथ्वीराज चौहान की पूरी कहानी"}
+      vault_topic: {description: Vault of Time topic, default: "The Bronze Age Collapse: How Every Great Civilization Fell at Once"}
+
+permissions:
+  contents: write
+
+jobs:
+  kundli:
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: kundli, topic: "${{ inputs.kundli_topic }}", backup: "yes"}
+  fullarc:
+    needs: kundli
+    if: always()
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: fullarc, topic: "${{ inputs.fullarc_topic }}", backup: "yes"}
+  dimeline:
+    needs: fullarc
+    if: always()
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: dimeline, topic: "${{ inputs.dimeline_topic }}", backup: "yes"}
+  vault:
+    needs: dimeline
+    if: always()
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: vault, topic: "${{ inputs.vault_topic }}", backup: "yes"}

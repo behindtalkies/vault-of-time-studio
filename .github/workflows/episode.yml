@@ -25,6 +25,10 @@ on:
         description: Leave empty for a full episode; a number (e.g. 3) makes a short test version
         required: false
         default: ""
+      backup:
+        description: "yes = a spare video, delivered as 'BACKUP - title' (does not count as today's video)"
+        required: false
+        default: ""
   workflow_call:
     inputs:
       channel: {type: string, required: true}
@@ -32,6 +36,7 @@ on:
       slug: {type: string, required: false, default: ""}
       kling_clips: {type: string, required: false, default: "auto"}
       test_minutes: {type: string, required: false, default: ""}
+      backup: {type: string, required: false, default: ""}
 
 concurrency:
   group: episode-${{ inputs.channel }}-${{ inputs.slug || 'daily' }}
@@ -63,6 +68,7 @@ jobs:
       ABHIBOTS_API_KEY: ${{ secrets.ABHIBOTS_API_KEY }}
       KLING_CLIPS: ${{ inputs.kling_clips }}
       TEST_MINUTES: ${{ inputs.test_minutes }}
+      BACKUP: ${{ inputs.backup }}
       USAGE_FILE: ${{ github.workspace }}/work/usage.jsonl
       CHANNEL: ${{ inputs.channel }}
       PYTHONUNBUFFERED: "1"
@@ -72,7 +78,7 @@ jobs:
         id: id
         run: |
           s="${{ inputs.slug }}"
-          [ -n "$s" ] || s="${{ inputs.channel }}-$(TZ=Asia/Kolkata date -d '6 hours ago' +%Y-%m-%d)"
+          [ -n "$s" ] || s="${{ inputs.channel }}-${{ inputs.backup != '' && 'backup-' || '' }}$(TZ=Asia/Kolkata date -d '6 hours ago' +%Y-%m-%d)"
           echo "slug=$s" >> "$GITHUB_OUTPUT"
       - name: Install tools
         run: |
@@ -92,7 +98,7 @@ jobs:
           restore-keys: ep-${{ steps.id.outputs.slug }}-
       - name: Already delivered today?
         id: ready
-        if: inputs.test_minutes == ''
+        if: inputs.test_minutes == '' && inputs.backup == ''
         working-directory: pipeline
         run: |
           r=$(/usr/bin/python3 - <<'PY2'
@@ -115,7 +121,9 @@ jobs:
         run: |
           if [ -f ../work/brief.json ]; then t=$(/usr/bin/python3 -c "import json;print(json.load(open('../work/brief.json'))['topic'])")
           elif [ "${{ inputs.topic }}" = "auto" ] || [ -z "${{ inputs.topic }}" ]; then t=$(/usr/bin/python3 topic.py "$CHANNEL" ../work | tail -1)
-          else t="${{ inputs.topic }}"; fi
+          else t="${{ inputs.topic }}"
+            [ -f ../work/topic_pick.json ] || T="$t" /usr/bin/python3 -c "import json,os;t=os.environ['T'];json.dump({'topic':t,'request':t,'source':'chosen'},open('../work/topic_pick.json','w'),ensure_ascii=False)"
+          fi
           echo "Topic: $t"
           { echo "topic<<EOF"; echo "$t"; echo "EOF"; } >> "$GITHUB_OUTPUT"
       - name: Research, script, fact-check, visuals, voice

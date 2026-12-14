@@ -414,7 +414,9 @@ def deliver(failed_reason=None):
     safe = "".join(c for c in title if unicodedata.category(c)[0] in "LMN" or c in " ._-")
     safe = re.sub(r"\s+", " ", safe)[:90].strip()
     day = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30) - datetime.timedelta(hours=6)
-    base = f"{day:%Y-%m-%d} - {safe}"
+    is_backup = bool(os.environ.get("BACKUP"))
+    base = safe if is_backup else f"{day:%Y-%m-%d} - {safe}"
+    final = ("BACKUP - " if is_backup else "READY - ") + base
     is_test = bool(os.environ.get("TEST_MINUTES"))
     if failed_reason or is_test:
         name = ("TEST - " if is_test and not failed_reason else "FAILED - ") + base
@@ -428,7 +430,7 @@ def deliver(failed_reason=None):
                 f.write(folder + "\n")
             return
     else:
-        if d.find("READY - " + base, parent):
+        if d.find(final, parent):
             log("already delivered today, skipping duplicate upload")
             return
         # upload under a temporary name; only rename to READY once every file is in
@@ -449,7 +451,7 @@ def deliver(failed_reason=None):
     if is_test:
         log("test delivered to Drive:", NOT_READY, "/", "TEST - " + base)
         return
-    d.rename(folder, "READY - " + base)
+    d.rename(folder, final)
     d.move(folder, parent, parked)
     # earlier failure notes for this same video are no longer needed
     if os.path.exists(P("drive_failed_folders.txt")):
@@ -458,7 +460,7 @@ def deliver(failed_reason=None):
                 d._req("PATCH", f"https://www.googleapis.com/drive/v3/files/{fid}", {"trashed": True})
             except Exception as e:  # noqa: BLE001
                 log("could not clear old failure folder:", e)
-    log("delivered to Drive:", "READY - " + base)
+    log("delivered to Drive:", final)
     # remember the topic so it is never repeated
     try:
         st = d.read_json("pipeline_state.json") or {}
