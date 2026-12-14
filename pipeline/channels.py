@@ -111,7 +111,7 @@ CHANNELS = {
         "minutes": 22,
         "wpm": 140,
         "big_views": 100_000,
-        "youtube_id": "",
+        "youtube_id": "UCjC8mSdfevAh8v4VlhKcUVw",
         "chapters": 6,
         "voice_env": "KUNDLI_VOICE_ID",
         "voice_default": "zgqefOY5FPQ3bB7OZTVR",
