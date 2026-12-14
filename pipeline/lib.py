@@ -390,8 +390,30 @@ def download(url, path):
 
 
 # ---------- cheap images: FLUX (DeepInfra or fal.ai) ----------
+def _cf_flux(prompt, w, h):
+    """FLUX.1 schnell on Cloudflare Workers AI (Apache-2.0 model, about $0.0006 an image).
+    Cloudflare returns a 1024x1024 image; we crop the middle to the video's shape and resize."""
+    import cv2
+    import numpy as np
+    acc, tok = os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"]
+    r = http("POST", f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+             {"Authorization": f"Bearer {tok}"}, {"prompt": prompt[:2000], "steps": 4}, timeout=180)
+    img = cv2.imdecode(np.frombuffer(base64.b64decode((r.get("result") or r)["image"]), np.uint8), cv2.IMREAD_COLOR)
+    H, W = img.shape[:2]
+    ch = min(H, int(W * h / w))
+    y = (H - ch) // 2
+    img = cv2.resize(img[y:y + ch], (w, h), interpolation=cv2.INTER_LANCZOS4)
+    _track("flux", "cloudflare", usd=0.00063)
+    return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 93])[1].tobytes()
+
+
 def flux_image(prompt, w=1344, h=768):
-    """Returns image bytes from FLUX schnell via DeepInfra (preferred) or fal.ai."""
+    """Returns image bytes from FLUX schnell: Cloudflare (preferred), then DeepInfra, then fal.ai."""
+    if os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN"):
+        try:
+            return _cf_flux(prompt, w, h)
+        except Exception as e:  # noqa: BLE001
+            log("Cloudflare FLUX failed, trying DeepInfra:", e)
     if os.environ.get("DEEPINFRA_API_KEY"):
         r = http("POST", "https://api.deepinfra.com/v1/openai/images/generations",
                  {"Authorization": f"Bearer {os.environ['DEEPINFRA_API_KEY']}"},

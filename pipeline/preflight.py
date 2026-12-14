@@ -90,6 +90,16 @@ def check_deepinfra():
     report("DeepInfra (FLUX images)", st == 200, "test image made" if st == 200 else f"HTTP {st}: {short_err(body)}")
 
 
+def check_cloudflare():
+    acc, tok = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
+    if not (acc and tok):
+        return report("Cloudflare (FLUX images)", False, "CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN not added")
+    st, body = http("POST", f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+                    {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+                    {"prompt": "ancient stone temple at sunrise", "steps": 4})
+    report("Cloudflare (FLUX images)", st == 200, "test image made" if st == 200 else f"HTTP {st}: {short_err(body)}")
+
+
 def check_elevenlabs():
     key = os.environ.get("ELEVENLABS_API_KEY")
     h = {"xi-api-key": key}
@@ -175,7 +185,7 @@ def main():
     missing = [k for k in REQUIRED if not os.environ.get(k)]
     for k in missing:
         report(k, False, "secret missing or empty")
-    for fn in (check_gemini, check_gemini_billing, check_deepinfra, check_elevenlabs, check_youtube, check_drive, check_kling, check_anthropic):
+    for fn in (check_gemini, check_gemini_billing, check_deepinfra, check_cloudflare, check_elevenlabs, check_youtube, check_drive, check_kling, check_anthropic):
         try:
             fn()
         except Exception as e:  # noqa: BLE001
