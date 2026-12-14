@@ -548,7 +548,7 @@ def images():
 
     def make(item):
         si, bi, b = item
-        prompt = f"{b['prompt']}. Historical accuracy: {rules}. {CH['image_style']}"
+        prompt = f"{b['prompt']}. Historical accuracy: {rules}. {CH['image_style']}. Well lit, never a black background"
         key = f"{si:02d}_{bi:03d}"
         if b.get("photo"):
             data, credit = lib.commons_photo(b["photo"])
@@ -573,7 +573,7 @@ def images():
                 return True
             except Exception as e:  # noqa: BLE001
                 log(f"image {si}/{bi} attempt {attempt + 1} failed: {e}")
-                prompt = f"Historical documentary scene: {b['prompt'][:300]}. {CH['image_style']}"
+                prompt = f"Historical documentary scene: {b['prompt'][:300]}. {CH['image_style']}. Well lit, never a black background"
                 time.sleep(5)
         return False
 
@@ -622,7 +622,7 @@ def image_qa():
 
         def redo(arg):
             (si, bi, b), info = arg
-            prompt = f"{info.get('fixed_prompt') or b['prompt']}. Must follow: {rules[:900]}. {CH['image_style']}"
+            prompt = f"{info.get('fixed_prompt') or b['prompt']}. Must follow: {rules[:900]}. {CH['image_style']}. Well lit, never a black background"
             try:
                 hero = b.get("kling") or (si == 0 and bi == 0)
                 data = lib.gemini_image(prompt, "16:9") if hero else lib.flux_image(prompt)

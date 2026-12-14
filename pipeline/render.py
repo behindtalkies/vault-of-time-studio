@@ -198,6 +198,10 @@ def render_segment(args):
                 # very dark shot: lift the shadows so it never reads as a black screen
                 lut = np.array([min(255, int(255 * (i / 255) ** 0.6)) for i in range(256)], np.uint8)
                 img = cv2.LUT(img, lut)
+                if (cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) < 30).mean() > 0.7:
+                    # still mostly black (e.g. a glowing object on a black background): show a neighbour instead
+                    print("too dark even after lifting:", it["key"], "- reused a neighbour", flush=True)
+                    img = last_img if last_img is not None else fallback_image(work)
             last_img = img
             base = cover(img, int(W * 1.12), int(H * 1.12))
             if n > FPS * 9:  # long line: wide shot, then a closer crop of a different part
