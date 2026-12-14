@@ -399,3 +399,41 @@ def gemini_tts(text, voice="Charon", style="", path=None):
     with open(path, "wb") as f:
         f.write(hdr + pcm)
     return path
+
+
+# ---------- AbhiBots (ElevenLabs voices through a reseller API) ----------
+ABHI = os.environ.get("ABHIBOTS_BASE", "https://app.abhibots.com/api")
+
+
+def abhi_tts(text, voice_id, path, model=None):
+    """Writes an mp3 for one line of narration. Raises HttpError on 401/402/429."""
+    model = model or os.environ.get("ABHI_MODEL", "eleven_multilingual_v2")
+    body = {"text": text, "voiceId": voice_id, "provider": "eleven",
+            "voice_settings": {"model_id": model, "stability": 0.5, "similarity": 0.8, "style": 0.15,
+                               "speaker_boost": True}}
+    data = json.dumps(body).encode()
+    for attempt in range(5):
+        req = urllib.request.Request(f"{ABHI}/tts/generate", data=data, method="POST",
+                                     headers={"X-API-Key": os.environ["ABHIBOTS_API_KEY"],
+                                              "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                raw, ctype = r.read(), r.headers.get("Content-Type", "")
+        except urllib.error.HTTPError as e:
+            msg = e.read()[:300].decode("utf-8", "replace")
+            if e.code in (429, 500, 502, 503) and attempt < 4:
+                time.sleep(10 * (attempt + 1))
+                continue
+            raise HttpError(e.code, msg)
+        if "json" in ctype:
+            j = json.loads(raw)
+            url = (j.get("data") or {}).get("audio_url") or j.get("audio_url") or (j.get("data") or {}).get("audioUrl")
+            if not url:
+                raise RuntimeError(f"AbhiBots: no audio in response {str(j)[:200]}")
+            download(url, path)
+        else:
+            with open(path, "wb") as f:
+                f.write(raw)
+        _track("abhibots", model, usd=0.0, note=f"{len(text)} chars")
+        return path
+    raise RuntimeError("AbhiBots TTS failed")

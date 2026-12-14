@@ -401,18 +401,26 @@ def voice():
     except Exception as e:  # noqa: BLE001
         log("ElevenLabs voice lookup failed, using Gemini voice:", e)
         engine = "gemini"
+    if os.environ.get("ABHIBOTS_API_KEY") and voice_id and os.environ.get("VOICE_ENGINE") != "elevenlabs":
+        engine = "abhibots"
     if os.environ.get("VOICE_ENGINE") == "gemini":
         engine = "gemini"
     t_start = int(time.time()) - 5
     try:
         out = _voice_run(plan, engine, voice_id)
     except lib.HttpError as e:
-        if engine == "elevenlabs" and e.code in (401, 402, 429) or "quota" in str(e):
-            log("ElevenLabs out of credits; switching the whole video to the Gemini voice")
+        if engine in ("elevenlabs", "abhibots") and (e.code in (401, 402, 403, 429) or "quota" in str(e)):
             import shutil
             shutil.rmtree(P("audio"), ignore_errors=True)
             os.makedirs(P("audio"), exist_ok=True)
-            out = _voice_run(plan, "gemini", None)
+            nxt = "elevenlabs" if engine == "abhibots" else "gemini"
+            log(f"{engine} failed ({e.code}); switching the whole video to {nxt}")
+            try:
+                out = _voice_run(plan, nxt, voice_id if nxt == "elevenlabs" else None)
+            except lib.HttpError:
+                shutil.rmtree(P("audio"), ignore_errors=True)
+                os.makedirs(P("audio"), exist_ok=True)
+                out = _voice_run(plan, "gemini", None)
         else:
             raise
     if out["engine"] == "elevenlabs":
@@ -424,16 +432,21 @@ def voice():
 
 
 def _voice_run(plan, engine, voice_id):
-    gap = 0.35 if engine == "elevenlabs" else 0.12
+    gap = {"elevenlabs": 0.35, "abhibots": 0.22}.get(engine, 0.12)
     parts, timing, cursor = [], [], 0.0
     gvoice = os.environ.get("GEMINI_VOICE", "Charon" if CH_KEY == "dimeline" else "Algenib")
     style = ("Read this as a gripping, warm Hindi documentary narrator - natural spoken Hindi, confident, with "
              "rising tension and natural pauses:" if CH_KEY == "dimeline" else
              "Read this as a confident, gripping American history-documentary narrator with natural pauses:")
     for si, sec in enumerate(plan["sections"]):
-        if engine == "gemini":
+        if engine in ("gemini", "abhibots"):
             # one call per beat keeps the pictures exactly in sync
             def one(bi):
+                if engine == "abhibots":
+                    path = P("audio", f"a{si:02d}_{bi:03d}.mp3")
+                    if not os.path.exists(path):
+                        lib.abhi_tts(sec["beats"][bi]["text"], voice_id, path)
+                    return path
                 path = P("audio", f"g{si:02d}_{bi:03d}.wav")
                 if not os.path.exists(path):
                     lib.gemini_tts(sec["beats"][bi]["text"], gvoice, style, path)

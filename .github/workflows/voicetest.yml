@@ -1,0 +1,23 @@
+name: Voice test (AbhiBots)
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null
+      - working-directory: pipeline
+        env:
+          ABHIBOTS_API_KEY: ${{ secrets.ABHIBOTS_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import lib, subprocess
+          for name, vid, text in [("en", "nPczCjzI2devNBz1zQrb", "In 1925, a twenty-six year old from Brooklyn took over the most dangerous city in America."),
+                                  ("hi", "pNInz6obpgDQGcFmaJgB", "साल 1025 में, भारत के एक राजा ने समुद्र पार करके एक पूरा साम्राज्य हिला दिया।")]:
+              try:
+                  p = lib.abhi_tts(text, vid, f"/tmp/{name}.mp3")
+                  d = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",p],capture_output=True,text=True).stdout.strip()
+                  print(name, "OK", d, "seconds")
+              except Exception as e:
+                  print(name, "FAILED", str(e)[:300])
+          PY
