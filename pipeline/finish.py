@@ -153,7 +153,7 @@ Visual facts that must be right: {rules}
 Style to follow: {style}
 Everything shown or written must be true to the script.
 Give 6 different text options: shock/mystery, number-led, question, and short 2-3 word punches; each 2-5 words.
-Return JSON {{"text_options": ["6 options of the thumbnail words, in {CH['language']}"], "hero": "the one subject to show big",
+Return JSON {{"text_options": ["6 options of the thumbnail words, in {CH.get('thumb_lang', CH['language'])}"], "hero": "the one subject to show big",
 "composition": "where things go", "scene": "English image prompt for a clean background with no text",
 "avoid": "what would be historically wrong"}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.6)
     if not isinstance(d, dict):

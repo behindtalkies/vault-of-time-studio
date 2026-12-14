@@ -133,12 +133,14 @@ CHANNELS = {
                   "the economics of owning a business (petrol pump, bus, dhaba), car and bike brands in India"),
         "image_style": ("photorealistic cinematic documentary still set in India, accurate products, places and era, "
                         "natural light, rich colour, no text, no watermark, no real company logos"),
-        "title_rules": ("HinExp style: an English hook question/claim + optional short Hindi phrase + "
-                        "' | Business Case Study' (e.g. 'Why Toyota Killed Its Own Best-Selling Car | The QUALIS "
-                        "Story | Business Case Study', 'How BIG BAZAAR Died ? किशोर बियानी की पूरी कहानी | Business "
-                        "Case Study'). Brand name in CAPITALS, under 95 characters."),
-        "description_rules": ("Hinglish: a 2-3 line hook with the key ₹ number, what the video answers, then a short "
-                              "'इस वीडियो में' list of the main stops, then chapters."),
+        "title_rules": ("an English hook (words people search, brand or person name exactly as typed in "
+                        "English, brand in CAPITALS when it helps) + ' | ' + a short Hindi phrase in Devanagari, "
+                        "under 70 characters, e.g. 'How Harshad Mehta Fooled India's Banks | 1992 Scam की असली "
+                        "कहानी', 'Why BIG BAZAAR Died | किशोर बियानी की पूरी कहानी'. No other suffix."),
+        "description_rules": ("first 2-3 lines in Hindi (Devanagari) with the hook and the key ₹ number and what the "
+                              "video answers; then one line of English search keywords (names, brand, 'business case "
+                              "study', 'explained in Hindi')."),
+        "thumb_lang": "English (2-4 words, capitals, ideally a big ₹ number, e.g. '₹4,000 CRORE SCAM', 'HE FOOLED RBI')",
         "thumb_rules": ("the brand's product or the founder large on one side; huge English question in yellow/white "
                         "capitals ('WHY TOYOTA KILLED QUALIS', 'HOW BIG BAZAAR DIED'), a red box with a short Hindi "
                         "line ('जब बिक्री रिकॉर्ड तोड़ रही थी!'), an arrow or red X; bold, high contrast"),
