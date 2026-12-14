@@ -256,20 +256,26 @@ def upload_text():
     b, s, r = load("brief.json"), load("script.json"), load("research.json")
     plan, timing = load("plan.json"), load("timing.json")
     tmap = {(t["s"], t["b"]): t for t in timing["beats"]}
-    chapters = ["0:00 " + ("शुरुआत" if CH_KEY == "dimeline" else "Intro")]
+    chapters = ["0:00 " + ("शुरुआत" if CH_KEY == "dimeline" else "Cold Open" if CH_KEY == "fullarc" else "Intro")]
     for si, sec in enumerate(plan["sections"]):
         if si == 0:
             continue
         t = int(tmap[(si, 0)]["start"])
-        chapters.append(f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d} {sec['title']}" if t >= 3600
-                        else f"{t // 60}:{t % 60:02d} {sec['title']}")
+        name = f"Chapter {si}: {sec['title']}" if CH_KEY == "fullarc" else sec["title"]
+        chapters.append(f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d} {name}" if t >= 3600
+                        else f"{t // 60}:{t % 60:02d} {name}")
     meta = lib.gemini(f"""Write YouTube upload text for the {CH['language']} documentary "{b['title']}" (angle: {b['angle']}).
 Opening of the script: {s['hook'][:1200]}
-Return JSON {{"description_intro": "2-3 gripping lines in {CH['language']} that make people click play, no spoilers",
+{('Description style: ' + CH['description_rules']) if CH.get('description_rules') else ''}
+Return JSON {{"description_intro": "{'one paragraph in that style' if CH.get('description_rules') else '2-3 gripping lines'} in {CH['language']} that makes people click play, no spoilers",
 "tags": ["15 search tags mixing {CH['language']} and English"],
 "pinned_comment": "one question in {CH['language']} that invites comments"}}""", model=lib.FAST_MODEL, json_out=True)
     srcs = "\n".join(f"- {x['title'] or x['url']}" for x in r["sources"][:15])
     thumb_opts = json.load(open(P("thumb_text.json"))) if os.path.exists(P("thumb_text.json")) else []
+    mins = max(1, round(timing.get("duration", 0) / 60))
+    fix = lambda t: re.sub(r"in \d+ [Mm]inutes", f"in {mins} Minutes", t)  # noqa: E731
+    b["title"] = fix(b["title"])
+    b["title_alternatives"] = [fix(t) for t in b.get("title_alternatives", [])]
     text = f"""TITLE
 {b['title']}
 

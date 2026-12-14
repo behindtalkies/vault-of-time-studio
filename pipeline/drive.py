@@ -7,7 +7,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = "YouTube Videos"
-CHANNEL_FOLDERS = {"dimeline": "Dimeline (Hindi)", "vault": "Vault of Time (English)"}
+CHANNEL_FOLDERS = {"dimeline": "Dimeline (Hindi)", "vault": "Vault of Time (English)", "fullarc": "The Full Arc (English)"}
 FOLDER = "application/vnd.google-apps.folder"
 
 

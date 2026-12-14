@@ -105,7 +105,7 @@ Return JSON:
  "thumbnail_scene": "English description of the thumbnail image (no text in it): {CH['thumb_rules']}",
  "thumbnail_words": ["2-4 huge words for the thumbnail in {CH['language']}", "the word to colour yellow"],
  "hook_idea": "the cinematic opening scene or broken belief for the first 30 seconds",
- "chapter_questions": ["exactly {CH['chapters']} chapter titles written as gripping questions in {CH['language']}"],
+ "chapter_questions": ["exactly {CH['chapters']} chapter titles {'(2-5 word titles in time order, e.g. The Oil Boy, The Octopus)' if CH_KEY == 'fullarc' else 'written as gripping questions'} in {CH['language']}"],
  "research_questions": ["12-18 specific factual questions the research must answer"]}}"""
     brief = lib.gemini(prompt, json_out=True, temperature=0.9)
     brief["competitors"] = comp

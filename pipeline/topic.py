@@ -74,6 +74,8 @@ not just the same broad theme? Return JSON {{"same": [indexes]}}.
 
 def channel_titles():
     """Titles already public on the channel, so a topic is never repeated."""
+    if not CH.get("youtube_id"):
+        return []
     key = os.environ["YOUTUBE_API_KEY"]
     uploads = "UU" + CH["youtube_id"][2:]
     out, tok = [], ""
@@ -102,7 +104,7 @@ def score(st, fresh, first_mover_day):
 def main():
     d = drive.Drive()
     state = d.read_json("pipeline_state.json") or {}
-    done = list(state.get(CH_KEY, []))
+    done = list(state.get(CH_KEY, [])) + list(CH.get("already_made", []))
     try:
         done += channel_titles()
     except Exception as e:  # noqa: BLE001

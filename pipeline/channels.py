@@ -63,6 +63,45 @@ CHANNELS = {
                         "2-4 huge words max, white with one word in yellow, thick black outline"),
         "subscribe": "If you love uncovering the lost chapters of human history, subscribe to Vault of Time.",
     },
+    "fullarc": {
+        "name": "The Full Arc",
+        "drive_folder": "fullarc",
+        "language": "English",
+        "lang_code": "en",
+        "audience": "US viewers, mostly men 25-54, curious about famous people, money and power; watch on TV and phone",
+        "minutes": 40,
+        "wpm": 150,
+        "big_views": 200_000,
+        "youtube_id": "",
+        "chapters": 9,
+        "voice_env": "FULLARC_VOICE_ID",
+        "voice_default": "nPczCjzI2devNBz1zQrb",
+        "style": ("American English, sharp and confident explainer-storyteller (like the best 'Entire History' channels): "
+                  "open cold with one astonishing concrete fact or number, then tell the WHOLE life or story in order, "
+                  "birth to legacy; short plain sentences, real numbers and dates, clear cause and effect, a mini "
+                  "cliffhanger at the end of every chapter; no academic jargon, no sleep pacing."),
+        "format": ("ENTIRE-HISTORY biography: one famous icon (person, family, dynasty or company) told start to finish. "
+                   "Chapter 0 is a 'Cold Open' (a striking scene or number from the middle of the story), then chapters "
+                   "in time order, each titled 'Chapter N: <short title>'. End with what they left behind today."),
+        "lanes": ("famous people Americans search for: tycoons and fortunes (Rockefeller, Vanderbilt, Carnegie, Ford, "
+                  "Disney, Hughes), gangsters and outlaws (Capone, Billy the Kid), conquerors and rulers (Napoleon, "
+                  "Genghis Khan, Caesar, Cleopatra, Stalin, Churchill), presidents and dynasties (Kennedys, Lincoln, "
+                  "Roosevelts), modern icons (Jobs, Musk); families and companies with a rise-and-fall arc"),
+        "image_style": ("photorealistic cinematic film still, period-accurate setting and costume, dramatic natural light, "
+                        "rich colour, 35mm film grain, no text, no watermark, no logo"),
+        "title_rules": ("exactly the pattern 'The ENTIRE History of <Icon> in <N> Minutes' (write <N> as 40; it is "
+                        "corrected to the real runtime), or 'How <Icon> <did something huge> in <N> Minutes' when "
+                        "that is clearly stronger. Icon name exactly as Americans search it."),
+        "description_rules": ("Ziro-History style: a cold-open paragraph that starts with a concrete astonishing fact "
+                              "(place, year, number), then one question, then a 'From <first thing> ... to <last thing>' "
+                              "rundown of the main stops in the story, ending with a short punchy line."),
+        "thumb_rules": ("the icon large and realistic on one side (cutout), period setting or map behind, a black box label "
+                        "with the NAME in huge white capitals and the life years (e.g. 'ROCKEFELLER 1839-1937'), plus one "
+                        "1-2 word tag in a second box ('RICHEST EVER?', 'BLOODY?'); bold, high contrast"),
+        "subscribe": "If you like the whole story, start to finish, subscribe to The Full Arc.",
+        "already_made": ["The ENTIRE History of Rockefeller", "The ENTIRE History of Warren Buffett",
+                         "The ENTIRE History of the American Mafia", "The ENTIRE History of Money"],
+    },
 }
 
 import os as _os

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "dimeline (Hindi) or vault (English)"
+        description: "dimeline (Hindi), vault (English) or fullarc (The Full Arc, English)"
         required: true
         default: dimeline
       topic:
@@ -58,6 +58,7 @@ jobs:
       DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
       FAL_KEY: ${{ secrets.FAL_KEY }}
       HINDI_VOICE_ID: ${{ vars.HINDI_VOICE_ID }}
+      FULLARC_VOICE_ID: ${{ vars.FULLARC_VOICE_ID }}
       KLING_CLIPS: ${{ inputs.kling_clips }}
       TEST_MINUTES: ${{ inputs.test_minutes }}
       USAGE_FILE: ${{ github.workspace }}/work/usage.jsonl
