@@ -474,9 +474,13 @@ def gemini_tts(text, voice="Charon", style="", path=None):
     body = {"contents": [{"role": "user", "parts": [{"text": (style + "\n\n" if style else "") + text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
-    for attempt in range(4):
-        r = http("POST", f"{GEMINI}/{TTS_MODEL}:generateContent", _gkey(), body, timeout=300)
-        _track("gemini-tts", TTS_MODEL, r)
+    for attempt in range(6):
+        # a line the pro model refuses (finishReason OTHER) usually works on the flash model, without the style note
+        model = TTS_MODEL if attempt < 2 else "gemini-2.5-flash-preview-tts"
+        if attempt == 4:
+            body["contents"][0]["parts"][0]["text"] = text
+        r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=300)
+        _track("gemini-tts", model, r)
         try:
             part = r["candidates"][0]["content"]["parts"][0]
             d = part.get("inlineData") or part.get("inline_data")

@@ -338,8 +338,9 @@ def quality_gate():
         problems.append(f"audio {ad:.0f}s and video {vd:.0f}s lengths differ")
     if vd < narr - 2:
         problems.append("video shorter than narration")
-    if narr < 25 * 60 and not test:
-        problems.append(f"only {narr / 60:.1f} minutes long (target 30-45)")
+    floor = 0.75 * CH.get("minutes", 40)
+    if narr < floor * 60 and not test:
+        problems.append(f"only {narr / 60:.1f} minutes long (target about {CH.get('minutes', 40)})")
     # a few seconds of a dark night scene is fine; a real black gap (missing picture) lasts 4s or more
     r = subprocess.run(["ffmpeg", "-v", "info", "-i", v, "-vf", "fps=2,blackdetect=d=4:pic_th=0.97", "-an",
                         "-f", "null", "-"], capture_output=True, text=True)
