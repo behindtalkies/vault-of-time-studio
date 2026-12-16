@@ -33,6 +33,10 @@ on:
         description: "yes = keep script and pictures, record the voice again, replace the video in Drive (needs id)"
         required: false
         default: ""
+      extra:
+        description: "yes = an extra video for the buffer (does not skip because today's video exists)"
+        required: false
+        default: ""
   workflow_call:
     inputs:
       channel: {type: string, required: true}
@@ -42,6 +46,7 @@ on:
       test_minutes: {type: string, required: false, default: ""}
       backup: {type: string, required: false, default: ""}
       redo_voice: {type: string, required: false, default: ""}
+      extra: {type: string, required: false, default: ""}
 
 concurrency:
   group: episode-${{ inputs.channel }}-${{ inputs.slug || 'daily' }}
@@ -86,7 +91,7 @@ jobs:
         id: id
         run: |
           s="${{ inputs.slug }}"
-          [ -n "$s" ] || s="${{ inputs.channel }}-${{ inputs.backup != '' && 'backup-' || '' }}$(TZ=Asia/Kolkata date -d '6 hours ago' +%Y-%m-%d)"
+          [ -n "$s" ] || s="${{ inputs.channel }}-${{ inputs.backup != '' && 'backup-' || '' }}${{ inputs.extra != '' && 'extra-' || '' }}$(TZ=Asia/Kolkata date -d '6 hours ago' +%Y-%m-%d)"
           echo "slug=$s" >> "$GITHUB_OUTPUT"
           d=$(echo "$s" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}$' || true)
           [ -n "$d" ] && echo "EP_DAY=$d" >> "$GITHUB_ENV" || true
@@ -114,7 +119,7 @@ jobs:
           echo "voice cleared; script, pictures and clips kept"
       - name: Already delivered today?
         id: ready
-        if: inputs.test_minutes == '' && inputs.backup == '' && inputs.redo_voice == ''
+        if: inputs.test_minutes == '' && inputs.backup == '' && inputs.redo_voice == '' && inputs.extra == ''
         working-directory: pipeline
         run: |
           r=$(/usr/bin/python3 - <<'PY2'

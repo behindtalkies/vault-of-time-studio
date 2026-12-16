@@ -14,7 +14,7 @@ import time
 import urllib.parse
 
 import lib
-from channels import CHANNELS, COMMON_RULES
+from channels import BANNED_PHRASES, CHANNELS, COMMON_RULES
 from lib import log
 
 CH_KEY = sys.argv[1]
@@ -103,15 +103,23 @@ The most-viewed long videos on this topic right now:
 {comp_txt or '(none found)'}
 
 Plan the episode to beat them. Find an angle that is more specific, more surprising and more emotional than theirs while staying 100% factual.
+The angle and title must NOT repeat the framing of any video listed above: viewers must see a clearly different promise.
 Return JSON:
 {{"topic": "...", "angle": "one sentence: the specific promise of this video",
  "title": "best title ({CH['title_rules']})", "title_alternatives": ["...", "..."],
  "thumbnail_scene": "English description of the thumbnail image (no text in it): {CH['thumb_rules']}",
  "thumbnail_words": ["2-4 huge words for the thumbnail in {CH['language']}", "the word to colour yellow"],
  "hook_idea": "the cinematic opening scene or broken belief for the first 30 seconds",
- "chapter_questions": ["exactly {CH['chapters']} chapter titles {'(2-5 word titles in time order, e.g. The Oil Boy, The Octopus)' if CH_KEY == 'fullarc' else 'written as gripping questions'} in {CH['language']}"],
+ "minutes": "whole number between {round(CH['minutes'] * 0.8)} and {round(CH['minutes'] * 1.15)}: how long this story deserves (rich stories longer, thin ones shorter)",
+ "distinctive_facts": ["4-6 specific, surprising facts about this topic that typical videos leave out: each with a name, date, number, document or place; they will be verified in research"],
+ "chapter_questions": ["{('exactly ' + str(CH['chapters'])) if os.environ.get('TEST_MINUTES') else ('between ' + str(max(4, CH['chapters'] - 2)) + ' and ' + str(CH['chapters'] + 1))} chapter titles (as many as the story naturally needs) {'(2-5 word titles in time order, e.g. The Oil Boy, The Octopus)' if CH_KEY == 'fullarc' else 'written as gripping questions'} in {CH['language']}"],
  "research_questions": ["12-18 specific factual questions the research must answer"]}}"""
     brief = lib.gemini(prompt, json_out=True, temperature=0.9)
+    try:
+        m = float(brief.get("minutes") or CH["minutes"])
+    except (TypeError, ValueError):
+        m = CH["minutes"]
+    brief["minutes"] = max(CH["minutes"] * 0.8, min(CH["minutes"] * 1.15, m))
     brief["competitors"] = comp
     save("brief.json", brief)
     return brief
@@ -121,7 +129,8 @@ Return JSON:
 @stage("research.json")
 def research():
     b = load("brief.json")
-    qs = b["research_questions"]
+    qs = list(b["research_questions"]) + [f"Verify with a specific source (document, book, newspaper, court or company record): {f}"
+                                          for f in b.get("distinctive_facts", [])]
     notes, sources = [], []
     groups = [qs[i:i + 4] for i in range(0, len(qs), 4)]
     for g in groups:
@@ -151,7 +160,9 @@ def words(t):
 @stage("script_draft.json")
 def write_script():
     b, r = load("brief.json"), load("research.json")
-    total = CH["minutes"] * CH["wpm"]
+    mins = CH["minutes"] if os.environ.get("TEST_MINUTES") else (b.get("minutes") or CH["minutes"])
+    total = mins * CH["wpm"]
+    facts = "\n".join(f"- {f}" for f in b.get("distinctive_facts", []))
     n = len(b["chapter_questions"])
     per = int((total - 180) / n)
     system = (f"You write scripts for the YouTube documentary channel {CH['name']}. Language and style: {CH['style']}\n"
@@ -195,6 +206,8 @@ Now write chapter {i + 1}: "{q}" - about {per} words ({CH['language']}).
 - Open with a question or a small scene, build tension, reveal facts step by step.
 - End with an open loop that makes the viewer need the next chapter (except the final chapter).
 - Use only facts from the research notes. Mark nothing as certain that the notes call uncertain.
+- Weave in any of these distinctive facts that belong to this chapter AND that the research notes confirm (skip any the notes do not confirm):
+{facts}
 - Continue naturally from the previous text (do not repeat it): "...{prev_tail}"
 {extra}
 Research notes:
@@ -240,6 +253,22 @@ def fact_check():
         o = check(c["title"], c["text"])
         c["text"] = o["text"].strip()
         log_changes += o.get("changes", [])
+    # remove generic AI phrasing so the narration sounds like this channel, not like every AI channel
+    def clean(text):
+        sents = SENT.split(text)
+        out = []
+        for x in sents:
+            if any(bp in x.lower() for bp in BANNED_PHRASES):
+                y = lib.gemini(f"Rewrite this one sentence in {CH['language']} so it says the same thing with concrete, plain "
+                               f"words and none of these phrases: {', '.join(BANNED_PHRASES)}. Style: {CH['style']}\n\n{x}\n\n"
+                               "Return only the sentence.", model=lib.FAST_MODEL, temperature=0.5).strip()
+                log("rewrote generic phrase:", x[:70], "->", y[:70])
+                x = y or x
+            out.append(x)
+        return " ".join(out)
+    s["hook"] = clean(s["hook"])
+    for c in s["chapters"]:
+        c["text"] = clean(c["text"])
     s["factcheck_changes"] = log_changes
     s["total_words"] = words(s["hook"]) + sum(words(c["text"]) for c in s["chapters"])
     save("script.json", s)
@@ -314,9 +343,12 @@ Vary shot types (wide establishing, medium, close-up detail, aerial, people at w
 artifacts, maps-like aerial views). Keep characters and places consistent across beats. No text in images. No real living people.
 Mark "kling": true only for the 1-2 most dramatic beats in this section that truly need real motion (construction, crowds, fire,
 water, storms, battles at a distance). Optionally add "stamp": a short place/year caption in {CH['language']} when the place or era changes.
-When the line is about a real monument, site, artifact, inscription or landscape that exists today and a real photograph
-would show it best, add "photo": a short English Wikimedia Commons search query (e.g. "Kailasa temple Ellora"); use this
-for up to a third of the beats, never for reconstructed scenes of people in the past.
+When a real photograph would show the line best, add "photo": a short English Wikimedia Commons search query. Use it for
+(a) real monuments, sites, artifacts, inscriptions and landscapes that exist today (e.g. "Kailasa temple Ellora"), and
+(b) for events after about 1850: genuine period photographs of the actual people, places, newspapers and documents
+(e.g. "Al Capone 1930 photograph", "Chicago Tribune 1929 front page", "Henry Ford Model T factory 1913").
+Real archival material makes the film feel authentic: use it for up to 40% of the beats where it exists, never for
+reconstructed scenes of people before photography.
 Return JSON {{"beats": [{{"n": 1, "prompt": "...", "kling": false, "motion": "short camera move for Kling if kling", "stamp": "", "photo": ""}}]}}
 with exactly {len(beats)} items.
 
@@ -715,8 +747,16 @@ def clips():
 def music():
     t = load("timing.json")
     try:
-        prompt = ("Cinematic documentary underscore, slow and mysterious, low strings and soft piano, subtle tension, "
-                  "no vocals, no drums at the start" + (", light Indian instrumentation (bansuri, santoor)" if CH_KEY == "dimeline" else ""))
+        b = load("brief.json")
+        # a different score for every film, matched to its era, place and mood (never one recurring track)
+        prompt = lib.gemini(f"""Write a one-sentence prompt for an instrumental documentary underscore for the film
+"{b['title']}" (angle: {b['angle']}). Choose instruments, tempo and mood that fit its era, place and emotional arc
+(for example 1920s Chicago jazz-noir, Mughal-era sitar and tabla, cold-war synth tension, ancient Mesopotamian drones).
+It must sit quietly under narration: no vocals, no lyrics, no sudden loud hits. Return only the prompt.""",
+                            model=lib.FAST_MODEL, temperature=1.0).strip().strip('"')[:450]
+        if not prompt:
+            raise ValueError("no music prompt")
+        log("music prompt:", prompt)
         data = lib.http("POST", f"{lib.XI}/music?output_format=mp3_44100_128",
                         {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]},
                         {"prompt": prompt, "music_length_ms": 180000}, timeout=600, raw=True, tries=2)

@@ -6,7 +6,7 @@ import drive
 now = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30) - datetime.timedelta(hours=6)
 day = now.strftime("%Y-%m-%d")
 # channels that do not make a video every day: weekday numbers (Mon=0) on which they do
-DAYS = {"dimeline": {2, 5}}  # Wednesday and Saturday
+DAYS = {"dimeline": {2, 5}, "kundli": {6, 1, 3}, "fullarc": {6, 1, 3, 5}, "vault": {0, 2, 4}}
 d = drive.Drive()
 tree = d.ensure_tree()
 out = []

@@ -1,0 +1,35 @@
+name: Top up buffer
+
+# 01:30 India time: if any channel has less than one week of READY videos waiting,
+# make one extra video for the channel that is shortest. Keeps a one-week buffer without manual work.
+on:
+  schedule:
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      channel: ${{ steps.c.outputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        working-directory: pipeline
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: python3 check_buffer.py
+  make:
+    needs: check
+    if: needs.check.outputs.channel != 'none' && needs.check.outputs.channel != ''
+    uses: ./.github/workflows/episode.yml
+    with:
+      channel: ${{ needs.check.outputs.channel }}
+      topic: auto
+      extra: "yes"
+    secrets: inherit

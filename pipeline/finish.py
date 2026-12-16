@@ -288,7 +288,13 @@ Return JSON {{"description_intro": "{'one paragraph in that style' if CH.get('de
         icon = meta.get("icon") or b.get("topic") or ""
         series_line = f"The ENTIRE History of {icon} in {mins} Minutes.\n\n"
         b["title_alternatives"].append(f"The ENTIRE History of {icon} in {mins} Minutes")
-    text = f"""TITLE
+    text = f"""BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
 {b['title']}
 
 THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)

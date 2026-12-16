@@ -5,7 +5,20 @@ COMMON_RULES = """
 - Myths are told as myths ("the legend says"); disputed ideas are labelled as disputed, and the script says what most historians think.
 - No communal, caste or religious-dispute framing. No insults to any community or faith.
 - No real living people. No graphic violence.
+- Sound like this channel's own narrator, never like generic AI writing. Never use these phrases or close variants:
+  "little did they know", "in the annals of history", "a tale of", "tapestry", "delve", "testament to",
+  "shrouded in mystery", "the rest is history", "buckle up", "stood the test of time", "it is worth noting",
+  "in a world where", "but here's the thing", "let that sink in", "unravel", "embark on a journey",
+  "a story of ambition and betrayal", "nothing would ever be the same", "changed the course of history forever".
+- Prefer concrete detail over adjectives: a named person, a date, a number, an object, a document, a place.
+- Vary sentence length and rhythm; never open two chapters the same way.
 """
+
+# phrases scanned for after writing; any hit is rewritten
+BANNED_PHRASES = ["little did they know", "in the annals", "a tale of", "tapestry", "delve", "testament to",
+                  "shrouded in mystery", "the rest is history", "buckle up", "stood the test of time",
+                  "it is worth noting", "in a world where", "here's the thing", "let that sink in", "unravel",
+                  "embark on", "nothing would ever be the same", "changed the course of history forever"]
 
 CHANNELS = {
     "dimeline": {
