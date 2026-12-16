@@ -116,6 +116,17 @@ def score(st, fresh, first_mover_day):
     return round(demand - saturation + (1.0 if fresh and first_mover_day else 0), 2)
 
 
+def strong_enough(notes):
+    """Re-checks a bank row against today's bar: at least 4 videos over this channel's big-view mark."""
+    import re
+    m = re.search(r"top video ([\d,]+) views, (\d+) videos over ([\d,]+)", notes)
+    if not m:
+        return True  # hand-researched rows (seed list) were checked by hand
+    top, n, mark = int(m.group(1).replace(",", "")), int(m.group(2)), int(m.group(3).replace(",", ""))
+    # a row checked with a lower mark needs proportionally more big videos and a strong top video
+    return n >= 4 and mark >= CH["big_views"] or (n >= 8 and top >= 3 * CH["big_views"])
+
+
 def main():
     d = drive.Drive()
     state = d.read_json("pipeline_state.json") or {}
@@ -136,7 +147,11 @@ def main():
         ch = (row.get("Channel") or "").strip()
         t = (row.get("Topic") or "").strip()
         if t and channel_of(ch) == CH_KEY and t not in done:
-            if (row.get("Notes") or "").lower().startswith("verified"):
+            notes = row.get("Notes") or ""
+            if notes.lower().startswith("verified") and not strong_enough(notes):
+                log("skipping weak verified topic (below the current demand bar):", t, "|", notes[:90])
+                continue
+            if notes.lower().startswith("verified"):
                 # already demand-checked by the weekly topic bank: no YouTube search needed
                 pick = {"topic": t, "source": "topic bank", "request": t, "why": row.get("Notes")}
                 json.dump(pick, open(os.path.join(WORK, "topic_pick.json"), "w"), ensure_ascii=False, indent=1)
