@@ -1,0 +1,64 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+How a Farmer Built a $199B Dictatorship | Henry Ford
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. SPY ON EVERYONE
+2. $5 WITH STRINGS
+3. THE REAL DICTATOR
+4. HE OWNED THEM
+5. TOTAL CONTROL
+6. WHO OWNS YOU?
+
+ALTERNATIVE TITLES
+The Billionaire Who Owned His Workers | Henry Ford
+Why America Feared Henry Ford
+The ENTIRE History of Model T car in 4 Minutes
+
+DESCRIPTION
+The ENTIRE History of Model T car in 4 Minutes.
+
+Detroit, 1914: Henry Ford offered his factory workers five dollars a day—double the going rate—on the single condition that 200 armed corporate investigators could search their bedrooms, interview their neighbors, and inspect their bank books at will. How did a Michigan farm boy turn the world's most revolutionary automobile company into a ruthless, 199-billion-dollar private dictatorship? From the first crude quadricycle bolted together in a backyard shed and the grueling perfection of the moving assembly line, to the terror of the Ford Sociological Department, the brutal violence of the Service Department's factory enforcers, and the tragic collapse of his rubber utopia in the Amazon jungle. The assembly line didn't just build cars—it built a cage.
+
+0:00 Cold Open
+0:56 Chapter 1: Chapter 1: The Tinkerer
+2:54 Chapter 2: Chapter 2: The Dictator
+
+Sources:
+- wikipedia.org
+- useoria.com
+- pittsburghquarterly.com
+- spartacus-educational.com
+- newworldencyclopedia.org
+- learnodo-newtonic.com
+- quora.com
+- quora.com
+- wordpress.com
+- wordpress.com
+- scribd.com
+- eponym.ru
+- scribd.com
+- yourleadershipmap.com
+- thehenryford.org
+
+PLAYLIST
+The ENTIRE History
+
+TAGS
+Henry Ford documentary, Henry Ford dark history, Model T Ford history, Ford Motor Company documentary, Henry Ford dictatorship, Ford Sociological Department, Ford 5 dollar day, Harry Bennett Ford, Battle of the Overpass, Fordlandia documentary, American industrial history, Gilded Age tycoons, corporate surveillance history, labor history documentary, Henry Ford biography
+
+PINNED COMMENT
+Would you have agreed to let Ford's corporate investigators inspect your bedroom and control your personal life for double your current salary?
+
+PHOTO CREDITS (paste into description)
+- Ford assembly line - 1913.jpg by Unknown authorUnknown author, Public domain (Wikimedia Commons)
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (English)
+- Language: English
