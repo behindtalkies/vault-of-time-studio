@@ -146,7 +146,10 @@ CHANNELS = {
                   "the economics of owning a business (petrol pump, bus, dhaba), car and bike brands in India"),
         "image_style": ("photorealistic cinematic documentary still set in India, accurate products, places and era, "
                         "natural light, rich colour, no text, no watermark, no real company logos"),
-        "title_rules": ("an English hook (words people search, brand or person name exactly as typed in "
+        "title_rules": ("LEGAL: for any living person or existing company never state crime as fact - no 'scam', 'fraud', "
+                        "'scammed', 'chor', 'loot' unless a court has convicted them; use 'downfall', 'crash', 'default', "
+                        "'collapse', 'accused of', 'how ... lost everything'. "
+                        "an English hook (words people search, brand or person name exactly as typed in "
                         "English, brand in CAPITALS when it helps) + ' | ' + a short Hindi phrase in Devanagari, "
                         "under 70 characters, e.g. 'How Harshad Mehta Fooled India's Banks | 1992 Scam की असली "
                         "कहानी', 'Why BIG BAZAAR Died | किशोर बियानी की पूरी कहानी'. No other suffix."),
@@ -154,7 +157,7 @@ CHANNELS = {
                               "video answers; then one line of English search keywords (names, brand, 'business case "
                               "study', 'explained in Hindi')."),
         "thumb_lang": "English (2-4 words, capitals, ideally a big ₹ number, e.g. '₹4,000 CRORE SCAM', 'HE FOOLED RBI')",
-        "thumb_rules": ("dark cinematic look, cold blue vs hot red: dark teal/navy night background with fog; the founder or "
+        "thumb_rules": ("never words like SCAM/FRAUD/CRIME about a living person or existing company unless convicted; dark cinematic look, cold blue vs hot red: dark teal/navy night background with fog; the founder or "
                         "key person in high-contrast black-and-white with an electric-blue rim glow; the product, brand "
                         "building or money as ONE glowing neon-red symbolic object doing the hook (a car cracking in half, "
                         "a receipt stamped FAKE, a crashing chart); company building/logo dark with a soft glow; crowd as "
