@@ -1,0 +1,27 @@
+name: Remake videos
+
+# Makes a finished video again from scratch on the same topic (when its saved work is gone),
+# then replaces the earlier version in Drive. One after another.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kundli:
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: kundli, slug: kundli-2026-12-15, redo_voice: "yes", topic: "How KINGFISHER Airlines Crashed: विजय माल्या की पूरी कहानी"}
+  fullarc:
+    needs: kundli
+    if: always()
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: fullarc, slug: fullarc-2026-12-15, redo_voice: "yes", topic: "Pablo Escobar"}
+  dimeline:
+    needs: fullarc
+    if: always()
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: dimeline, slug: dimeline-2026-12-15, redo_voice: "yes", topic: "कुलधरा रातों-रात खाली क्यों हुआ"}

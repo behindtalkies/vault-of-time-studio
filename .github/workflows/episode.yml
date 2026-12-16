@@ -109,7 +109,7 @@ jobs:
       - name: Clear old voice (redo voice only)
         if: inputs.redo_voice != ''
         run: |
-          test -f work/plan.json || { echo "no saved script for this id - nothing to redo"; exit 1; }
+          if [ ! -f work/plan.json ]; then echo "no saved work for this id - making the whole video again"; exit 0; fi
           rm -rf work/audio work/timing.json work/narration.mp3 work/video.mp4 work/video_only.mp4 work/captions.srt
           echo "voice cleared; script, pictures and clips kept"
       - name: Already delivered today?
