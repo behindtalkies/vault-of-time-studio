@@ -90,6 +90,18 @@ def check_deepinfra():
     report("DeepInfra (FLUX images)", st == 200, "test image made" if st == 200 else f"HTTP {st}: {short_err(body)}")
 
 
+def check_abhibots():
+    if not os.environ.get("ABHIBOTS_API_KEY"):
+        return report("AbhiBots voice", False, "ABHIBOTS_API_KEY not added")
+    import lib
+    try:
+        lib.abhi_tts("This is a short voice test.", "nPczCjzI2devNBz1zQrb", "/tmp/abhi_test.mp3")
+        ok = os.path.getsize("/tmp/abhi_test.mp3") > 5000
+        report("AbhiBots voice", ok, "test line voiced" if ok else "empty audio")
+    except Exception as e:  # noqa: BLE001
+        report("AbhiBots voice", False, str(e)[:200])
+
+
 def check_cloudflare():
     acc, tok = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
     if not (acc and tok):
@@ -185,7 +197,7 @@ def main():
     missing = [k for k in REQUIRED if not os.environ.get(k)]
     for k in missing:
         report(k, False, "secret missing or empty")
-    for fn in (check_gemini, check_gemini_billing, check_deepinfra, check_cloudflare, check_elevenlabs, check_youtube, check_drive, check_kling, check_anthropic):
+    for fn in (check_gemini, check_gemini_billing, check_deepinfra, check_cloudflare, check_abhibots, check_elevenlabs, check_youtube, check_drive, check_kling, check_anthropic):
         try:
             fn()
         except Exception as e:  # noqa: BLE001
