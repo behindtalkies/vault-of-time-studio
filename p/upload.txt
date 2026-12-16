@@ -1,0 +1,55 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+7 Engineering Feats That Built The Pyramids | Documentary
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. NOT ALIENS.
+2. 7 HIDDEN FEATS
+3. HOW THEY BUILT IT?
+4. THE REAL BLUEPRINTS
+5. NO SLAVES.
+6. THE LOST LOGBOOK
+
+ALTERNATIVE TITLES
+The Secret Supply Chain That Built The Great Pyramid | Documentary
+How The Great Pyramid Was Actually Built | Documentary
+
+DESCRIPTION
+Forget lost technology or alien architects—the true secret to building the Great Pyramid was uncovered inside a hidden Red Sea cave. Discover the newly revealed ancient supply chain, engineered waterways, and logistical masterstrokes that made the impossible a reality 4,500 years ago.
+
+0:00 Intro
+1:08 How Did They Move 80-Ton Stones Across 500 Miles of Desert?
+2:04 What Was the Secret Water Network Hidden Beneath Giza?
+
+Sources:
+- wikipedia.org
+- reddit.com
+- amusingplanet.com
+- printables.com
+- historyofinformation.com
+- thehistoryblog.com
+- factsanddetails.com
+- livescience.com
+- hypotheses.org
+- cheops-pyramide.ch
+- wikipedia.org
+- nauticalarch.org
+- deluxetravelegypt.com
+- pnas.org
+- wsvn.com
+
+TAGS
+great pyramid of giza, how pyramids were built, ancient egyptian engineering, diary of merer, pyramid supply chain, egyptian archaeology documentary, khufu pyramid logistics, giza plateau secrets, nile river canals egypt, ancient engineering feats, egypt history documentary, wadi al jarf papyri, ancient egyptian architecture, pyramid construction methods, lost wonders of egypt
+
+PINNED COMMENT
+Which of these 7 engineering feats impressed you the most: the inland harbor canals or the sheer organization of the 4,500-year-old logistical logbook?
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (English)
+- Language: English
