@@ -408,6 +408,39 @@ def cost_report():
     return google * USD_INR
 
 
+def _status(d, day, result, title, notes=""):
+    """One line in the Drive 'Pipeline Status' sheet so anyone can see on a phone what happened."""
+    try:
+        t = json.load(open(P("timing.json"))) if os.path.exists(P("timing.json")) else {}
+        eng = t.get("engine") or ""
+        if not eng and os.path.exists(os.environ.get("USAGE_FILE") or P("usage.jsonl")):
+            eng = "gemini" if "gemini-tts" in open(os.environ.get("USAGE_FILE") or P("usage.jsonl")).read() else ""
+        voice = {"abhibots": "ElevenLabs (AbhiBots)", "elevenlabs": "ElevenLabs (own key)",
+                 "gemini": "Google voice (fallback - lower quality)"}.get(eng, eng or "-")
+        music = "yes" if os.path.exists(P("music.mp3")) else "NO - narration only"
+        mins = ""
+        if os.path.exists(P("video.mp4")):
+            import subprocess
+            mins = f"{float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', P('video.mp4')], capture_output=True, text=True).stdout or 0) / 60:.1f}"
+        cost = ""
+        try:
+            cost = f"{cost_report() or 0:.0f}"
+        except Exception:  # noqa: BLE001
+            pass
+        warn = []
+        if eng == "gemini":
+            warn.append("voice fell back to Google - check AbhiBots/ElevenLabs credits")
+        if music.startswith("NO"):
+            warn.append("no background music - check ElevenLabs credits")
+        now = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
+        drive.status_log(d, {"Video date": f"{day:%Y-%m-%d}", "Channel": CH["name"], "Result": result,
+                             "Title": title, "Minutes": mins, "Voice": voice, "Music": music, "Cost Rs": cost,
+                             "Notes": "; ".join([x for x in [notes] + warn if x]),
+                             "Finished (IST)": f"{now:%d %b %H:%M}"})
+    except Exception as e:  # noqa: BLE001
+        log("status sheet not updated:", e)
+
+
 def deliver(failed_reason=None):
     """Only finished, checked full-length videos land in the channel folder, named 'READY - date - title'.
     Tests and failures go to the '_Not ready - ignore' subfolder so the team never sees them."""
@@ -432,12 +465,14 @@ def deliver(failed_reason=None):
         name = ("TEST - " if is_test and not failed_reason else "FAILED - ") + base
         folder = d.folder(name, parked)
         if failed_reason:
+            os.makedirs(os.path.dirname(P("FAILED.txt")) or ".", exist_ok=True)
             p = P("FAILED.txt")
             open(p, "w").write(f"This video could not be finished.\n\nReason: {failed_reason}\n\n"
                                "The pipeline resumes from the last finished step on the next run.\n")
             d.upload(p, folder, "reason.txt", "text/plain")
             with open(P("drive_failed_folders.txt"), "a") as f:
                 f.write(folder + "\n")
+            _status(d, day, "FAILED", title, failed_reason[:300])
             return
     else:
         old = d.find(final, parent)
@@ -481,6 +516,7 @@ def deliver(failed_reason=None):
             except Exception as e:  # noqa: BLE001
                 log("could not clear old failure folder:", e)
     log("delivered to Drive:", final)
+    _status(d, day, "BACKUP ready" if is_backup else ("READY (replaced older version)" if os.environ.get("REDO_VOICE") else "READY"), title)
     # remember the topic so it is never repeated
     try:
         st = d.read_json("pipeline_state.json") or {}

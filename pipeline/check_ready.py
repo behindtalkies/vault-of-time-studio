@@ -15,5 +15,16 @@ for key in drive.CHANNEL_FOLDERS:
     ready = any(n.startswith(f"READY - {day}") for n in names) or (key in DAYS and now.weekday() not in DAYS[key])
     print(key, day, "ready" if ready else "MISSING")
     out.append(f"{key}={'false' if ready else 'true'}")
+# note every missing video in the status sheet so it is visible on a phone
+names_by_key = {"dimeline": "Dimeline", "vault": "Vault of Time", "fullarc": "The Full Arc", "kundli": "Crore Story"}
+for o in out:
+    k, v = o.split("=")
+    if v == "true":
+        try:
+            drive.status_log(d, {"Video date": day, "Channel": names_by_key.get(k, k), "Result": "MISSING at 3:30 am",
+                                 "Notes": "no READY video found - rescue run started automatically",
+                                 "Finished (IST)": (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d %b %H:%M")})
+        except Exception as e:  # noqa: BLE001
+            print("status sheet not updated:", e)
 with open(os.environ.get("GITHUB_OUTPUT", "/dev/null"), "a") as f:
     f.write("\n".join(out) + "\n")

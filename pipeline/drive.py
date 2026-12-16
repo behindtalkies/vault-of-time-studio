@@ -203,3 +203,53 @@ class Drive:
         import io
         rows = list(_csv.DictReader(io.StringIO(text)))
         return [r for r in rows if not (r.get("Topic") or "").startswith("(example)")]
+
+
+STATUS_SHEET = "Pipeline Status"
+STATUS_FIELDS = ["Video date", "Channel", "Result", "Title", "Minutes", "Voice", "Music", "Cost Rs", "Notes", "Finished (IST)"]
+
+
+def _status_csv(rows):
+    import csv as _csv
+    import io
+    buf = io.StringIO()
+    w = _csv.DictWriter(buf, fieldnames=STATUS_FIELDS, extrasaction="ignore")
+    w.writeheader()
+    for r in rows:
+        w.writerow(r)
+    return buf.getvalue().encode()
+
+
+def status_log(d, row):
+    """Adds one line (newest first) to the 'Pipeline Status' sheet in the root folder, creating it if needed."""
+    import csv as _csv
+    import io
+    root = d._root()
+    q = (f"trashed=false and name='{STATUS_SHEET}' and mimeType='application/vnd.google-apps.spreadsheet' "
+         f"and '{root}' in parents")
+    url = "https://www.googleapis.com/drive/v3/files?" + urllib.parse.urlencode({"q": q, "fields": "files(id)"})
+    files = d._req("GET", url).get("files", [])
+    rows = []
+    if files:
+        fid = files[0]["id"]
+        req = urllib.request.Request(f"https://www.googleapis.com/drive/v3/files/{fid}/export?mimeType=text/csv",
+                                     headers={"Authorization": f"Bearer {d.token()}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            rows = list(_csv.DictReader(io.StringIO(r.read().decode("utf-8"))))
+    rows = [row] + rows[:499]
+    data = _status_csv(rows)
+    if files:
+        req = urllib.request.Request(f"https://www.googleapis.com/upload/drive/v3/files/{files[0]['id']}?uploadType=media",
+                                     data=data, method="PATCH",
+                                     headers={"Authorization": f"Bearer {d.token()}", "Content-Type": "text/csv"})
+    else:
+        boundary = "xxBOUNDARYxx"
+        meta = json.dumps({"name": STATUS_SHEET, "parents": [root],
+                           "mimeType": "application/vnd.google-apps.spreadsheet"})
+        body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n"
+                f"--{boundary}\r\nContent-Type: text/csv\r\n\r\n").encode() + data + f"\r\n--{boundary}--".encode()
+        req = urllib.request.Request("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
+                                     data=body, method="POST",
+                                     headers={"Authorization": f"Bearer {d.token()}",
+                                              "Content-Type": f"multipart/related; boundary={boundary}"})
+    urllib.request.urlopen(req, timeout=60).read()
