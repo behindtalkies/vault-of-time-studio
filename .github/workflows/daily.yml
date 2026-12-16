@@ -7,7 +7,7 @@ on:
   schedule:
     - cron: "15 14 * * *"   # 19:45 IST - Crore Story
     - cron: "15 15 * * *"   # 20:45 IST - The Full Arc
-    - cron: "15 16 * * *"   # 21:45 IST - Hindi
+    - cron: "15 16 * * 3,6"   # 21:45 IST - Hindi (Dimeline), Wednesday and Saturday only
     - cron: "15 17 * * *"   # 22:45 IST - English
   workflow_dispatch:
 
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   hindi:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '15 16 * * *'
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '15 16 * * 3,6'
     uses: ./.github/workflows/episode.yml
     with:
       channel: dimeline
