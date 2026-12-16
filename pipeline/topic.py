@@ -107,7 +107,8 @@ def channel_titles():
 
 def score(st, fresh, first_mover_day):
     """Demand first. A topic must already pull views on YouTube, unless it is a first-mover day."""
-    if st["big"] < 2 and not (fresh and first_mover_day):
+    # proven demand means several videos with big views, not one or two lucky hits
+    if st["big"] < 4 and not (fresh and first_mover_day):
         return -1.0  # not proven: nobody has got good views on this subject
     demand = (math.log10(max(st["top"], 1000)) + 0.5 * math.log10(max(st["median"], 1000)) + 0.4 * min(st["big"], 6)
               + 0.6 * math.log10(max(st.get("views_per_day", 0), 10)))  # demand that is alive right now
