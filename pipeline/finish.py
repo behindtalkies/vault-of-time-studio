@@ -422,6 +422,8 @@ def deliver(failed_reason=None):
     safe = "".join(c for c in title if unicodedata.category(c)[0] in "LMN" or c in " ._-")
     safe = re.sub(r"\s+", " ", safe)[:90].strip()
     day = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30) - datetime.timedelta(hours=6)
+    if os.environ.get("EP_DAY"):
+        day = datetime.datetime.strptime(os.environ["EP_DAY"], "%Y-%m-%d")
     is_backup = bool(os.environ.get("BACKUP"))
     base = safe if is_backup else f"{day:%Y-%m-%d} - {safe}"
     final = ("BACKUP - " if is_backup else "READY - ") + base
@@ -438,7 +440,13 @@ def deliver(failed_reason=None):
                 f.write(folder + "\n")
             return
     else:
-        if d.find(final, parent):
+        old = d.find(final, parent)
+        to_trash = []
+        if os.environ.get("REDO_VOICE"):
+            # the title may come out slightly different, so replace that day's (or the backup's) earlier folder by prefix
+            pre = "BACKUP - " if is_backup else f"READY - {day:%Y-%m-%d} - "
+            to_trash = [f for f in d.list_folders(parent) if f["name"].startswith(pre)]
+        elif old:
             log("already delivered today, skipping duplicate upload")
             return
         # upload under a temporary name; only rename to READY once every file is in
@@ -460,6 +468,10 @@ def deliver(failed_reason=None):
         log("test delivered to Drive:", NOT_READY, "/", "TEST - " + base)
         return
     d.rename(folder, final)
+    for f in to_trash:
+        if f["id"] != folder:
+            d._req("PATCH", f"https://www.googleapis.com/drive/v3/files/{f['id']}", {"trashed": True})
+            log("replaced the earlier version:", f["name"])
     d.move(folder, parent, parked)
     # earlier failure notes for this same video are no longer needed
     if os.path.exists(P("drive_failed_folders.txt")):

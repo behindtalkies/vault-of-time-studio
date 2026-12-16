@@ -1,0 +1,45 @@
+name: Redo voice
+
+# Records the voice again for finished videos (keeps script, pictures and clips),
+# re-renders them and replaces the earlier version in Drive. One after another.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kundli:
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: kundli, slug: kundli-2026-12-15, redo_voice: "yes"}
+  fullarc:
+    needs: kundli
+    if: always()
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: fullarc, slug: fullarc-2026-12-15, redo_voice: "yes"}
+  dimeline:
+    needs: fullarc
+    if: always()
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: dimeline, slug: dimeline-2026-12-15, redo_voice: "yes"}
+  vault:
+    needs: dimeline
+    if: always()
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: vault, slug: vault-2026-12-15, redo_voice: "yes"}
+  dimeline_backup:
+    needs: vault
+    if: always()
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: dimeline, slug: dimeline-backup-2026-12-14, backup: "yes", redo_voice: "yes"}
+  vault_backup:
+    needs: dimeline_backup
+    if: always()
+    uses: ./.github/workflows/episode.yml
+    secrets: inherit
+    with: {channel: vault, slug: vault-backup-2026-12-14, backup: "yes", redo_voice: "yes"}
