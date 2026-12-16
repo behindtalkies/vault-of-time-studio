@@ -1,0 +1,64 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+7 Heaviest Stones Moved by Ancient Man: How Did They Do It? | Documentary
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. IMPOSSIBLE PHYSICS?
+2. 7 MEGA STONES
+3. HOW THEY MOVED?
+4. NOT ALIENS.
+5. 1,650 TONS
+6. THE BRUTE FORCE
+
+ALTERNATIVE TITLES
+The Heaviest Stones Ever Moved Without Machines | Documentary
+How Ancient Builders Actually Moved 1000-Ton Stones | Documentary
+
+DESCRIPTION
+Forget the myths of lost magic and acoustic levitation—the verifiable reality of moving 1,000-ton stones is infinitely more terrifying. How did ancient builders defeat unfathomable friction and gravity without modern machinery? Here is the raw physics, brutal labor, and sheer human genius behind the seven heaviest megaliths on Earth.
+
+0:00 Intro
+1:03 What Does the Djehutihotep Mural Reveal About Egyptian Friction?
+6:26 How Did the Romans Plan to Move Baalbek's 1,000-Ton Trilithon?
+12:59 Why Were the 40-Ton Olmec Heads Dragged Through Deadly Swamps?
+19:51 How Did the Inca Haul 50-Ton Porphyry Blocks Up the Andes?
+25:23 What Stopped the Ming Dynasty From Moving a 16,000-Ton Monument?
+31:10 How Did the Rapa Nui Physically 'Walk' the Colossal Moai?
+36:44 What Is the True Secret Behind Stonehenge's 150-Mile Journey?
+
+Sources:
+- nltimes.nl
+- aps.org
+- reddit.com
+- arcnl.nl
+- youtube.com
+- ancient-origins.net
+- wikipedia.org
+- youtube.com
+- uoa.gr
+- exarc.net
+- scribd.com
+- ancient-origins.net
+- medium.com
+- yale.edu
+- ancientnerds.com
+
+TAGS
+ancient megaliths, baalbek trilithon, ancient engineering, how did they build it, ancient construction methods, heaviest stones in history, megalithic architecture, ancient technology, moving giant stones, ancient physics, roman engineering, stone of the south, archaeology documentary, megaliths documentary, ancient masonry
+
+PINNED COMMENT
+Which of these feats of ancient engineering do you think demanded the greatest mastery of physics—and why?
+
+PHOTO CREDITS (paste into description)
+- MXCD 151122 San Lorenzo Colossal Head 6.jpg by Oren Rozen, CC BY-SA 4.0 (Wikimedia Commons)
+- Stonehenge, Salisbury Plain - geograph.org.uk - 4520197.jpg by Alan Hunt, CC BY-SA 2.0 (Wikimedia Commons)
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (English)
+- Language: English
