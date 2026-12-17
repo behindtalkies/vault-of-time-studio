@@ -268,7 +268,8 @@ def upload_text():
         if si == 0:
             continue
         t = int(tmap[(si, 0)]["start"])
-        name = f"Chapter {si}: {sec['title']}" if CH_KEY == "fullarc" else sec["title"]
+        clean = re.sub(r"^\s*(chapter|part|अध्याय)\s*\d+\s*[:.\-–]\s*", "", sec["title"], flags=re.I).strip()
+        name = f"Chapter {si}: {clean}" if CH_KEY == "fullarc" else clean
         chapters.append(f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d} {name}" if t >= 3600
                         else f"{t // 60}:{t % 60:02d} {name}")
     meta = lib.gemini(f"""Write YouTube upload text for the {CH['language']} documentary "{b['title']}" (angle: {b['angle']}).
@@ -276,7 +277,7 @@ Opening of the script: {s['hook'][:1200]}
 {('Description style: ' + CH['description_rules']) if CH.get('description_rules') else ''}
 Return JSON {{"description_intro": "{'one paragraph in that style' if CH.get('description_rules') else '2-3 gripping lines'} in {CH['language']} that makes people click play, no spoilers",
 "tags": ["15 search tags mixing {CH['language']} and English"],
-"pinned_comment": "one question in {CH['language']} that invites comments"{', "icon": "the icon name exactly as Americans search it"' if CH_KEY == 'fullarc' else ''}}}""", model=lib.FAST_MODEL, json_out=True)
+"pinned_comment": "one question in {CH['language']} that invites comments"{', "icon": "ONLY the full name of the person or brand this film is about, exactly as Americans search it (e.g. Pablo Escobar) - never an object, place or symbol"' if CH_KEY == 'fullarc' else ''}}}""", model=lib.FAST_MODEL, json_out=True)
     srcs = "\n".join(f"- {x['title'] or x['url']}" for x in r["sources"][:15])
     thumb_opts = json.load(open(P("thumb_text.json"))) if os.path.exists(P("thumb_text.json")) else []
     mins = max(1, round(timing.get("duration", 0) / 60))
@@ -285,7 +286,9 @@ Return JSON {{"description_intro": "{'one paragraph in that style' if CH.get('de
     b["title_alternatives"] = [fix(t) for t in b.get("title_alternatives", [])]
     series_line = ""
     if CH_KEY == "fullarc":
-        icon = meta.get("icon") or b.get("topic") or ""
+        icon = (b.get("topic") or "").strip()
+        if not icon or len(icon.split()) > 5:  # topic is a full sentence, not a name: fall back to the model's answer
+            icon = meta.get("icon") or icon
         series_line = f"The ENTIRE History of {icon} in {mins} Minutes.\n\n"
         b["title_alternatives"].append(f"The ENTIRE History of {icon} in {mins} Minutes")
     text = f"""BEFORE YOU UPLOAD (every video)
