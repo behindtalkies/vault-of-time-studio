@@ -331,7 +331,7 @@ def kling_headers():
 KLING = os.environ.get("KLING_BASE", "https://api-singapore.klingai.com")
 
 
-def kling_budget_clips(videos_per_day=4, units_per_clip=1.5, lo=2, hi=14):
+def kling_budget_clips(videos_per_day=2, units_per_clip=7.5, lo=2, hi=14):
     """How many clips each video may use so every active pack is spent exactly by its expiry date."""
     now = time.time() * 1000
     q = urllib.parse.urlencode({"start_time": int(now - 120 * 86400000), "end_time": int(now)})
@@ -355,7 +355,23 @@ def kling_budget_clips(videos_per_day=4, units_per_clip=1.5, lo=2, hi=14):
     return max(lo, min(hi, int(total)))
 
 
+# Kling 4.x models use the newer API (paid from the "Flagship" pack); older models use /v1/videos/image2video.
+KLING_V4 = {"kling-4.0": ("1080p", 1.5), "kling-4.0-flash": ("720p", 0.6), "kling-4.5-preview": ("1080p", 1.25)}
+
+
 def kling_start(image_bytes, prompt, model, duration="5", mode="std"):
+    if model in KLING_V4:
+        res, per_s = KLING_V4[model]
+        body = {"contents": [{"type": "prompt", "text": prompt[:2400]},
+                             {"type": "first_frame", "url": base64.b64encode(image_bytes).decode()}],
+                "settings": {"resolution": res, "duration": int(duration)},
+                "options": {"watermark_info": {"enabled": False}}}
+        r = http("POST", f"{KLING}/image-to-video/{model}", kling_headers(), body, timeout=120, tries=3)
+        units = per_s * int(duration)
+        _track("kling", model, usd=units * 0.098, note=f"{units} units, prepaid pack")
+        if r.get("code", 0) != 0:
+            raise RuntimeError(f"kling start: {r.get('code')} {r.get('message')}")
+        return "v4:" + str(r["data"]["id"])
     body = {"model_name": model, "image": base64.b64encode(image_bytes).decode(), "prompt": prompt[:2400],
             "negative_prompt": "text, watermark, logo, modern clothing, distorted faces, extra limbs",
             "duration": duration, "mode": mode, "cfg_scale": 0.5}
@@ -368,6 +384,19 @@ def kling_start(image_bytes, prompt, model, duration="5", mode="std"):
 
 def kling_wait(task_id, timeout=1500):
     t0 = time.time()
+    if str(task_id).startswith("v4:"):
+        tid = task_id[3:]
+        while time.time() - t0 < timeout:
+            r = http("GET", f"{KLING}/tasks?task_ids={tid}", kling_headers(), timeout=60, tries=3)
+            d = (r.get("data") or [{}])[0]
+            st = d.get("status")
+            if st == "succeeded":
+                v = [o for o in d.get("outputs") or [] if o.get("type") == "video"][0]
+                return v["url"]  # clean copy; watermark copy is only made on request and we don't ask for it
+            if st == "failed":
+                raise RuntimeError(f"kling failed: {d.get('message')}")
+            time.sleep(15)
+        raise TimeoutError("kling timed out")
     while time.time() - t0 < timeout:
         r = http("GET", f"{KLING}/v1/videos/image2video/{task_id}", kling_headers(), timeout=60, tries=3)
         d = r.get("data") or {}
