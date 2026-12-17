@@ -1,0 +1,55 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+7 Ancient Sites That Explain How the Pyramid Was Built | Documentary
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. 7 SITES SOLVE IT
+2. THE LOST HARBOR
+3. HOW THEY BUILT IT
+4. THE REAL EVIDENCE
+5. BURIED SUPPLY CHAIN
+6. FORGOTTEN PROOF FOUND
+
+ALTERNATIVE TITLES
+The Ancient Supply Chain That Built the Great Pyramid | Documentary
+How They Built the Great Pyramid: The Physical Proof | Documentary
+
+DESCRIPTION
+For decades, we were told the Egyptians left zero records explaining how the Great Pyramid was built. But the physical evidence was never missing—we just weren't looking in the right places. Journey across Egypt to uncover the quarries, lost ports, and worker settlements that formed a massive ancient industrial network.
+
+0:00 Intro
+1:00 Where Did the Millions of Stones Actually Come From?
+1:35 How Did They Move and Assemble a 6-Million-Ton Mountain?
+
+Sources:
+- wikipedia.org
+- historyofinformation.com
+- reddit.com
+- medium.com
+- amusingplanet.com
+- historytoday.com
+- pnas.org
+- popsci.com
+- aeraweb.org
+- eos.org
+- researchgate.net
+- gpm.org
+- cambridge.org
+- jhu.edu
+- opencontext.org
+
+TAGS
+great pyramid of giza, how the pyramids were built, ancient egypt documentary, diary of merer, giza plateau archaeology, wadi al jarf, egyptian pyramid construction, tura limestone quarries, ancient logistics network, lost harbor of giza, khufu pyramid secrets, ancient engineering documentary, pyramid worker town, heit el ghurab, archaeology discoveries egypt
+
+PINNED COMMENT
+Which part of this ancient supply chain surprises you the most: the massive logistics of the Nile river fleet, or the sheer scale of the workers' lost city?
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (English)
+- Language: English
