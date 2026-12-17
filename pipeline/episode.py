@@ -680,7 +680,7 @@ def clips():
     if not (os.environ.get("KLING_API_KEY") or os.environ.get("KLING_ACCESS_KEY")):
         open(P("clips.done"), "w").write("no kling key")
         return
-    models = os.environ.get("KLING_MODELS", "kling-4.0,kling-4.0-flash,kling-v2-6,kling-v2-5-turbo,kling-v2-1-master,kling-v2-master,kling-v1-6").split(",")
+    models = os.environ.get("KLING_MODELS", "kling-4.5-preview,kling-4.0,kling-4.0-flash,kling-v2-6,kling-v2-5-turbo,kling-v2-1-master,kling-v2-master,kling-v1-6").split(",")
     todo = [(si, bi, b) for si, bi, b in beat_list() if b["kling"] and not os.path.exists(P("clips", f"{si:02d}_{bi:03d}.mp4"))]
     log(f"{len(todo)} Kling clips to make")
     if not todo:

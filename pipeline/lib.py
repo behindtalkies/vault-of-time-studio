@@ -331,7 +331,7 @@ def kling_headers():
 KLING = os.environ.get("KLING_BASE", "https://api-singapore.klingai.com")
 
 
-def kling_budget_clips(videos_per_day=2, units_per_clip=7.5, lo=2, hi=14):
+def kling_budget_clips(videos_per_day=2.2, units_per_clip=6.25, lo=1, hi=14):
     """How many clips each video may use so every active pack is spent exactly by its expiry date."""
     now = time.time() * 1000
     q = urllib.parse.urlencode({"start_time": int(now - 120 * 86400000), "end_time": int(now)})
@@ -352,7 +352,7 @@ def kling_budget_clips(videos_per_day=2, units_per_clip=7.5, lo=2, hi=14):
         log(f"kling pack {p.get('resource_pack_name')}: {rem} units, {days:.1f} days left")
     if total <= 0:
         return 0
-    return max(lo, min(hi, int(total)))
+    return max(lo, min(hi, int(round(total))))
 
 
 # Kling 4.x models use the newer API (paid from the "Flagship" pack); older models use /v1/videos/image2video.
