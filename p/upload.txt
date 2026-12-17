@@ -1,0 +1,55 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+6 Ancient Sites That Reveal How Giza Was Built | Documentary
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. BUILT ON FAILURE
+2. THE CRACKED BLUEPRINTS
+3. 6 SITES REVEALED
+4. 6 HIDDEN CLUES
+5. HOW THEY BUILT IT?
+6. THE REAL SECRET
+
+ALTERNATIVE TITLES
+7 Epic Failures That Taught Egypt How to Build Giza | Documentary
+6 Precursor Monuments That Made the Great Pyramid Possible | Documentary
+
+DESCRIPTION
+The Great Pyramid of Giza wasn't an overnight miracle—it was the hard-won result of catastrophic collapses, cracked stone, and costly engineering failures. Across Egypt's deserts lie the forgotten precursor ruins that reveal how ancient builders really learned to build for eternity.
+
+0:00 Intro
+0:48 What Catastrophic Collapses Taught the Architects the Perfect Angle?
+1:32 Which Lost Desert Harbor Contained the Daily Logbook of Khufu's Builders?
+
+Sources:
+- madainproject.com
+- quora.com
+- wikipedia.org
+- youtube.com
+- egypttoursplus.com
+- ancientegyptonline.co.uk
+- cairotoptours.com
+- goudryan.com
+- quora.com
+- deltatoursegypt.com
+- reddit.com
+- quora.com
+- youtube.com
+- utexas.edu
+- brewminate.com
+
+TAGS
+ancient egypt documentary, how the pyramids were built, giza engineering secrets, meidum pyramid collapse, bent pyramid dahshur, evolution of egyptian pyramids, great pyramid of giza documentary, ancient egyptian architecture, pyramid construction methods, egypt archaeology documentary, step pyramid of djoser, red pyramid sneferu, ancient engineering failures, lost history ancient egypt, giza pyramid mystery solved
+
+PINNED COMMENT
+Which of Egypt's early engineering 'failures' do you think taught the builders the most valuable lesson before tackling Giza?
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (English)
+- Language: English
