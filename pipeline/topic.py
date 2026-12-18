@@ -127,6 +127,30 @@ def strong_enough(notes):
     return n >= 4 and mark >= CH["big_views"] or (n >= 8 and top >= 3 * CH["big_views"])
 
 
+_STOP = set("the a an of in on to and or for how why what who was were is are his her their its entire history life story full true real minutes minute documentary vs".split())
+
+
+def _key(t):
+    import re
+    t = re.sub(r"\(.*?\)", " ", t.lower())
+    return {w for w in re.findall(r"[a-z0-9\u0900-\u097f]+", t) if w not in _STOP and not w.isdigit()}
+
+
+def already_made(t, done):
+    """True if this topic's subject matches something already made, even when worded differently
+    ("The ENTIRE History of Billy the Kid" vs "How a 21-Year-Old Took On a Corrupt Empire | Billy the Kid")."""
+    k = _key(t)
+    if not k:
+        return t in done
+    for x in done:
+        kx = _key(x)
+        if not kx:
+            continue
+        if k <= kx or kx <= k or len(k & kx) / len(k | kx) >= 0.6:
+            return True
+    return False
+
+
 def main():
     d = drive.Drive()
     state = d.read_json("pipeline_state.json") or {}
@@ -135,6 +159,17 @@ def main():
         done += channel_titles()
     except Exception as e:  # noqa: BLE001
         log("could not read the channel's videos:", e)
+    try:  # videos made but not posted yet (the buffer) also count as done
+        tree = d.ensure_tree()
+        for f in d.list_folders(tree[CH["drive_folder"]]):
+            n = f["name"]
+            for pre in ("READY - ", "BACKUP - ", "POSTED - ", "POSTED "):
+                if n.startswith(pre):
+                    n = n[len(pre):]
+                    break
+            done.append(n.split(" - ", 1)[-1] if n[:4].isdigit() else n)
+    except Exception as e:  # noqa: BLE001
+        log("could not read the Drive folder:", e)
     done_txt = "\n".join("- " + x for x in done[-60:]) or "(none yet)"
 
     # 1. owner's requests
@@ -146,7 +181,7 @@ def main():
     for row in reqs:
         ch = (row.get("Channel") or "").strip()
         t = (row.get("Topic") or "").strip()
-        if t and channel_of(ch) == CH_KEY and t not in done:
+        if t and channel_of(ch) == CH_KEY and not already_made(t, done):
             notes = row.get("Notes") or ""
             if notes.lower().startswith("verified") and not strong_enough(notes):
                 log("skipping weak verified topic (below the current demand bar):", t, "|", notes[:90])
@@ -195,6 +230,9 @@ Return JSON {{"candidates": [{{"topic": "specific topic with its angle, in Engli
                            search=False, json_out=True, temperature=0.9)
         cands = cands.get("candidates", []) if isinstance(cands, dict) else cands
         for c in cands[:12]:
+            if already_made(c.get("topic", ""), done):
+                log("skipping repeat of a video already made:", c.get("topic"))
+                continue
             try:
                 st = yt_stats(c["search_query"], c["topic"], c.get("search_query_alt"))
             except Exception as e:  # noqa: BLE001
