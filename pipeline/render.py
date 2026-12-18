@@ -93,6 +93,9 @@ def overlay(frame, rgba, x, y, alpha=1.0):
 
 
 # ---------------------------------------------------------------- shots
+CUT = 5  # frames of dissolve between two shots of the same picture
+
+
 def cover(img, w, h):
     ih, iw = img.shape[:2]
     s = max(w / iw, h / ih)
@@ -156,6 +159,91 @@ def clip_frames(path, n):
     return out
 
 
+# ---------------------------------------------------------------- sound design
+SR = 44100
+
+
+def _lowpass(x, cutoff):
+    """One-pole low-pass with a fixed or per-sample cutoff (Hz)."""
+    c = np.broadcast_to(np.asarray(cutoff, np.float64), x.shape)
+    a = 1 - np.exp(-2 * np.pi * c / SR)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i in range(len(x)):
+        acc += a[i] * (x[i] - acc)
+        y[i] = acc
+    return y
+
+
+def sfx_whoosh(rng, dur=1.3):
+    """Soft air whoosh: filtered noise whose brightness and loudness rise, then fall away."""
+    n = int(SR * dur)
+    t = np.linspace(0, 1, n)
+    env = np.sin(np.pi * np.clip(t / 0.62, 0, 1) ** 1.6 * 0.5) ** 2 * np.where(t < 0.62, 1, np.exp(-(t - 0.62) * 9))
+    cut = 250 + 3600 * np.sin(np.pi * np.clip(t / 0.75, 0, 1)) ** 2
+    x = _lowpass(rng.standard_normal(n), cut)
+    x = x - _lowpass(x, 120)  # no rumble
+    x *= env
+    return x / (np.abs(x).max() + 1e-9)
+
+
+def sfx_boom(rng, dur=2.2):
+    """Deep soft hit with a long tail (a 'braam'-less cinematic thud)."""
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    f = 34 + 26 * np.exp(-t * 9)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 2.4)
+    thump = _lowpass(rng.standard_normal(n), 300) * np.exp(-t * 26) * 1.6
+    x = np.tanh((body + thump) * 1.4)
+    x[:60] *= np.linspace(0, 1, 60)
+    return x / (np.abs(x).max() + 1e-9)
+
+
+def sfx_tick(rng, dur=0.5):
+    """Very soft rising swell for captions (place / year)."""
+    n = int(SR * dur)
+    t = np.linspace(0, 1, n)
+    x = _lowpass(rng.standard_normal(n), 900 + 2600 * t)
+    x = (x - _lowpass(x, 500)) * (t ** 2) * np.exp(-np.clip(t - 0.86, 0, 1) * 40)
+    return x / (np.abs(x).max() + 1e-9)
+
+
+def build_sfx(work, items, dur):
+    """One quiet effects track for the whole film: a whoosh into a deep soft hit at each chapter change, and a faint
+    swell under place/year captions. Returns the path, or None if there is nothing to place."""
+    rng = np.random.default_rng(7)
+    track = np.zeros(int(SR * (dur + 3)), np.float64)
+    whoosh, boom, tick = sfx_whoosh(rng), sfx_boom(rng), sfx_tick(rng)
+
+    def put(x, at, gain):
+        i = max(0, int(at * SR))
+        j = min(len(track), i + len(x))
+        track[i:j] += x[:j - i] * gain
+
+    count = 0
+    t = 0.0
+    for it in items:
+        if it.get("card"):
+            put(whoosh, t - 0.85, 0.16)   # arrives just as the chapter title appears
+            put(boom, t - 0.05, 0.22)
+            count += 1
+        elif it.get("stamp"):
+            put(tick, t + 0.1, 0.07)
+        t += it["frames"] / FPS
+    if not count:
+        return None
+    pcm = (np.clip(track, -1, 1) * 32767).astype(np.int16)
+    path = P(work, "sfx.wav")
+    import wave
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+    print(f"sound design: {count} chapter transitions", flush=True)
+    return path
+
+
 # ---------------------------------------------------------------- segment render
 def fallback_image(work):
     d = P(work, "images")
@@ -181,8 +269,8 @@ def render_segment(args):
         img_path = P(work, "images", it["key"] + ".jpg")
         clip_path = P(work, "clips", it["key"] + ".mp4")
         frames = None
-        fade_at = None
-        mid = None
+        cuts = []
+        mids = {}
         if os.path.exists(clip_path):
             frames = clip_frames(clip_path, n)
             if frames is not None and len(frames) and (cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY) < 30).mean() > 0.8:
@@ -204,19 +292,25 @@ def render_segment(args):
                     img = last_img if last_img is not None else fallback_image(work)
             last_img = img
             base = cover(img, int(W * 1.12), int(H * 1.12))
-            if n > FPS * 9:  # long line: wide shot, then a closer crop of a different part
-                n1 = n // 2
+            # a picture never sits still for long: lines over 6 s get a second, closer shot of a different part of
+            # the same picture, lines over 13 s a third - so the image changes every 4-6 seconds
+            shots = 1 if n <= FPS * 6 else (2 if n <= FPS * 13 else 3)
+            if shots > 1:
                 r = int(hashlib.md5(it["key"].encode()).hexdigest(), 16)
                 ih, iw = img.shape[:2]
                 cw, chh = int(iw * 0.62), int(ih * 0.62)
-                cx = [0, (iw - cw) // 2, iw - cw][r % 3]
-                cy = [0, (ih - chh) // 2, ih - chh][(r // 3) % 3]
-                close = cover(img[cy:cy + chh, cx:cx + cw], int(W * 1.12), int(H * 1.12))
-                frames = list(ken_burns(base, n1, it["key"])) + list(ken_burns(close, n - n1, it["key"] + "c"))
-                fade_at = n1
+                spots = [(0, 0), ((iw - cw) // 2, (ih - chh) // 2), (iw - cw, 0), (0, ih - chh), (iw - cw, ih - chh)]
+                first = r % len(spots)
+                picks = [spots[first], spots[(first + 2) % len(spots)]]
+                bounds = [int(n * k / shots) for k in range(shots + 1)]
+                frames = list(ken_burns(base, bounds[1] - bounds[0], it["key"]))
+                for k in range(1, shots):
+                    cx, cy = picks[k - 1]
+                    close = cover(img[cy:cy + chh, cx:cx + cw], int(W * 1.12), int(H * 1.12))
+                    frames += list(ken_burns(close, bounds[k + 1] - bounds[k], it["key"] + "c" * k))
+                cuts = bounds[1:-1]
             else:
                 frames = ken_burns(base, n, it["key"])
-                fade_at = None
         if vign is None:
             yy, xx = np.mgrid[0:H, 0:W]
             d = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
@@ -239,11 +333,12 @@ def render_segment(args):
             if prev is not None and j < FADE:
                 a = (j + 1) / (FADE + 1)
                 f = cv2.addWeighted(f, a, prev, 1 - a, 0)
-            if fade_at and fade_at <= j < fade_at + FADE:
-                a = (j - fade_at + 1) / (FADE + 1)
-                f = cv2.addWeighted(f, a, mid, 1 - a, 0)
-            if fade_at and j == fade_at - 1:
-                mid = f
+            for c in cuts:  # quick dissolve between the shots of one picture
+                if c <= j < c + CUT and c in mids:
+                    a = (j - c + 1) / (CUT + 1)
+                    f = cv2.addWeighted(f, a, mids[c], 1 - a, 0)
+                if j == c - 1:
+                    mids[c] = f
             proc.stdin.write(f.tobytes())
             last = f
         prev = last
@@ -290,17 +385,27 @@ def main():
     narr = P(work, "narration.mp3")
     music = P(work, "music.mp3")
     dur = total / FPS
+    try:
+        sfx = build_sfx(work, items, dur)
+    except Exception as e:  # noqa: BLE001
+        print("sound design skipped:", e, flush=True)
+        sfx = None
     if os.path.exists(music):
         # the bed is already levelled to -18 LUFS; -19 dB puts it about 20 dB under the voice (-16 LUFS):
         # clearly present on a phone speaker or TV, never fighting the narration. It opens a little louder for the
         # first seconds, before the voice settles in, then sits back.
         fc = (f"[1:a]aloop=loop=-1:size=2000000000,atrim=0:{dur},"
               f"volume='if(lt(t,6),0.22,if(lt(t,9),0.22-(t-6)*0.036,0.112))':eval=frame,afade=t=in:d=2,"
-              f"afade=t=out:st={dur - 5}:d=5[m];[0:a]apad=whole_dur={dur}[n];[n][m]amix=inputs=2:normalize=0,"
-              f"alimiter=limit=0.89[a]")
-        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", narr, "-i", music, "-i", P(work, "video_only.mp4"),
-               "-filter_complex", fc, "-map", "2:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-               "-shortest", P(work, "video.mp4")]
+              f"afade=t=out:st={dur - 5}:d=5[m];[0:a]apad=whole_dur={dur}[n];")
+        if sfx:
+            fc += (f"[3:a]aresample=44100,apad=whole_dur={dur},atrim=0:{dur}[s];"
+                   "[n][m][s]amix=inputs=3:normalize=0,alimiter=limit=0.89[a]")
+        else:
+            fc += "[n][m]amix=inputs=2:normalize=0,alimiter=limit=0.89[a]"
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", narr, "-i", music, "-i", P(work, "video_only.mp4")]
+        cmd += (["-i", sfx] if sfx else [])
+        cmd += ["-filter_complex", fc, "-map", "2:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-shortest", P(work, "video.mp4")]
     else:
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", P(work, "video_only.mp4"), "-i", narr, "-map", "0:v",
                "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", P(work, "video.mp4")]
