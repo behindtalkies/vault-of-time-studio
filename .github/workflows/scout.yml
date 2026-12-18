@@ -6,6 +6,8 @@ on:
     inputs:
       channel: {description: "channel key or all", required: false, default: "all"}
       seeds: {description: "YouTube searches per channel", required: false, default: "8"}
+      queries: {description: "own search queries separated by | (optional)", required: false, default: ""}
+      days: {description: "look back this many days", required: false, default: "180"}
 
 jobs:
   scout:
@@ -18,4 +20,6 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          SCOUT_QUERIES: ${{ inputs.queries }}
+          SCOUT_DAYS: ${{ inputs.days }}
         run: python3 scout.py "${{ inputs.channel || 'all' }}" "${{ inputs.seeds || '8' }}"

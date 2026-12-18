@@ -5,6 +5,7 @@ in the run log. Cost: about SEEDS YouTube searches per channel (100 quota units 
 usage: python3 scout.py [channel_key|all] [seeds_per_channel]
 """
 import datetime
+import os
 import json
 import re
 import sys
@@ -14,12 +15,14 @@ _argv, sys.argv = sys.argv, ["topic.py", "dimeline", "/tmp/scout_work"]
 import lib  # noqa: E402
 from channels import CHANNELS  # noqa: E402
 sys.argv = _argv
-import os  # noqa: E402
+
 
 KEY = os.environ["YOUTUBE_API_KEY"]
 YT = "https://www.googleapis.com/youtube/v3/"
 WHICH = sys.argv[1] if len(sys.argv) > 1 else "all"
-SEEDS = int(sys.argv[2]) if len(sys.argv) > 2 else 8
+SEEDS = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 8
+QUERIES = [q.strip() for q in os.environ.get("SCOUT_QUERIES", "").split("|") if q.strip()]
+DAYS = int(os.environ.get("SCOUT_DAYS") or 180)
 NOW = datetime.datetime.utcnow()
 
 
@@ -60,13 +63,14 @@ def chans(ids):
 def scout(key):
     ch = CHANNELS[key]
     hi = ch["lang_code"] == "hi"
-    seeds = lib.gemini(f"""YouTube channel niche: "{ch['name']}" ({ch['language']}; {ch['audience']}). Lanes: {ch['lanes']}.
+    seeds = QUERIES or lib.gemini(f"""YouTube channel niche: "{ch['name']}" ({ch['language']}; {ch['audience']}). Lanes: {ch['lanes']}.
 {('Format: ' + ch['format']) if ch.get('format') else ''}
 Give {SEEDS} short YouTube search queries (2-4 words, as real viewers type them in {ch['language']}{' - mix Devanagari and Hinglish' if hi else ''})
 that together cover the WHOLE niche broadly: different sub-themes, not specific single topics.
 Return JSON {{"q": ["..."]}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.4)["q"][:SEEDS]
+    per_query = bool(QUERIES)
     print(f"SEEDS|{key}|{json.dumps(seeds, ensure_ascii=False)}", flush=True)
-    after = (NOW - datetime.timedelta(days=180)).strftime("%Y-%m-%dT00:00:00Z")
+    after = (NOW - datetime.timedelta(days=DAYS)).strftime("%Y-%m-%dT00:00:00Z")
     ids = []
     for q in seeds:
         p = {"part": "snippet", "q": q, "type": "video", "maxResults": 50, "order": "viewCount",
@@ -77,7 +81,11 @@ Return JSON {{"q": ["..."]}}""", model=lib.FAST_MODEL, json_out=True, temperatur
         except Exception as e:  # noqa: BLE001
             print(f"ERR|{key}|search {q}: {str(e)[:150]}", flush=True)
             continue
-        ids += [i["id"]["videoId"] for i in r.get("items", []) if i["id"]["videoId"] not in ids]
+        got = [i["id"]["videoId"] for i in r.get("items", [])]
+        if per_query:  # custom research: show the top results of each query as they are
+            for v in sorted(videos(got[:25]), key=lambda v: -v["v"])[:12]:
+                print(f"Q|{q}|{v['v']}|{v['d']}d|{v['len']}m|{v['chn'][:26]}|{v['t'][:105]}", flush=True)
+        ids += [i for i in got if i not in ids]
     vs = videos(ids)
     cs = chans(list({v["ch"] for v in vs}))
     floor = 20000 if hi else 50000
