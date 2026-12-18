@@ -1,0 +1,60 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+How Much a TOLL PLAZA Earns | टोल प्लाजा की असली कमाई
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. ₹60 LAKH DAILY LIE?
+2. THE TOLL BOOTH TRUTH
+3. ₹3,000 CR DEBT TRAP
+4. REAL TOLL PROFITS?
+5. WHO TAKES THE ₹150?
+6. FASTag PROFIT MATH
+
+ALTERNATIVE TITLES
+The Real Economics of TOLL PLAZAS | एक दिन में कितना पैसा?
+Business Model of a TOLL PLAZA | टोल का पैसा कहाँ जाता है?
+
+DESCRIPTION
+FASTag से कटने वाले ₹150 और रोज़ की 40,000 गाड़ियों को देखकर क्या आपको भी लगता है कि टोल प्लाजा हर दिन ₹60 लाख का शुद्ध मुनाफ़ा कमाता है? सच तो यह है कि हज़ारों करोड़ के NHAI upfront fees, भारी बैंक ब्याज और भारी मेंटेनेंस के बाद का गणित बिल्कुल अलग है—जानिए इस वीडियो में कि आखिर एक टोल कॉन्ट्रैक्टर के हाथ में रात को कितना असली प्रॉफिट बचता है।
+Keywords: NHAI toll plaza economics, FASTag business model, toll plaza profit breakdown, highway concessionaire earnings, business case study explained in Hindi.
+
+0:00 शुरुआत
+1:35 टोल का करोड़ों रुपया आखिर जाता कहाँ है?
+3:00 सब खर्च काटकर मालिक की जेब में क्या बचता है?
+
+Sources:
+- wacapital.co
+- optimizeias.com
+- swarajyamag.com
+- youtube.com
+- pppinindia.gov.in
+- atilotia.com
+- pib.gov.in
+- pwc.in
+- livemint.com
+- pib.gov.in
+- financialexpress.com
+- ipleaders.in
+- scribd.com
+- foxmandal.in
+- taxindiaonline.com
+
+TAGS
+toll plaza earnings, toll plaza profit hindi, nhai toll business model, fastag collection reality, toll plaza economics, toll tax in india, nhai tot model, highway business case study, toll plaza owner profit, toll collection calculation, how toll plazas make money, toll plaza hindi documentary, fastag commission cut, toll plaza business explained, indian highway toll reality
+
+PINNED COMMENT
+क्या आपको लगता है कि सड़कों पर टोल टैक्स की वसूली और उसकी मौजूदा दरें सही हैं, या इसे पूरी तरह बंद कर देना चाहिए? अपनी राय नीचे कमेंट्स में ज़रूर बताएं।
+
+PHOTO CREDITS (paste into description)
+- Hilalpur Toll Plaza (51584).jpg by In Transit, CC BY-SA 4.0 (Wikimedia Commons)
+- Road Toll Plaza National Highway 11 India March 2015.jpg by TeshTesh, CC BY-SA 4.0 (Wikimedia Commons)
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (Hindi)
+- Language: Hindi
