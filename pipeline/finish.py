@@ -467,7 +467,8 @@ def deliver(failed_reason=None):
     if os.environ.get("EP_DAY"):
         day = datetime.datetime.strptime(os.environ["EP_DAY"], "%Y-%m-%d")
     is_backup = bool(os.environ.get("BACKUP"))
-    base = safe if is_backup else f"{day:%Y-%m-%d} - {safe}"
+    is_extra = "-extra-" in os.environ.get("EP_SLUG", "")
+    base = safe if is_backup else (f"{day:%Y-%m-%d} (extra) - {safe}" if is_extra else f"{day:%Y-%m-%d} - {safe}")
     final = ("BACKUP - " if is_backup else "READY - ") + base
     is_test = bool(os.environ.get("TEST_MINUTES"))
     if failed_reason or is_test:
