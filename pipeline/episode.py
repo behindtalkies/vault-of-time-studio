@@ -22,6 +22,8 @@ CH_KEY = sys.argv[1]
 WORK = os.path.abspath(sys.argv[2])
 TOPIC_IN = sys.argv[3] if len(sys.argv) > 3 else ""
 CH = CHANNELS[CH_KEY]
+import channels as _channels  # noqa: E402
+CH = _channels.with_trial(CH)
 lib.GEMINI_BUDGET_INR = max(lib.GEMINI_BUDGET_INR, float(CH.get("gemini_budget", 0)))
 ART2D = CH.get("art") == "2d"
 os.makedirs(WORK, exist_ok=True)

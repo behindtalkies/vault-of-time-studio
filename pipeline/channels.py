@@ -176,13 +176,14 @@ CHANNELS = {
                   "plaza, supermarket, medical store, builder vs contractor, EV vs petrol running cost) with real rupee "
                   "numbers; a poor or ordinary founder who beat a giant; Indian brand rise-and-fall and 'X is in trouble - "
                   "what went wrong'; family business splits; court-proven scams"),
-        "art": "2d",  # the whole film is drawn; recurring characters keep one look (see episode.cast_sheets)
-        "photo_share": 0,
-        "gemini_budget": 1400,
-        "image_style": ("2D digital illustration in a modern Indian editorial comic style, bold clean ink outlines, flat "
-                        "colours with soft cel shading, expressive faces with clear emotion, warm saturated palette with "
-                        "deep teal shadows, detailed Indian setting, cinematic composition, same art style in every "
-                        "picture, not a photograph, not 3D, no text, no speech bubbles, no watermark, no real company logos"),
+        "image_style": ("photorealistic cinematic documentary still set in India, accurate products, places and era, "
+                        "natural light, rich colour, no text, no watermark, no real company logos"),
+        # TRIAL: the scheduled videos up to this day are drawn in 2D (2 videos: 20 and 22 Dec), then back to normal.
+        "trial_2d": {"until": "2026-12-22", "art": "2d", "photo_share": 0, "gemini_budget": 1400, "image_style": (
+            "2D digital illustration in a modern Indian editorial comic style, bold clean ink outlines, flat "
+            "colours with soft cel shading, expressive faces with clear emotion, warm saturated palette with "
+            "deep teal shadows, detailed Indian setting, cinematic composition, same art style in every "
+            "picture, not a photograph, not 3D, no text, no speech bubbles, no watermark, no real company logos")},
         "title_rules": ("LEGAL: for any living person or existing company never state crime as fact - no 'scam', 'fraud', "
                         "'scammed', 'chor', 'loot' unless a court has convicted them; use 'downfall', 'crash', 'default', "
                         "'collapse', 'accused of', 'how ... lost everything'. "
@@ -215,3 +216,21 @@ if _os.environ.get("TEST_MINUTES"):
     for _c in CHANNELS.values():
         _c["minutes"] = float(_os.environ["TEST_MINUTES"])
         _c["chapters"] = 2
+
+
+def with_trial(ch):
+    """Apply a channel's dated 2D trial: only the regular scheduled videos up to the end day (never buffer extras or
+    backups), plus test runs whose slug contains '2d'."""
+    import os
+    t = ch.get("trial_2d")
+    if not t:
+        return ch
+    import re
+    slug, day = os.environ.get("EP_SLUG", ""), os.environ.get("EP_DAY", "")
+    if not day and re.search(r"\d{4}-\d{2}-\d{2}$", slug):
+        day = slug[-10:]
+    regular = bool(day) and not any(x in slug for x in ("-extra-", "-backup-", "-test-"))
+    if (regular and day <= t["until"]) or ("-test-" in slug and "2d" in slug):
+        ch = dict(ch)
+        ch.update({k: v for k, v in t.items() if k != "until"})
+    return ch

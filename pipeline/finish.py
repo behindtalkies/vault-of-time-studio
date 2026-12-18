@@ -21,6 +21,8 @@ from render import text_rgba, overlay, cover
 
 CH_KEY, WORK = sys.argv[1], os.path.abspath(sys.argv[2])
 CH = CHANNELS[CH_KEY]
+import channels as _channels  # noqa: E402
+CH = _channels.with_trial(CH)
 lib.GEMINI_BUDGET_INR = max(lib.GEMINI_BUDGET_INR, float(CH.get("gemini_budget", 0)))
 
 
