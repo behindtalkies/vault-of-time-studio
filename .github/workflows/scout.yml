@@ -1,0 +1,21 @@
+name: Niche scout
+
+# Research only: finds small channels that keep winning in each niche, and outlier videos. Results are in the run log.
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: "channel key or all", required: false, default: "all"}
+      seeds: {description: "YouTube searches per channel", required: false, default: "8"}
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scout
+        working-directory: pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python3 scout.py "${{ inputs.channel || 'all' }}" "${{ inputs.seeds || '8' }}"

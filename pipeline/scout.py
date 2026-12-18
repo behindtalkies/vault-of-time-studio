@@ -1,0 +1,122 @@
+"""Niche scout: finds SMALL channels that win repeatedly in each of our niches, and the outlier videos
+(views far above the channel's subscriber count) from the last 6 months. Prints compact lines to read
+in the run log. Cost: about SEEDS YouTube searches per channel (100 quota units each).
+
+usage: python3 scout.py [channel_key|all] [seeds_per_channel]
+"""
+import datetime
+import json
+import re
+import sys
+import urllib.parse
+
+_argv, sys.argv = sys.argv, ["topic.py", "dimeline", "/tmp/scout_work"]
+import lib  # noqa: E402
+from channels import CHANNELS  # noqa: E402
+sys.argv = _argv
+import os  # noqa: E402
+
+KEY = os.environ["YOUTUBE_API_KEY"]
+YT = "https://www.googleapis.com/youtube/v3/"
+WHICH = sys.argv[1] if len(sys.argv) > 1 else "all"
+SEEDS = int(sys.argv[2]) if len(sys.argv) > 2 else 8
+NOW = datetime.datetime.utcnow()
+
+
+def get(path, **q):
+    q["key"] = KEY
+    return lib.http("GET", YT + path + "?" + urllib.parse.urlencode(q))
+
+
+def secs(d):
+    m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", d or "")
+    return sum(int(x or 0) * k for x, k in zip(m.groups(), (3600, 60, 1))) if m else 0
+
+
+def videos(ids):
+    out = []
+    for i in range(0, len(ids), 50):
+        r = get("videos", part="snippet,statistics,contentDetails", id=",".join(ids[i:i + 50]))
+        for it in r.get("items", []):
+            pub = datetime.datetime.strptime(it["snippet"]["publishedAt"][:10], "%Y-%m-%d")
+            out.append({"id": it["id"], "t": it["snippet"]["title"], "ch": it["snippet"]["channelId"],
+                        "chn": it["snippet"]["channelTitle"], "v": int(it["statistics"].get("viewCount", 0)),
+                        "d": max(1, (NOW - pub).days), "len": secs(it["contentDetails"]["duration"]) // 60,
+                        "lang": it["snippet"].get("defaultAudioLanguage") or it["snippet"].get("defaultLanguage") or ""})
+    return out
+
+
+def chans(ids):
+    out = {}
+    for i in range(0, len(ids), 50):
+        r = get("channels", part="snippet,statistics", id=",".join(ids[i:i + 50]))
+        for it in r.get("items", []):
+            st = it.get("statistics", {})
+            out[it["id"]] = {"subs": int(st.get("subscriberCount", 0) or 0), "n": int(st.get("videoCount", 0) or 0),
+                             "born": it["snippet"]["publishedAt"][:10], "name": it["snippet"]["title"]}
+    return out
+
+
+def scout(key):
+    ch = CHANNELS[key]
+    hi = ch["lang_code"] == "hi"
+    seeds = lib.gemini(f"""YouTube channel niche: "{ch['name']}" ({ch['language']}; {ch['audience']}). Lanes: {ch['lanes']}.
+{('Format: ' + ch['format']) if ch.get('format') else ''}
+Give {SEEDS} short YouTube search queries (2-4 words, as real viewers type them in {ch['language']}{' - mix Devanagari and Hinglish' if hi else ''})
+that together cover the WHOLE niche broadly: different sub-themes, not specific single topics.
+Return JSON {{"q": ["..."]}}""", model=lib.FAST_MODEL, json_out=True, temperature=0.4)["q"][:SEEDS]
+    print(f"SEEDS|{key}|{json.dumps(seeds, ensure_ascii=False)}", flush=True)
+    after = (NOW - datetime.timedelta(days=180)).strftime("%Y-%m-%dT00:00:00Z")
+    ids = []
+    for q in seeds:
+        p = {"part": "snippet", "q": q, "type": "video", "maxResults": 50, "order": "viewCount",
+             "videoDuration": "long", "publishedAfter": after}
+        p.update({"regionCode": "IN", "relevanceLanguage": "hi"} if hi else {"regionCode": "US", "relevanceLanguage": "en"})
+        try:
+            r = get("search", **p)
+        except Exception as e:  # noqa: BLE001
+            print(f"ERR|{key}|search {q}: {str(e)[:150]}", flush=True)
+            continue
+        ids += [i["id"]["videoId"] for i in r.get("items", []) if i["id"]["videoId"] not in ids]
+    vs = videos(ids)
+    cs = chans(list({v["ch"] for v in vs}))
+    floor = 20000 if hi else 50000
+    # 1. outlier videos: views far above the channel's subscriber count (YouTube pushed them to strangers)
+    outl = []
+    for v in vs:
+        c = cs.get(v["ch"])
+        if not c or v["v"] < floor:
+            continue
+        v["subs"], v["ratio"] = c["subs"], v["v"] / max(c["subs"], 1000)
+        outl.append(v)
+    outl.sort(key=lambda v: -v["ratio"])
+    for v in outl[:45]:
+        print(f"OUT|{key}|{v['ratio']:.1f}x|{v['v']}|subs {v['subs']}|{v['d']}d|{v['len']}m|{v['chn'][:28]}|{v['t'][:110]}", flush=True)
+    # 2. small channels that keep winning: read their whole catalogue
+    small = sorted({v["ch"] for v in vs if cs.get(v["ch"]) and cs[v["ch"]]["subs"] < 150000 and cs[v["ch"]]["n"] <= 80},
+                   key=lambda c: -max(v["v"] for v in vs if v["ch"] == c))[:30]
+    for c in small:
+        try:
+            pl = get("playlistItems", part="contentDetails", playlistId="UU" + c[2:], maxResults=50)
+            cat = [x for x in videos([i["contentDetails"]["videoId"] for i in pl.get("items", [])]) if x["len"] >= 8]
+        except Exception as e:  # noqa: BLE001
+            print(f"ERR|{key}|catalogue {c}: {str(e)[:120]}", flush=True)
+            continue
+        if len(cat) < 3:
+            continue
+        views = sorted(x["v"] for x in cat)
+        med = views[len(views) // 2]
+        hit = sum(1 for x in cat if x["v"] >= floor) / len(cat)
+        if med < floor // 4 and hit < 0.3:
+            continue
+        i = cs[c]
+        print(f"CHAN|{key}|{i['name'][:34]}|subs {i['subs']}|videos {i['n']} ({len(cat)} long)|born {i['born']}|median {med}|hit-rate {hit:.0%}", flush=True)
+        for x in sorted(cat, key=lambda x: -x["v"])[:14]:
+            print(f"  VID|{x['v']}|{x['d']}d|{x['len']}m|{x['t'][:110]}", flush=True)
+
+
+for k in (CHANNELS if WHICH == "all" else [WHICH]):
+    try:
+        scout(k)
+    except Exception as e:  # noqa: BLE001
+        print(f"ERR|{k}|{str(e)[:300]}", flush=True)
