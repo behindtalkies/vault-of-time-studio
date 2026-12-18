@@ -1,0 +1,71 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+The Etruscan Secret Rome Tried to Hide
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. ROME ERASED THIS
+2. THE FORBIDDEN EQUALS
+3. THE LOST PREDECESSORS
+4. WHAT ROME STOLE
+5. BEFORE ROME CONQUERED
+6. THE CENSORED ORIGIN
+
+ALTERNATIVE TITLES
+What Nobody Tells You About the Etruscans
+The Bizarre Civilization That Built Rome
+
+DESCRIPTION
+Long before Rome ruled the Mediterranean, a shadowy, highly advanced civilization dominated ancient Italy—one whose liberated women and morbid blood rituals terrified their neighbors. Rome stole their greatest engineering and religious secrets, then systematically erased them from history. This is the truth behind the lost world of the Etruscans.
+
+0:00 Intro
+1:13 Why Did the Etruscan Elite Obsess Over Sheep Livers?
+2:19 How Did Rome Systematically Delete Their Creators?
+
+Sources:
+- dokumen.pub
+- quora.com
+- youtube.com
+- researchgate.net
+- wikipedia.org
+- brynmawr.edu
+- acereader.com
+- supercomputingchallenge.org
+- brewminate.com
+- quora.com
+- wikipedia.org
+- penn.museum
+- wikipedia.org
+- brewminate.com
+- pressbooks.pub
+
+TAGS
+ancient rome, etruscans, etruscan civilization, lost history, ancient history documentary, roman empire secrets, etruscan tombs, ancient mysteries, haruspicy divination, ancient italy, erased history, gladiator origins, tarquinia tombs, ancient archaeology, roman conquest
+
+PINNED COMMENT
+Do you think Rome's attempt to erase the Etruscans was driven more by political fear or sheer cultural disgust at their way of life?
+
+PHOTO CREDITS (paste into description)
+- Banditaccia (Cerveteri)DSCF6681.jpg by Johnbod, CC BY-SA 3.0 (Wikimedia Commons)
+- British Museum Etruscan bronze dedication to Culsans.jpg by BabelStone, CC BY-SA 3.0 (Wikimedia Commons)
+- Bust of Claudius with the civic crown, Sala Rotonda, Museo Pio-Clementino.jpg by Wilfredo Rodríguez (Wilfredor), CC0 (Wikimedia Commons)
+- Charun Tomb of Anina.jpg by Robin Iversen Rönnlund, CC BY-SA 3.0 (Wikimedia Commons)
+- Hígado de Piacenza. MARQ.jpg by Dorieo, CC BY-SA 4.0 (Wikimedia Commons)
+- Monterozzi necropolis — Tomb of the Leopards.jpg by Gleb Simonov, CC0 (Wikimedia Commons)
+- Ny Carlsberg Glyptothek - Etruskischergrab Wandmalerei.jpg by Wolfgang Sauber, CC BY-SA 3.0 (Wikimedia Commons)
+- Paris - Louvre - Sarcophage.jpg by ecelan, CC BY 2.5 (Wikimedia Commons)
+- Perugia Arco Etrusco.jpg by Francesco Gasparetti, CC BY 2.0 (Wikimedia Commons)
+- Piacenza liver.jpg by Piacenza_Bronzeleber.jpg: Lokilech, CC BY-SA 3.0 (Wikimedia Commons)
+- Porta estrusca all arco di volterra.JPG by Lauretta666, CC BY-SA 3.0 (Wikimedia Commons)
+- PortaAllArco Volterra.jpg by Tommaso Marchioro, CC BY-SA 4.0 (Wikimedia Commons)
+- Sarcophage des époux - Musée du Louvre AGER Cp 5194.1.jpg by Shonagon, CC0 (Wikimedia Commons)
+- Via Cava Necropoli Sovana.jpg by Sidvics, CC BY-SA 3.0 (Wikimedia Commons)
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (English)
+- Language: English
