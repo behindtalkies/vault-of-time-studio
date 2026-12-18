@@ -637,6 +637,9 @@ def images():
     if len(missing) > max(3, len(todo) // 20):
         raise RuntimeError(f"{len(missing)} images failed")
     image_qa()
+    kept = load("photo_credits.json") if os.path.exists(P("photo_credits.json")) else {}
+    total = len(beat_list())
+    log(f"visuals: {len(kept)} real photographs of {total} pictures ({100 * len(kept) // max(total, 1)}%), rest generated")
     with open(P("images.done"), "w") as f:
         f.write(str(len(todo)))
 
@@ -649,13 +652,19 @@ def image_qa():
 
     def check(batch):
         imgs = [open(P("images", f"{si:02d}_{bi:03d}.jpg"), "rb").read() for si, bi, _ in batch]
-        lines = "\n".join(f"Image {k + 1}: narration = {b['text'][:300]} | intended = {b['prompt'][:200]}"
-                          for k, (_, _, b) in enumerate(batch))
+        real = load("photo_credits.json") if os.path.exists(P("photo_credits.json")) else {}
+        lines = "\n".join(f"Image {k + 1}{' [REAL PHOTOGRAPH]' if f'{si:02d}_{bi:03d}' in real else ''}: "
+                          f"narration = {b['text'][:300]} | intended = {b['prompt'][:200]}"
+                          for k, (si, bi, b) in enumerate(batch))
         try:
             res = lib.gemini_vision(
                 "You check images for a historical documentary. Reject an image if it contradicts these facts, shows the "
                 "wrong architecture style, region, period, clothing or landscape, shows modern objects, has text or "
                 "watermarks, has deformed people or hands, or does not match its narration line.\n"
+                "Images marked [REAL PHOTOGRAPH] are genuine photos of the real site or object and are PREFERRED: for "
+                "them, a museum room, display case, label, railings, tourists, scaffolding, modern lighting or today's "
+                "landscape are all fine. Reject a real photograph only if it shows a clearly different subject from the "
+                "narration line, or is a diagram/drawing with markup, a book page, a logo, or too poor to use.\n"
                 f"Visual facts:\n{rules}\n\n{lines}\n\n"
                 'Return JSON {"bad": [{"image": <number>, "problem": "...", "fixed_prompt": "a corrected prompt"}]}; '
                 "empty list if all are fine.", imgs)
