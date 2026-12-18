@@ -1,0 +1,57 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+The Chemist Who Broke SURF | Nirma की असली Business Strategy
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. ₹3 POWDER DESTROYED SURF
+2. THE ₹3.50 EMPIRE
+3. HOW HE CRUSHED HUL?
+4. 60% MARKET STOLEN
+5. ONE BUCKET TO ₹1000 CR
+6. THE CYCLE TYCOON
+
+ALTERNATIVE TITLES
+HUL's Biggest Defeat in India | Nirma ने Surf को कैसे हराया
+How NIRMA Crushed Hindustan Unilever | एक साइकिल वाले की कहानी
+
+DESCRIPTION
+1985 में जब Hindustan Unilever का ₹15 किलो वाला Surf पूरे भारत पर राज कर रहा था, तब एक सरकारी केमिस्ट ने अपने घर के पिछवाड़े में ₹3.50 का पीला पाउडर बनाकर देश की सबसे बड़ी FMCG मोनोपॉली को कैसे घुटनों पर ला दिया? इस वीडियो में जानिए कि कैसे बिना किसी भारी फंडिंग के Nirma ने HUL को उनका ही कॉपीकैट ब्रांड 'Wheel' लॉन्च करने पर मजबूर किया।
+
+Keywords: Karsanbhai Patel, Nirma vs Surf, HUL, Wheel detergent, FMCG market, Indian business case study, explained in Hindi.
+
+0:00 शुरुआत
+1:31 HUL का घमंड और Nirma का जन्म कैसे हुआ?
+2:34 Price War: जब Surf को Nirma के सामने झुकना पड़ा?
+
+Sources:
+- markhub24.com
+- slideshare.net
+- financialexpress.com
+- youthkiawaaz.com
+- scribd.com
+- scribd.com
+- youtube.com
+- economictimes.com
+- wikipedia.org
+- youtube.com
+- aliceblueonline.com
+- scribd.com
+- amdavadgully.com
+- markhub24.com
+- afaqs.com
+
+TAGS
+Nirma business strategy, Nirma vs Surf, Karsanbhai Patel story, HUL business case study, Wheel detergent history, FMCG case study Hindi, Indian business stories, Business case study Hindi, Nirma success story, Surf Excel vs Nirma, Hindustan Unilever monopoly, Marketing strategy Hindi, Nirma detergent story, Indian startup history, Business documentary Hindi
+
+PINNED COMMENT
+क्या आपको लगता है कि अगर HUL ने समय रहते 'Wheel' लॉन्च नहीं किया होता, तो Nirma आज भारत का सबसे बड़ा डिटर्जेंट ब्रांड बना रहता? अपनी राय नीचे कमेंट्स में बताएं!
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (Hindi)
+- Language: Hindi
