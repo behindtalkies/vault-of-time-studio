@@ -36,12 +36,17 @@ CHANNELS = {
         "style": ("natural spoken Hindi (Hindustani) like a top Hindi YouTube documentary narrator: simple everyday "
                   "words, short sentences, warm and gripping, rising tension, no textbook or Sanskritised Hindi, "
                   "English words where Indians naturally use them. Write in Devanagari script. Numbers written as words."),
-        "lanes": ("'X कैसे बना?' monuments and engineering of India; hidden history of India; everyday life in old India "
-                  "('100 साल पहले...'); the wealth and fall of Indian kingdoms"),
+        "lanes": ("EVERYDAY LIFE IN OLD INDIA told as time travel ('100 साल पहले...', '1926 का बॉम्बे', daily life under the "
+                  "Mughals, Mauryas or in Harappa: food, travel, markets, winters, weddings, cities) - favour cities and eras "
+                  "other channels have not done; full-arc histories of India ('... की पूरी कहानी'); famines, epidemics and "
+                  "disasters of Indian history; 'X कैसे बना?' monuments and engineering. Never caste, communal or "
+                  "religious-dispute subjects."),
         "image_style": ("photorealistic cinematic film still, historically accurate Indian setting and clothing of the period, "
                         "golden-hour light, atmospheric dust, rich colour, 35mm film grain, shallow depth of field, "
                         "no text, no watermark, no logo"),
-        "title_rules": "Hindi question title, under 70 characters, ending with ' | पूरी कहानी' or ' | Full Documentary'.",
+        "title_rules": ("Hindi question title under 70 characters. For everyday-life topics open with the time distance or "
+                        "year and one concrete, sensory question (e.g. '100 साल पहले बॉम्बे में एक दिन कैसा था? | 1926 का भारत'); "
+                        "for histories end with ' | पूरी कहानी'. Specific and true, never a copy of another channel's title."),
         "thumb_rules": ("photoreal dramatic scene with ONE person showing strong emotion in the foreground and the subject "
                         "large behind; 2-4 huge Hindi words; white with one word in yellow; thick black outline"),
         "subscribe": "अगर आपको ऐसी अनसुनी कहानियाँ पसंद हैं, तो Dimeline को सब्सक्राइब ज़रूर करें।",
@@ -62,16 +67,20 @@ CHANNELS = {
         "style": ("American English, calm and confident documentary storyteller: unhurried, warm, vivid scenes, plain "
                   "words, steady pace that holds attention for a long watch on TV; no shouting, no cliffhanger spam, "
                   "no academic jargon."),
-        "format": ("SURVEY documentary: one big question answered through 6-10 places, civilizations or cases, one per "
-                   "chapter (e.g. 'Six Great Civilizations Fell Before Ours: What Wiped Them Out?', 'Ancient Structures "
-                   "We Still Can't Explain'). Broad subjects with many famous examples, never a single narrow event."),
-        "lanes": ("civilizations before us; lost and collapsed civilizations; ancient structures and how they were built; "
-                  "deep prehistory; ancient catastrophes; what ancient texts really say"),
+        "format": ("One of three shapes, whichever fits the topic: (1) SURVEY - one big question answered through 6-10 "
+                   "places, artifacts or cases, one per chapter; (2) ANCIENT TEXT TOLD IN FULL - one ancient text or body of "
+                   "tablets walked through from beginning to end, saying plainly what it actually says and what scholars "
+                   "know, never invented claims; (3) REGION - the ancient sites of one region, especially North America "
+                   "(mound builders, Chaco, Cahokia, Appalachia), one site per chapter."),
+        "lanes": ("ancient North America and its forgotten cities and mounds (US viewers, underserved); what ancient texts "
+                  "and tablets actually say (Sumerian, Enoch, Gilgamesh, Dead Sea Scrolls) - factual, debunking myths; "
+                  "artifacts and structures that challenge the textbook story; lost and collapsed civilizations; deep prehistory"),
         "image_style": ("photorealistic cinematic film still, epic scale, historically accurate setting, dramatic natural "
                         "light, volumetric haze, rich but natural colour, 35mm film grain, no text, no watermark, no logo"),
-        "title_rules": ("Big-question or list title in Title Case, under 70 characters, with a number when it fits "
-                        "('Six Great Civilizations Fell Before Ours: What Wiped Them Out?'), ending with "
-                        "' | Documentary'. Never 'for Sleep', never clickbait the video cannot answer."),
+        "title_rules": ("Short, concrete title in Title Case, under 60 characters: a tight numbered list with a challenge "
+                        "('8 Ancient Artifacts Historians Still Argue About'), or 'What X Actually Says' for texts, or a "
+                        "named place with its surprise ('The American City Older Than the Pyramids'). No ' | Documentary' "
+                        "suffix needed. Never 'for Sleep', never a claim the video cannot prove, never another channel's title."),
         "thumb_rules": ("a grid or panorama of 3-6 of the places/civilizations covered, epic and atmospheric, warm light, "
                         "2-4 huge words max, white with one word in yellow, thick black outline"),
         "subscribe": "If you love uncovering the lost chapters of human history, subscribe to Vault of Time.",
