@@ -22,6 +22,8 @@ CH_KEY = sys.argv[1]
 WORK = os.path.abspath(sys.argv[2])
 TOPIC_IN = sys.argv[3] if len(sys.argv) > 3 else ""
 CH = CHANNELS[CH_KEY]
+lib.GEMINI_BUDGET_INR = max(lib.GEMINI_BUDGET_INR, float(CH.get("gemini_budget", 0)))
+ART2D = CH.get("art") == "2d"
 os.makedirs(WORK, exist_ok=True)
 for d in ("images", "clips", "audio"):
     os.makedirs(os.path.join(WORK, d), exist_ok=True)
@@ -354,10 +356,39 @@ def plan_visuals():
     kling_upto = int(os.environ.get("KLING_SECTIONS", str(max(1, kling_left // 3))))
     if kling_left > 0:
         kling_left -= 1  # reserved for the opening shot
+    cast, cast_note = [], ""
+    if ART2D:
+        try:
+            res = lib.gemini(
+                f"This documentary is drawn as a 2D illustrated film: \"{b['title']}\" ({b['angle']}).\nScript:\n"
+                + "\n".join(x["text"] for x in sections)[:9000] +
+                "\n\nPick the 3 to 5 recurring characters the pictures need: the main person or people of the story, "
+                "the rival or 'giant' if there is one, and one ordinary Indian customer or shop owner who stands in for "
+                "the viewer. Each is an ORIGINAL drawn character who plays the role - never the likeness, face or "
+                "recognisable features of any real person, living or dead; give the role, not a real name. Describe each "
+                "so an artist draws the same person every time: age, build, face shape, hair, one or two signature "
+                "clothes with exact colours, one distinguishing detail. "
+                'Return JSON {"cast": [{"id": "short_lowercase_id", "role": "who they are in the story", '
+                '"look": "40-60 word fixed description"}]}', model=lib.FAST_MODEL, json_out=True, temperature=0.6)
+            for c in (res.get("cast") or [])[:5]:
+                if c.get("id") and c.get("look"):
+                    cast.append({"id": re.sub(r"[^a-z0-9_]", "", str(c["id"]).lower())[:20] or f"c{len(cast)}",
+                                 "role": str(c.get("role", ""))[:120], "look": str(c["look"])[:500]})
+        except Exception as e:  # noqa: BLE001
+            log("cast planning failed, drawing without recurring characters:", str(e)[:150])
+        save("cast.json", cast)
+        log("2D cast:", ", ".join(f"{c['id']} ({c['role'][:40]})" for c in cast) or "none")
+        if cast:
+            cast_note = ("This film is DRAWN in 2D illustration with these recurring characters:\n"
+                         + "\n".join(f"- {c['id']}: {c['role']}" for c in cast)
+                         + '\nFor every beat add "cast": [ids of the characters visible in that picture] (empty list for '
+                         "pictures of places, products, money, charts-without-text or crowds). Show a character in about "
+                         "half of the beats; in the prompt call them by role, say what they are doing and their emotion. "
+                         'Never use "photo" in this film.\n')
     for si, sec in enumerate(sections):
         beats = split_beats(sec["text"])
         numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(beats))
-        res = lib.gemini(f"""You are the visual director of a premium history documentary: "{b['title']}" ({b['angle']}).
+        res = lib.gemini(f"""{cast_note}You are the visual director of a premium history documentary: "{b['title']}" ({b['angle']}).
 For each numbered narration beat below, write one image prompt (in English) that shows EXACTLY what that line is about,
 historically accurate for the place and period. Follow these visual facts strictly:
 {rules}
@@ -388,7 +419,8 @@ Beats:
                 kling_left -= 1
             out.append({"text": t, "prompt": it.get("prompt") or b["thumbnail_scene"], "kling": k,
                         "motion": it.get("motion", ""), "stamp": it.get("stamp", ""),
-                        "photo": "" if k else (it.get("photo") or ""),
+                        "cast": [c for c in (it.get("cast") or []) if c in {x["id"] for x in cast}][:3],
+                        "photo": "" if (k or ART2D) else (it.get("photo") or ""),
                         "photo_kind": (it.get("photo_kind") or "site") if not k else ""})
         # always give the opening a hero shot
         if si == 0 and out and int(os.environ.get("KLING_CLIPS", "4")) > 0:
@@ -593,8 +625,56 @@ def beat_list():
     return out
 
 
+_CAST = {"n": 0, "lock": threading.Lock()}
+
+
+def cast_sheets():
+    """One reference drawing per recurring character, so the same person looks the same in every picture."""
+    if not ART2D or not os.path.exists(P("cast.json")):
+        return
+    os.makedirs(P("cast"), exist_ok=True)
+    for c in load("cast.json"):
+        path = P("cast", c["id"] + ".jpg")
+        if os.path.exists(path):
+            continue
+        try:
+            data = lib.gemini_image(
+                f"Character reference sheet, one original fictional character on a plain light background, shown twice: "
+                f"head-and-shoulders portrait on the left and full body on the right. {c['look']}. {CH['image_style']}",
+                "16:9")
+            with open(path + ".src", "wb") as f:
+                f.write(data)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path + ".src", "-vf", "scale=1024:-2",
+                            "-q:v", "3", path], check=True)
+            os.remove(path + ".src")
+        except Exception as e:  # noqa: BLE001
+            log(f"character sheet for {c['id']} failed:", str(e)[:150])
+
+
+def draw(b, prompt, hero, total=0):
+    """Make one generated picture. In a 2D film, pictures with a recurring character use the better model plus the
+    character sheets (capped at about half the film); everything else uses the fast model in the same style."""
+    if ART2D and b.get("cast") and os.path.exists(P("cast.json")):
+        cast = {c["id"]: c for c in load("cast.json")}
+        who = [cast[i] for i in b["cast"] if i in cast and os.path.exists(P("cast", i + ".jpg"))]
+        with _CAST["lock"]:
+            ok = bool(who) and _CAST["n"] < max(12, int(total * 0.55) if total else 90)
+            if ok:
+                _CAST["n"] += 1
+        if ok:
+            refs = [open(P("cast", c["id"] + ".jpg"), "rb").read() for c in who]
+            people = " ".join(f"Reference image {k + 1} is {c['role']} ({c['look'][:220]})." for k, c in enumerate(who))
+            return lib.gemini_image(f"{prompt}. Draw the recurring characters exactly as in the reference images - same "
+                                    f"face, hair and clothes - in a new pose for this scene. {people} One single scene, "
+                                    "not a reference sheet.", "16:9", ref_images=refs)
+        if who:  # over the cap: keep the look in words
+            prompt += " Characters: " + " ".join(f"{c['role']}: {c['look'][:200]}." for c in who)
+    return lib.gemini_image(prompt, "16:9") if hero else lib.flux_image(prompt)
+
+
 @stage("images.done")
 def images():
+    cast_sheets()
     todo = [(si, bi, b) for si, bi, b in beat_list() if not os.path.exists(P("images", f"{si:02d}_{bi:03d}.jpg"))]
     log(f"{len(todo)} images to make")
 
@@ -734,7 +814,7 @@ def images():
         hero = b.get("kling") or (si == 0 and bi == 0)
         for attempt in range(3):
             try:
-                data = lib.gemini_image(prompt, "16:9") if hero else lib.flux_image(prompt)
+                data = draw(b, prompt, hero, len(todo))
                 path = P("images", f"{si:02d}_{bi:03d}.jpg")
                 tmp = path + ".src"
                 with open(tmp, "wb") as f:
@@ -778,6 +858,9 @@ def image_qa():
                           for k, (si, bi, b) in enumerate(batch))
         try:
             res = lib.gemini_vision(
+                ("This film is deliberately DRAWN as 2D illustration: never reject a picture for being a drawing, "
+                   "and modern Indian settings and objects are correct here. Reject a picture that is photorealistic or "
+                   "3D-rendered instead of drawn, or shows a real person's recognisable likeness.\n" if ART2D else "") +
                 "You check images for a historical documentary. Reject an image if it contradicts these facts, shows the "
                 "wrong architecture style, region, period, clothing or landscape, shows modern objects, has text or "
                 "watermarks, has deformed people or hands, or does not match its narration line.\n"
@@ -807,7 +890,7 @@ def image_qa():
             prompt = f"{info.get('fixed_prompt') or b['prompt']}. Must follow: {rules[:900]}. {CH['image_style']}. Well lit, never a black background"
             try:
                 hero = b.get("kling") or (si == 0 and bi == 0)
-                data = lib.gemini_image(prompt, "16:9") if hero else lib.flux_image(prompt)
+                data = draw(b, prompt, hero, len(beat_list()))
                 cr = load("photo_credits.json") if os.path.exists(P("photo_credits.json")) else {}
                 if cr.pop(f"{si:02d}_{bi:03d}", None):
                     save("photo_credits.json", cr)

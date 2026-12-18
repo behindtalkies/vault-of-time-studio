@@ -176,8 +176,13 @@ CHANNELS = {
                   "plaza, supermarket, medical store, builder vs contractor, EV vs petrol running cost) with real rupee "
                   "numbers; a poor or ordinary founder who beat a giant; Indian brand rise-and-fall and 'X is in trouble - "
                   "what went wrong'; family business splits; court-proven scams"),
-        "image_style": ("photorealistic cinematic documentary still set in India, accurate products, places and era, "
-                        "natural light, rich colour, no text, no watermark, no real company logos"),
+        "art": "2d",  # the whole film is drawn; recurring characters keep one look (see episode.cast_sheets)
+        "photo_share": 0,
+        "gemini_budget": 650,
+        "image_style": ("2D digital illustration in a modern Indian editorial comic style, bold clean ink outlines, flat "
+                        "colours with soft cel shading, expressive faces with clear emotion, warm saturated palette with "
+                        "deep teal shadows, detailed Indian setting, cinematic composition, same art style in every "
+                        "picture, not a photograph, not 3D, no text, no speech bubbles, no watermark, no real company logos"),
         "title_rules": ("LEGAL: for any living person or existing company never state crime as fact - no 'scam', 'fraud', "
                         "'scammed', 'chor', 'loot' unless a court has convicted them; use 'downfall', 'crash', 'default', "
                         "'collapse', 'accused of', 'how ... lost everything'. "

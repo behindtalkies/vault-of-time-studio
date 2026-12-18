@@ -21,6 +21,7 @@ from render import text_rgba, overlay, cover
 
 CH_KEY, WORK = sys.argv[1], os.path.abspath(sys.argv[2])
 CH = CHANNELS[CH_KEY]
+lib.GEMINI_BUDGET_INR = max(lib.GEMINI_BUDGET_INR, float(CH.get("gemini_budget", 0)))
 
 
 def P(*a):
