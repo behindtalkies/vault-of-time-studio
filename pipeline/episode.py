@@ -612,13 +612,13 @@ def images():
         found = []
         with gate:  # at most two searches at a time, so Commons does not throttle us
             for q in tries:  # a long query often finds nothing: fall back to its first words (the place or object)
-                found = lib.commons_candidates(q, n=6)
+                found = lib.commons_candidates(q, n=9)
                 if found:
                     break
         with lock:
             tally["asked"] += 1
             tally["found"] += 1 if found else 0
-            cands = [c for c in found if c["title"] not in used][:4]
+            cands = [c for c in found if c["title"] not in used][:6]
         if not cands:
             return None, None
         small = []
