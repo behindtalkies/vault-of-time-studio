@@ -343,6 +343,21 @@ def quality_gate():
         return problems
     if not os.path.exists(P("music.mp3")):
         problems.append("no background music (music is required)")
+    else:
+        try:  # a listener checks one minute of the finished mix: is the voice clear, is the music there
+            clip = P("mixcheck.mp3")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "40", "-t", "60", "-i", v, "-vn", "-ac", "1",
+                            "-ar", "24000", "-b:a", "48k", clip], check=True)
+            m = lib.gemini_listen(
+                "One minute from a narrated documentary: a voice with background music. Judge the MIX. Return JSON "
+                '{"voice_clear": true/false (every word easy to follow), "music_audible": true/false (music can be '
+                'heard under the voice), "music_too_loud": true/false, "balance": 1-10, "notes": "one short sentence"}',
+                open(clip, "rb").read())
+            log(f"mix review: balance {m.get('balance')}/10, voice clear {m.get('voice_clear')}, music audible "
+                f"{m.get('music_audible')}, too loud {m.get('music_too_loud')} - {str(m.get('notes', ''))[:140]}")
+            json.dump(m, open(P("mix_review.json"), "w"))
+        except Exception as e:  # noqa: BLE001
+            log("mix review skipped:", str(e)[:120])
     vd, ad = probe(v, "v:0"), probe(v, "a:0")
     narr = load("timing.json")["duration"]
     if abs(vd - ad) > 2.0:

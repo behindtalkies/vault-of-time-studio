@@ -737,3 +737,14 @@ def lyria_music(prompt, model=None):
                 _track("lyria", model, usd=0.08, note="music track")
                 return base64.b64decode(d["data"])
     raise RuntimeError(f"Lyria returned no audio: {str(r)[:300]}")
+
+
+def gemini_listen(prompt, audio_bytes, mime="audio/mp3", model=None):
+    """Have Gemini listen to a piece of audio and answer in JSON."""
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt},
+                                                    {"inline_data": {"mime_type": mime,
+                                                                     "data": base64.b64encode(audio_bytes).decode()}}]}],
+            "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}}
+    r = _post_gemini(model or FAST_MODEL, body, timeout=300, think="minimal")
+    _track("gemini-listen", model or FAST_MODEL, r)
+    return parse_json("".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"]))

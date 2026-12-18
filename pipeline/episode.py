@@ -930,10 +930,40 @@ loud hits. Return JSON {{"prompts": ["...", "...", "..."]}}""", model=lib.FAST_M
         ps = ["Calm cinematic documentary underscore with soft strings and piano, curious mood.",
               "Tense, steady cinematic documentary underscore with low strings and a soft pulse.",
               "Reflective, bittersweet cinematic documentary underscore with piano and warm strings."]
+    def listen(data, pr):
+        """A second pair of ears: reject a track with singing, harsh or jarring moments, or the wrong feel."""
+        small = P("listen.mp3")
+        with open(small + ".src", "wb") as f:
+            f.write(data)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", small + ".src", "-ac", "1", "-ar", "24000",
+                        "-b:a", "48k", small], check=True)
+        os.remove(small + ".src")
+        v = lib.gemini_listen(
+            f"This is background music for the narrated documentary \"{b['title']}\". It was asked to be: {pr}\n"
+            "Listen to all of it as a strict music supervisor. Return JSON {\"vocals\": true/false (any singing, humming, "
+            "choir or spoken words), \"jarring\": true/false (sudden loud hits, harsh or shrill sounds, abrupt stops "
+            "that would distract from a narrator), \"fits\": 1-10 (how well its mood, instruments and era suit this "
+            "film as a calm bed under a voice), \"quality\": 1-10 (does it sound professionally produced, not cheap or "
+            "synthetic), \"notes\": \"one short sentence\"}", open(small, "rb").read())
+        return v if isinstance(v, dict) else {}
+
     parts = []
     for i, pr in enumerate(ps):
         try:
             data, src = _one_track(str(pr)[:450])
+            for retry in range(2):
+                try:
+                    v = listen(data, pr)
+                except Exception as e:  # noqa: BLE001
+                    log("music review skipped:", str(e)[:120])
+                    break
+                ok = not v.get("vocals") and not v.get("jarring") and int(v.get("fits", 7)) >= 6 and int(v.get("quality", 7)) >= 6
+                log(f"music review track {i + 1}: fits {v.get('fits')}/10, quality {v.get('quality')}/10, "
+                    f"vocals {v.get('vocals')}, jarring {v.get('jarring')} - {str(v.get('notes', ''))[:140]}"
+                    + ("" if ok else " -> REJECTED" + (", making another" if retry == 0 else ", keeping the better try")))
+                if ok or retry == 1:
+                    break
+                data, src = _one_track(str(pr)[:450] + " Strictly instrumental, smooth and even, no sudden accents.")
             fp = P(f"music_{i}.mp3")
             with open(fp, "wb") as f:
                 f.write(data)
