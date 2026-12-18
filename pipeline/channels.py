@@ -105,10 +105,12 @@ CHANNELS = {
         "format": ("ENTIRE-HISTORY biography: one famous icon (person, family, dynasty or company) told start to finish. "
                    "Chapter 0 is a 'Cold Open' (a striking scene or number from the middle of the story), then chapters "
                    "in time order, each titled 'Chapter N: <short title>'. End with what they left behind today."),
-        "lanes": ("famous people Americans search for: tycoons and fortunes (Rockefeller, Vanderbilt, Carnegie, Ford, "
-                  "Disney, Hughes), gangsters and outlaws (Capone, Billy the Kid), conquerors and rulers (Napoleon, "
-                  "Genghis Khan, Caesar, Cleopatra, Stalin, Churchill), presidents and dynasties (Kennedys, Lincoln, "
-                  "Roosevelts), modern icons (Jobs, Musk); families and companies with a rise-and-fall arc"),
+        "lanes": ("famous people Americans search for: tycoons and fortunes (Rockefeller, Vanderbilt, Carnegie, Ford, Disney, "
+                  "Hughes); FALLEN DICTATORS AND THEIR EXCESS (Gaddafi, Saddam, Idi Amin, the Marcoses, Ceausescu, the Shah of "
+                  "Iran) - dead or deposed rulers only; LUXURY AND FASHION HOUSE FOUNDERS (Gucci, Chanel, Ferrari, Louis "
+                  "Vuitton); gangsters and outlaws; conquerors and rulers (Napoleon, Genghis Khan, Caesar, Cleopatra, "
+                  "Stalin); presidents and dynasties (Kennedys, Roosevelts); modern icons (Jobs, Musk); families and "
+                  "companies with a rise-and-fall arc"),
         "image_style": ("photorealistic cinematic film still, period-accurate setting and costume, dramatic natural light, "
                         "rich colour, 35mm film grain, no text, no watermark, no logo"),
         "title_rules": ("a catchy curiosity hook in Title Case, under 60 characters, that names the icon exactly as "
@@ -147,17 +149,26 @@ CHANNELS = {
                   "Open with one shocking number or moment (₹ crore, market share, a date), then tell it like a case "
                   "study: background, the big bet, the mistake or masterstroke, the result, and the lesson. Real "
                   "numbers in ₹ crore/lakh, clear cause and effect, no lecturing."),
-        "format": ("BUSINESS CASE STUDY of one Indian (or India-relevant) company, brand, founder, family split, scam "
-                   "or business model: how it rose, how it fell or won, and why. Chapters in story order."),
-        "lanes": ("Indian brand rise-and-fall (Nokia, Ambassador, Kingfisher, Jet, Byju's, Big Bazaar), how a brand "
-                  "won India (Jio, Maruti, Royal Enfield, Parle-G, Amul, Haldiram's, Indigo), family business splits "
-                  "(Hero-Honda, Ambani, TVS), scams (Harshad Mehta, Satyam, Sahara, Mallya, Nirav Modi), "
-                  "the economics of owning a business (petrol pump, bus, dhaba), car and bike brands in India"),
+        "format": ("BUSINESS CASE STUDY of one Indian (or India-relevant) company, brand, founder, fight, scam or everyday "
+                   "business model: how it rose, how it fell or won, and why. For an everyday-business economics video, "
+                   "walk through the money step by step with real, sourced rupee numbers (cost, margin, rent, commission, "
+                   "what the owner finally keeps) and say clearly when a figure is an estimate or a range. Chapters in "
+                   "story order."),
+        "lanes": ("BUSINESS FIGHTS HAPPENING NOW with a giant on one side (Reliance/Ambani, Tata, Adani, a foreign MNC) and an "
+                  "underdog or rival on the other (Parle-G vs Reliance's Rs 5 biscuit, Campa vs Coke, Jio vs Airtel, Balaji vs "
+                  "Lay's); THE REAL ECONOMICS OF EVERYDAY BUSINESSES the viewer deals with (jewellery shop, petrol pump, toll "
+                  "plaza, supermarket, medical store, builder vs contractor, EV vs petrol running cost) with real rupee "
+                  "numbers; a poor or ordinary founder who beat a giant; Indian brand rise-and-fall and 'X is in trouble - "
+                  "what went wrong'; family business splits; court-proven scams"),
         "image_style": ("photorealistic cinematic documentary still set in India, accurate products, places and era, "
                         "natural light, rich colour, no text, no watermark, no real company logos"),
         "title_rules": ("LEGAL: for any living person or existing company never state crime as fact - no 'scam', 'fraud', "
                         "'scammed', 'chor', 'loot' unless a court has convicted them; use 'downfall', 'crash', 'default', "
                         "'collapse', 'accused of', 'how ... lost everything'. "
+                        "Frame it as a PERSON or a FIGHT, not just a company name: a small player against a giant "
+                        "('How a Farmer's Son Beat LAY'S'), a rivalry ('PARLE-G vs Ambani's Rs 5 Biscuit'), or a money "
+                        "question the viewer has ('How Much Does a Jewellery Shop Really Earn?'). Only claims the video "
+                        "proves. "
                         "an English hook (words people search, brand or person name exactly as typed in "
                         "English, brand in CAPITALS when it helps) + ' | ' + a short Hindi phrase in Devanagari, "
                         "under 70 characters, e.g. 'How Harshad Mehta Fooled India's Banks | 1992 Scam की असली "

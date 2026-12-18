@@ -74,7 +74,9 @@ Return JSON {{"q": ["..."]}}""", model=lib.FAST_MODEL, json_out=True, temperatur
     ids = []
     for q in seeds:
         p = {"part": "snippet", "q": q, "type": "video", "maxResults": 50, "order": "viewCount",
-             "videoDuration": "long", "publishedAfter": after}
+             "publishedAfter": after}
+        if os.environ.get("SCOUT_LENGTH", "long") != "any":
+            p["videoDuration"] = os.environ.get("SCOUT_LENGTH") or "long"
         p.update({"regionCode": "IN", "relevanceLanguage": "hi"} if hi else {"regionCode": "US", "relevanceLanguage": "en"})
         if os.environ.get("SCOUT_REGION"):
             reg, lang = os.environ["SCOUT_REGION"].split(":")
