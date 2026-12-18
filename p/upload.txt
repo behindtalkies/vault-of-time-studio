@@ -1,0 +1,60 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+What Nobody Tells You About Petra
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. NOT A TOMB
+2. THE DESERT MAFIA
+3. THE REAL EMPIRE
+4. WHAT LIES BENEATH?
+5. HIDE THE TRUTH
+6. BUILT FROM NOTHING
+
+ALTERNATIVE TITLES
+The Desert Mafia That Built Petra
+The Nabataeans Had a Secret Rome Feared
+
+DESCRIPTION
+History remembers Petra as a city of magnificent rose-red monuments, but the real Nabataeans were far more dangerous than simple artisans. By weaponizing secret water networks in the barren Arabian desert, they built an untouchable syndicate that monopolized the ancient spice trade and brought the Roman war machine to its knees.
+
+0:00 Intro
+0:51 How Did They Conjure Water from the Wasteland?
+2:15 Who Really Ruled the Desert Spice Monopoly?
+
+Sources:
+- petrajordan.tours
+- accuweather.com
+- youtube.com
+- worldatlas.com
+- thenightly.com.au
+- youtube.com
+- livescience.com
+- medium.com
+- antiquelands.tv
+- arkeonews.net
+- researchgate.net
+- premierepeau.com
+- youtube.com
+- wikipedia.org
+- wadidawkah.com
+
+TAGS
+Petra Jordan, Nabataeans, Ancient Rome, Ancient History Documentary, Desert Mafia Petra, Spice Trade Route, Al Khazneh Treasury, Archaeology Discoveries 2024, Ancient Engineering, Roman Empire Arabia, Frankincense Trade, Hidden History Petra, Ancient Hydraulic Technology, Lost Civilizations, Roman Invasion of Arabia
+
+PINNED COMMENT
+Do you believe the Nabataean guide deliberately sabotaged the 10,000-man Roman legion in 26 BC, or did Rome simply underestimate the desert?
+
+PHOTO CREDITS (paste into description)
+- Coin of Aretas IV and Shaqilath.jpg by Starnutoditopo, CC BY-SA 4.0 (Wikimedia Commons)
+- El Khazneh à 09h33.jpg by Mikolalain, CC BY-SA 4.0 (Wikimedia Commons)
+- Petra city 22.jpg by Tareq Mnadili, CC BY-SA 4.0 (Wikimedia Commons)
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (English)
+- Language: English
