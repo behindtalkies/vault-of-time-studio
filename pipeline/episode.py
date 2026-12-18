@@ -607,8 +607,14 @@ def images():
         """Look at up to 4 real photographs for this line and keep the one that truly shows it; never reuse a photo."""
         import cv2
         import numpy as np
+        words = re.sub(r"[^\w\s'-]", " ", b["photo"]).split()
+        tries = [b["photo"]] + [" ".join(words[:k]) for k in (4, 3, 2) if len(words) > k]
+        found = []
         with gate:  # at most two searches at a time, so Commons does not throttle us
-            found = lib.commons_candidates(b["photo"], n=6)
+            for q in tries:  # a long query often finds nothing: fall back to its first words (the place or object)
+                found = lib.commons_candidates(q, n=6)
+                if found:
+                    break
         with lock:
             tally["asked"] += 1
             tally["found"] += 1 if found else 0
