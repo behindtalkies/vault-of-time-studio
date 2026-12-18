@@ -426,7 +426,7 @@ def _cf_flux(prompt, w, h):
     import numpy as np
     acc, tok = os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["CLOUDFLARE_API_TOKEN"]
     r = http("POST", f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-1-schnell",
-             {"Authorization": f"Bearer {tok}"}, {"prompt": prompt[:2000], "steps": 4}, timeout=180)
+             {"Authorization": f"Bearer {tok}"}, {"prompt": prompt[:2000], "steps": 4}, timeout=180, tries=1)
     img = cv2.imdecode(np.frombuffer(base64.b64decode((r.get("result") or r)["image"]), np.uint8), cv2.IMREAD_COLOR)
     H, W = img.shape[:2]
     ch = min(H, int(W * h / w))
@@ -436,20 +436,28 @@ def _cf_flux(prompt, w, h):
     return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 93])[1].tobytes()
 
 
+_CF_OFF = [False]  # set once Cloudflare's free daily allowance is used up, so we stop asking for the rest of the run
+
+
 def flux_image(prompt, w=1344, h=768):
-    """Returns image bytes from FLUX schnell: Cloudflare (preferred), then DeepInfra, then fal.ai."""
-    if os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN"):
+    """Returns image bytes from FLUX schnell: DeepInfra (native 16:9, cheapest), then Cloudflare as backup, then fal.ai."""
+    if os.environ.get("DEEPINFRA_API_KEY"):
+        try:
+            r = http("POST", "https://api.deepinfra.com/v1/openai/images/generations",
+                     {"Authorization": f"Bearer {os.environ['DEEPINFRA_API_KEY']}"},
+                     {"model": os.environ.get("FLUX_MODEL", "black-forest-labs/FLUX-1-schnell"), "prompt": prompt[:1900],
+                      "size": f"{w}x{h}", "n": 1, "response_format": "b64_json"}, timeout=180)
+            _track("flux", "deepinfra", usd=0.0005)
+            return base64.b64decode(r["data"][0]["b64_json"])
+        except Exception as e:  # noqa: BLE001
+            log("DeepInfra FLUX failed, trying the backups:", str(e)[:160])
+    if os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN") and not _CF_OFF[0]:
         try:
             return _cf_flux(prompt, w, h)
         except Exception as e:  # noqa: BLE001
-            log("Cloudflare FLUX failed, trying DeepInfra:", e)
-    if os.environ.get("DEEPINFRA_API_KEY"):
-        r = http("POST", "https://api.deepinfra.com/v1/openai/images/generations",
-                 {"Authorization": f"Bearer {os.environ['DEEPINFRA_API_KEY']}"},
-                 {"model": os.environ.get("FLUX_MODEL", "black-forest-labs/FLUX-1-schnell"), "prompt": prompt[:1900],
-                  "size": f"{w}x{h}", "n": 1, "response_format": "b64_json"}, timeout=180)
-        _track("flux", "deepinfra", usd=0.0005)
-        return base64.b64decode(r["data"][0]["b64_json"])
+            if "429" in str(e) or "allocation" in str(e):
+                _CF_OFF[0] = True
+            log("Cloudflare FLUX failed:", str(e)[:160])
     if os.environ.get("FAL_KEY"):
         r = http("POST", "https://fal.run/fal-ai/flux/schnell", {"Authorization": f"Key {os.environ['FAL_KEY']}"},
                  {"prompt": prompt[:1900], "image_size": {"width": w, "height": h}, "num_images": 1,
