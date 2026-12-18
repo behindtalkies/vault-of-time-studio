@@ -564,3 +564,22 @@ def abhi_tts(text, voice_id, path, model=None):
         _track("abhibots", model, usd=0.0, note=f"{len(text)} chars")
         return path
     raise RuntimeError("AbhiBots TTS failed")
+
+
+# ---------- music: Google Lyria 3 Pro through the Gemini API (about $0.08 a track) ----------
+def lyria_music(prompt, model=None):
+    """Instrumental track of up to ~3 minutes from a text prompt. Returns MP3 bytes."""
+    model = model or os.environ.get("LYRIA_MODEL", "lyria-3-pro-preview")
+    body = {"contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["AUDIO", "TEXT"]}}
+    r = http("POST", f"{GEMINI}/{model}:generateContent", _gkey(), body, timeout=600, tries=2)
+    for c in r.get("candidates") or []:
+        txt = " ".join(p.get("text", "") for p in (c.get("content") or {}).get("parts") or [])
+        if txt.strip():
+            log("lyria notes:", txt.strip()[:300].replace("\n", " / "))
+        for p in (c.get("content") or {}).get("parts") or []:
+            d = p.get("inlineData") or p.get("inline_data")
+            if d and d.get("data"):
+                _track("lyria", model, usd=0.08, note="music track")
+                return base64.b64decode(d["data"])
+    raise RuntimeError(f"Lyria returned no audio: {str(r)[:300]}")

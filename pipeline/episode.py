@@ -757,12 +757,24 @@ It must sit quietly under narration: no vocals, no lyrics, no sudden loud hits. 
         if not prompt:
             raise ValueError("no music prompt")
         log("music prompt:", prompt)
-        data = lib.http("POST", f"{lib.XI}/music?output_format=mp3_44100_128",
-                        {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]},
-                        {"prompt": prompt, "music_length_ms": 180000}, timeout=600, raw=True, tries=2)
+        data, last = None, None
+        try:  # Google Lyria 3 Pro: about $0.08 a track, same Gemini key
+            data = lib.lyria_music("Instrumental only, no vocals, no lyrics, no singing. A 3-minute documentary "
+                                   "background score that stays calm under narration, steady with no sudden loud "
+                                   "hits, and ends gently so it loops cleanly. " + prompt)
+            log("music generated with Lyria")
+        except Exception as e:  # noqa: BLE001
+            last = e
+            log("Lyria music failed, trying ElevenLabs:", e)
+        if data is None:
+            data = lib.http("POST", f"{lib.XI}/music?output_format=mp3_44100_128",
+                            {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]},
+                            {"prompt": prompt, "music_length_ms": 180000, "force_instrumental": True},
+                            timeout=600, raw=True, tries=2)
+            log("music generated with ElevenLabs")
         with open(P("music.mp3"), "wb") as f:
             f.write(data)
-        log("music generated")
+        _ = last
     except Exception as e:  # noqa: BLE001
         log("music unavailable, video will have narration only:", e)
     open(P("music.done"), "w").write("ok")
