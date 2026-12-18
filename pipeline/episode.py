@@ -648,7 +648,7 @@ def images():
                 return cache[key]
         with gate:
             if kind == "object":
-                found = lib.met_candidates(q, 3) + lib.cleveland_candidates(q, 2) + lib.aic_candidates(q, 2)
+                found = lib.cleveland_candidates(q, 3) + lib.aic_candidates(q, 2)
                 found += lib.commons_candidates(q, n=4)
             else:
                 found = lib.commons_candidates(q, n=7) + lib.wiki_candidates(q, 2)
