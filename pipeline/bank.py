@@ -86,7 +86,7 @@ def main():
             log(f"{key:8s} {sc:6.2f}  top {st['top']:>10,}  big {st['big']}  {c['topic'][:70]}")
             if sc >= 0:
                 proof = (f"verified {today}: top video {st['top']:,} views, {st['big']} videos over "
-                         f"{CHANNELS[key]['big_views']:,}; e.g. {st['examples'][0]['title'][:70] if st['examples'] else ''}")
+                         f"{CHANNELS[key]['big_views']:,}, {st.get('small_hits', 0)} small-channel breakouts; e.g. {st['examples'][0]['title'][:70] if st['examples'] else ''}")
                 scored.append((sc, {"Channel": NAMES[key], "Topic": c["topic"], "Notes": proof}))
         scored.sort(key=lambda x: -x[0])
         kept = [r for _, r in scored[:KEEP]]

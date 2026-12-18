@@ -38,7 +38,8 @@ def yt_stats(query, topic, alt=None):
         r = lib.http("GET", "https://www.googleapis.com/youtube/v3/search?" + urllib.parse.urlencode(p))
         ids += [i["id"]["videoId"] for i in r.get("items", []) if i["id"]["videoId"] not in ids]
     ids = ids[:50]
-    empty = {"top": 0, "median": 0, "relevant": 0, "big": 0, "strong_recent": 0, "examples": []}
+    empty = {"top": 0, "median": 0, "relevant": 0, "big": 0, "strong_recent": 0, "examples": [], "small_hits": 0,
+             "small_examples": []}
     if not ids:
         return empty
     v = lib.http("GET", "https://www.googleapis.com/youtube/v3/videos?" + urllib.parse.urlencode(
@@ -47,7 +48,20 @@ def yt_stats(query, topic, alt=None):
     for it in v.get("items", []):
         pub = datetime.datetime.strptime(it["snippet"]["publishedAt"][:10], "%Y-%m-%d")
         rows.append({"title": it["snippet"]["title"], "views": int(it["statistics"].get("viewCount", 0)),
-                     "days": max(1, (datetime.datetime.utcnow() - pub).days)})
+                     "days": max(1, (datetime.datetime.utcnow() - pub).days), "ch": it["snippet"]["channelId"]})
+    # channel sizes: a hit on a small channel proves YouTube pushes this topic to NEW viewers, not just subscribers
+    subs = {}
+    try:
+        chs = list({x["ch"] for x in rows})[:50]
+        c = lib.http("GET", "https://www.googleapis.com/youtube/v3/channels?" + urllib.parse.urlencode(
+            {"part": "statistics", "id": ",".join(chs), "key": key}))
+        for it in c.get("items", []):
+            st = it.get("statistics", {})
+            subs[it["id"]] = (int(st.get("subscriberCount", 0) or 0), int(st.get("videoCount", 0) or 0))
+    except Exception as e:  # noqa: BLE001
+        log("channel sizes unavailable:", e)
+    for x in rows:
+        x["subs"], x["vids"] = subs.get(x["ch"], (None, None))
     # YouTube search returns loosely related hits; keep only videos truly about this subject
     listing = "\n".join(f"{i}. {x['title']}" for i, x in enumerate(rows))
     try:
@@ -65,7 +79,13 @@ not just the same broad theme? Return JSON {{"same": [indexes]}}.
     views = sorted(x["views"] for x in rows)
     big = CH.get("big_views", 100_000)
     recent = [x["views"] / x["days"] for x in rows if x["days"] <= 365]
-    return {"top": views[-1], "median": views[len(views) // 2], "relevant": len(rows),
+    small_mark = max(50_000, big // 5)
+    small = [x for x in rows if x.get("subs") is not None and x["subs"] < 50_000 and x["days"] <= 365
+             and x["views"] >= max(small_mark, 5 * max(x["subs"], 1))]
+    return {"small_hits": len(small),
+            "small_examples": [{"title": x["title"], "views": x["views"], "subs": x["subs"], "videos": x["vids"]}
+                               for x in sorted(small, key=lambda x: -x["views"])[:3]],
+            "top": views[-1], "median": views[len(views) // 2], "relevant": len(rows),
             "views_per_day": int(max(recent)) if recent else 0,
             "big": sum(1 for x in views if x >= big),
             "strong_recent": sum(1 for x in rows if x["days"] <= 120 and x["views"] >= 3 * big),
@@ -108,12 +128,15 @@ def channel_titles():
 def score(st, fresh, first_mover_day):
     """Demand first. A topic must already pull views on YouTube, unless it is a first-mover day."""
     # proven demand means several videos with big views, not one or two lucky hits
-    if st["big"] < 4 and not (fresh and first_mover_day):
-        return -1.0  # not proven: nobody has got good views on this subject
+    small = st.get("small_hits", 0)
+    if st["big"] < 4 and small < 2 and not (fresh and first_mover_day):
+        return -1.0  # not proven: neither several big videos nor small channels breaking out on it
     demand = (math.log10(max(st["top"], 1000)) + 0.5 * math.log10(max(st["median"], 1000)) + 0.4 * min(st["big"], 6)
               + 0.6 * math.log10(max(st.get("views_per_day", 0), 10)))  # demand that is alive right now
     saturation = 0.8 * max(0, st["strong_recent"] - 2)
-    return round(demand - saturation + (1.0 if fresh and first_mover_day else 0), 2)
+    # small channels (under 50K subscribers) getting big views in the last year = YouTube is pushing this topic to
+    # new viewers right now; that is the strongest signal for a new channel, so it outweighs raw saturation
+    return round(demand - saturation + 0.7 * min(small, 3) + (1.0 if fresh and first_mover_day else 0), 2)
 
 
 def strong_enough(notes):
@@ -123,6 +146,9 @@ def strong_enough(notes):
     if not m:
         return True  # hand-researched rows (seed list) were checked by hand
     top, n, mark = int(m.group(1).replace(",", "")), int(m.group(2)), int(m.group(3).replace(",", ""))
+    sm = re.search(r"(\d+) small-channel breakouts", notes)
+    if sm and int(sm.group(1)) >= 2:
+        return True  # small channels broke out on it: YouTube is pushing this topic to new viewers
     # a row checked with a lower mark needs proportionally more big videos and a strong top video
     return n >= 4 and mark >= CH["big_views"] or (n >= 8 and top >= 3 * CH["big_views"])
 
@@ -241,7 +267,7 @@ Return JSON {{"candidates": [{{"topic": "specific topic with its angle, in Engli
             c["stats"] = st
             c["score"] = score(st, bool(c.get("fresh")), first_mover_day)
             scored.append(c)
-            print(f"{c['score']:5.2f}  top {st['top']:>10,}  med {st['median']:>9,}  big {st['big']}  rel {st['relevant']}  "
+            print(f"{c['score']:5.2f}  top {st['top']:>10,}  med {st['median']:>9,}  big {st['big']}  small {st.get('small_hits', 0)}  rel {st['relevant']}  "
                   f"{c['topic'][:80]}", file=sys.stderr, flush=True)
         if not scored:
             # YouTube quota exhausted: fall back to the strongest proven idea rather than failing the night
@@ -265,7 +291,7 @@ Return JSON {{"candidates": [{{"topic": "specific topic with its angle, in Engli
     if len(top) > 1:
         try:
             listing = "\n".join(f"{i}. {x['topic']} | proven views: top {x['stats'].get('top', 0):,}, "
-                                 f"{x['stats'].get('big', 0)} big videos, best recent {x['stats'].get('views_per_day', 0):,}/day | "
+                                 f"{x['stats'].get('big', 0)} big videos, {x['stats'].get('small_hits', 0)} small-channel breakouts, best recent {x['stats'].get('views_per_day', 0):,}/day | "
                                  f"examples: {[e['title'] for e in x['stats'].get('examples', [])]}" for i, x in enumerate(top))
             j = lib.gemini(f"""You are the head of content for the YouTube channel "{CH['name']}" ({CH['language']}; {CH['audience']}).
 All of these topics have proven demand. Pick the ONE most likely to get the most views for a new video now:

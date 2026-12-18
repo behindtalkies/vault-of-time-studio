@@ -72,15 +72,27 @@ def yt_top(query, n=8, lang=None):
         return []
     v = lib.http("GET", "https://www.googleapis.com/youtube/v3/videos?" + urllib.parse.urlencode(
         {"part": "snippet,statistics,contentDetails", "id": ",".join(ids), "key": key}))
+    subs = {}
+    try:
+        chs = list({it["snippet"]["channelId"] for it in v.get("items", [])})[:50]
+        c = lib.http("GET", "https://www.googleapis.com/youtube/v3/channels?" + urllib.parse.urlencode(
+            {"part": "statistics", "id": ",".join(chs), "key": key}))
+        subs = {it["id"]: int(it.get("statistics", {}).get("subscriberCount", 0) or 0) for it in c.get("items", [])}
+    except Exception as e:  # noqa: BLE001
+        log("channel sizes unavailable:", e)
     out = []
     for it in v.get("items", []):
         out.append({"title": it["snippet"]["title"], "channel": it["snippet"]["channelTitle"],
+                    "subs": subs.get(it["snippet"]["channelId"]),
                     "views": int(it["statistics"].get("viewCount", 0)),
                     "published": it["snippet"]["publishedAt"][:10],
                     "duration": it["contentDetails"]["duration"],
                     "thumb": it["snippet"]["thumbnails"].get("high", {}).get("url", "")})
     out.sort(key=lambda x: -x["views"])
-    return out[:n]
+    # always keep small-channel breakouts in the list: they show what YouTube pushes to new viewers right now
+    top = out[:n]
+    top += [x for x in out[n:] if x.get("subs") is not None and x["subs"] < 50_000 and x["views"] >= 5 * max(x["subs"], 1)][:4]
+    return top
 
 
 # ---------------------------------------------------------------- 1. brief
@@ -92,7 +104,12 @@ def make_brief():
     except Exception as e:  # noqa: BLE001  (YouTube quota out: write the brief without competitor list)
         log("competitor lookup skipped:", e)
         comp = []
-    comp_txt = "\n".join(f"- {c['title']} | {c['channel']} | {c['views']:,} views | {c['published']} | {c['duration']}"
+    def _tag(c):
+        sub = c.get("subs")
+        if sub is not None and sub < 50_000 and c["views"] >= 5 * max(sub, 1):
+            return f" | SMALL CHANNEL BREAKOUT ({sub:,} subscribers)"
+        return f" | {sub:,} subscribers" if sub is not None else ""
+    comp_txt = "\n".join(f"- {c['title']} | {c['channel']} | {c['views']:,} views | {c['published']} | {c['duration']}{_tag(c)}"
                          for c in comp)
     prompt = f"""You are the head of content for the YouTube channel "{CH['name']}" ({CH['language']}; audience: {CH['audience']}).
 Winning lanes for this channel: {CH['lanes']}.
@@ -104,6 +121,10 @@ The most-viewed long videos on this topic right now:
 
 Plan the episode to beat them. Find an angle that is more specific, more surprising and more emotional than theirs while staying 100% factual.
 The angle and title must NOT repeat the framing of any video listed above: viewers must see a clearly different promise.
+Videos marked SMALL CHANNEL BREAKOUT got their views without an existing audience, so their packaging is what YouTube is
+pushing to new viewers right now. Study WHY they worked (the kind of curiosity, the promise, word choice, how specific
+they are, what the thumbnail would show) and apply that pattern to our own original angle, title and thumbnail.
+Never copy their words, title or thumbnail idea.
 Return JSON:
 {{"topic": "...", "angle": "one sentence: the specific promise of this video",
  "title": "best title ({CH['title_rules']})", "title_alternatives": ["...", "..."],
