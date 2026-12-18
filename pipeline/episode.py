@@ -628,6 +628,15 @@ def beat_list():
 _CAST = {"n": 0, "lock": threading.Lock()}
 
 
+def styled(core, facts):
+    """The full picture prompt. A drawn film leads with the style, because the fast model obeys the first words most."""
+    if ART2D:
+        return ("Flat 2D cartoon illustration, hand-drawn comic panel with bold black ink outlines and flat cel-shaded "
+                f"colours, of: {core}. {CH['image_style']}. Drawn, never photographic or 3D. No words, letters or "
+                "numbers anywhere in the picture. Well lit, never a black background")
+    return f"{core}. {facts + '. ' if facts else ''}{CH['image_style']}. Well lit, never a black background"
+
+
 def cast_sheets():
     """One reference drawing per recurring character, so the same person looks the same in every picture."""
     if not ART2D or not os.path.exists(P("cast.json")):
@@ -799,7 +808,7 @@ def images():
 
     def make(item):
         si, bi, b = item
-        prompt = f"{b['prompt']}. Historical accuracy: {rules}. {CH['image_style']}. Well lit, never a black background"
+        prompt = styled(b['prompt'], f"Historical accuracy: {rules}")
         key = f"{si:02d}_{bi:03d}"
         if b.get("photo"):
             data, credit = pick_photo(b)
@@ -824,7 +833,7 @@ def images():
                 return True
             except Exception as e:  # noqa: BLE001
                 log(f"image {si}/{bi} attempt {attempt + 1} failed: {e}")
-                prompt = f"Historical documentary scene: {b['prompt'][:300]}. {CH['image_style']}. Well lit, never a black background"
+                prompt = styled(b['prompt'][:300], "")
                 time.sleep(5)
         return False
 
@@ -887,7 +896,7 @@ def image_qa():
 
         def redo(arg):
             (si, bi, b), info = arg
-            prompt = f"{info.get('fixed_prompt') or b['prompt']}. Must follow: {rules[:900]}. {CH['image_style']}. Well lit, never a black background"
+            prompt = styled(info.get('fixed_prompt') or b['prompt'], f"Must follow: {rules[:900]}")
             try:
                 hero = b.get("kling") or (si == 0 and bi == 0)
                 data = draw(b, prompt, hero, len(beat_list()))

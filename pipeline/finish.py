@@ -528,6 +528,23 @@ def deliver(failed_reason=None):
     if os.path.exists(P("topic_pick.json")):
         d.upload(P("topic_pick.json"), folder, "why_this_topic.json", "application/json")
     if is_test:
+        try:  # one sheet with every picture of the test, so the look can be judged at a glance
+            import glob
+            pics = sorted(glob.glob(P("cast", "*.jpg"))) + sorted(glob.glob(P("images", "*.jpg")))[:40]
+            if pics:
+                tiles = []
+                for f in pics:
+                    im = cv2.imread(f)
+                    if im is not None:
+                        tiles.append(cv2.resize(im, (384, 216), interpolation=cv2.INTER_AREA))
+                cols = 5
+                while len(tiles) % cols:
+                    tiles.append(np.zeros((216, 384, 3), np.uint8))
+                sheet = np.vstack([np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)])
+                cv2.imwrite(P("pictures.jpg"), sheet, [cv2.IMWRITE_JPEG_QUALITY, 82])
+                d.upload(P("pictures.jpg"), folder, "pictures.jpg", "image/jpeg")
+        except Exception as e:  # noqa: BLE001
+            log("picture sheet skipped:", str(e)[:120])
         log("test delivered to Drive:", NOT_READY, "/", "TEST - " + base)
         return
     d.rename(folder, final)
