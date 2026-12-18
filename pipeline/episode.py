@@ -764,42 +764,76 @@ def clips():
 
 
 # ---------------------------------------------------------------- 8. music
-@stage("music.done")
-def music():
-    t = load("timing.json")
-    try:
-        b = load("brief.json")
-        # a different score for every film, matched to its era, place and mood (never one recurring track)
-        prompt = lib.gemini(f"""Write a one-sentence prompt for an instrumental documentary underscore for the film
-"{b['title']}" (angle: {b['angle']}). Choose instruments, tempo and mood that fit its era, place and emotional arc
-(for example 1920s Chicago jazz-noir, Mughal-era sitar and tabla, cold-war synth tension, ancient Mesopotamian drones).
-It must sit quietly under narration: no vocals, no lyrics, no sudden loud hits. Return only the prompt.""",
-                            model=lib.FAST_MODEL, temperature=1.0).strip().strip('"')[:450]
-        if not prompt:
-            raise ValueError("no music prompt")
-        log("music prompt:", prompt)
-        data, last = None, None
-        try:  # Google Lyria 3 Pro: about $0.08 a track, same Gemini key
-            data = lib.lyria_music("Instrumental only, no vocals, no lyrics, no singing. A 3-minute documentary "
-                                   "background score that stays calm under narration, steady with no sudden loud "
-                                   "hits, and ends gently so it loops cleanly. " + prompt)
-            log("music generated with Lyria")
+def _one_track(prompt):
+    """One instrumental track (about 3 minutes). Lyria first (three tries, simpler prompt on the last), then ElevenLabs."""
+    pre = ("Instrumental only, no vocals, no lyrics, no singing. A 3-minute documentary background score that stays "
+           "calm under narration, steady with no sudden loud hits, and ends gently. ")
+    for attempt in range(3):
+        try:
+            p = prompt if attempt < 2 else "Calm cinematic documentary underscore, soft strings and piano, slow tempo."
+            return lib.lyria_music(pre + p), "Lyria"
         except Exception as e:  # noqa: BLE001
-            last = e
-            log("Lyria music failed, trying ElevenLabs:", e)
-        if data is None:
-            data = lib.http("POST", f"{lib.XI}/music?output_format=mp3_44100_128",
-                            {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]},
-                            {"prompt": prompt, "music_length_ms": 180000, "force_instrumental": True},
-                            timeout=600, raw=True, tries=2)
-            log("music generated with ElevenLabs")
-        with open(P("music.mp3"), "wb") as f:
-            f.write(data)
-        _ = last
+            log(f"Lyria try {attempt + 1} failed:", str(e)[:200])
+            time.sleep(15 * (attempt + 1))
+    data = lib.http("POST", f"{lib.XI}/music?output_format=mp3_44100_128",
+                    {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]},
+                    {"prompt": prompt, "music_length_ms": 180000, "force_instrumental": True},
+                    timeout=600, raw=True, tries=2)
+    return data, "ElevenLabs"
+
+
+def music():
+    """Music is REQUIRED: three different tracks (opening, middle, closing mood) joined into one long bed, so a long
+    film never repeats one short loop. If no track at all can be made the run stops instead of shipping a silent video."""
+    if os.path.exists(P("music.mp3")) and os.path.getsize(P("music.mp3")) > 200_000:
+        log("skip music (done)")
+        return
+    b = load("brief.json")
+    try:
+        ps = lib.gemini(f"""Write three one-sentence prompts for the instrumental underscore of the documentary
+"{b['title']}" (angle: {b['angle']}). Same instrument family and world for all three so they feel like one score, fitted
+to the film's era and place (for example 1920s Chicago jazz-noir, Mughal-era sitar and tabla, cold-war synth tension,
+ancient Mesopotamian drones), but three moods: 1) opening - curious, drawing the viewer in; 2) middle - tension and
+momentum; 3) closing - reflective, bittersweet. Each must sit quietly under narration: no vocals, no lyrics, no sudden
+loud hits. Return JSON {{"prompts": ["...", "...", "..."]}}""", model=lib.FAST_MODEL, json_out=True, temperature=1.0)["prompts"][:3]
     except Exception as e:  # noqa: BLE001
-        log("music unavailable, video will have narration only:", e)
+        log("music prompts failed, using a safe default:", e)
+        ps = ["Calm cinematic documentary underscore with soft strings and piano, curious mood.",
+              "Tense, steady cinematic documentary underscore with low strings and a soft pulse.",
+              "Reflective, bittersweet cinematic documentary underscore with piano and warm strings."]
+    parts = []
+    for i, pr in enumerate(ps):
+        try:
+            data, src = _one_track(str(pr)[:450])
+            fp = P(f"music_{i}.mp3")
+            with open(fp, "wb") as f:
+                f.write(data)
+            parts.append(fp)
+            log(f"music track {i + 1}/3 made with {src}: {str(pr)[:110]}")
+        except Exception as e:  # noqa: BLE001
+            log(f"music track {i + 1}/3 failed:", str(e)[:200])
+    if not parts:
+        raise RuntimeError("no background music could be made (Lyria and ElevenLabs both failed) - "
+                           "music is required, so this video is not finished; re-run to try again")
+    # every track brought to the same loudness, then joined with 4-second crossfades into one bed
+    cmd = ["ffmpeg", "-y", "-loglevel", "error"]
+    for fp in parts:
+        cmd += ["-i", fp]
+    norm = "".join(f"[{i}:a]loudnorm=I=-18:TP=-2:LRA=9,aresample=44100,aformat=channel_layouts=stereo[a{i}];"
+                   for i in range(len(parts)))
+    if len(parts) == 1:
+        fc = norm.rstrip(";").replace("[a0]", "[out]")
+    else:
+        fc, cur = norm, "a0"
+        for i in range(1, len(parts)):
+            nxt = "out" if i == len(parts) - 1 else f"x{i}"
+            fc += f"[{cur}][a{i}]acrossfade=d=4:c1=tri:c2=tri[{nxt}];"
+            cur = nxt
+        fc = fc.rstrip(";")
+    subprocess.run(cmd + ["-filter_complex", fc, "-map", "[out]", "-c:a", "libmp3lame", "-b:a", "192k", P("music.mp3")],
+                   check=True)
+    log(f"music bed ready from {len(parts)} track(s)")
     open(P("music.done"), "w").write("ok")
-    _ = t
 
 
 # ---------------------------------------------------------------- run

@@ -291,8 +291,13 @@ def main():
     music = P(work, "music.mp3")
     dur = total / FPS
     if os.path.exists(music):
-        fc = (f"[1:a]aloop=loop=-1:size=2000000000,atrim=0:{dur},volume=0.10,afade=t=in:d=3,"
-              f"afade=t=out:st={dur - 4}:d=4[m];[0:a]apad=whole_dur={dur}[n];[n][m]amix=inputs=2:normalize=0[a]")
+        # the bed is already levelled to -18 LUFS; -19 dB puts it about 20 dB under the voice (-16 LUFS):
+        # clearly present on a phone speaker or TV, never fighting the narration. It opens a little louder for the
+        # first seconds, before the voice settles in, then sits back.
+        fc = (f"[1:a]aloop=loop=-1:size=2000000000,atrim=0:{dur},"
+              f"volume='if(lt(t,6),0.22,if(lt(t,9),0.22-(t-6)*0.036,0.112))':eval=frame,afade=t=in:d=2,"
+              f"afade=t=out:st={dur - 5}:d=5[m];[0:a]apad=whole_dur={dur}[n];[n][m]amix=inputs=2:normalize=0,"
+              f"alimiter=limit=0.89[a]")
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", narr, "-i", music, "-i", P(work, "video_only.mp4"),
                "-filter_complex", fc, "-map", "2:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                "-shortest", P(work, "video.mp4")]

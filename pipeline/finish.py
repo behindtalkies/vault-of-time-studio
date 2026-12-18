@@ -341,6 +341,8 @@ def quality_gate():
     if not os.path.exists(v) or os.path.getsize(v) < (2_000_000 if test else 50_000_000):
         problems.append("video missing or too small")
         return problems
+    if not os.path.exists(P("music.mp3")):
+        problems.append("no background music (music is required)")
     vd, ad = probe(v, "v:0"), probe(v, "a:0")
     narr = load("timing.json")["duration"]
     if abs(vd - ad) > 2.0:
