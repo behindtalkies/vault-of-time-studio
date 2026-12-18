@@ -470,17 +470,18 @@ def flux_image(prompt, w=1344, h=768):
 OK_LICENSES = ("cc0", "public domain", "pd", "cc by", "cc-by")
 
 
-def commons_photo(query, min_width=1500):
-    """Find a freely licensed photo on Wikimedia Commons. Returns (bytes, credit) or (None, None)."""
+def commons_candidates(query, n=4, min_width=1200):
+    """Freely licensed landscape photos on Wikimedia Commons for a query: [{"title", "data", "credit"}], best match first."""
     params = {"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
-              "gsrsearch": f"{query} filetype:bitmap", "gsrlimit": 12, "prop": "imageinfo",
+              "gsrsearch": f"{query} filetype:bitmap", "gsrlimit": 15, "prop": "imageinfo",
               "iiprop": "url|size|extmetadata", "iiurlwidth": 2400}
     h = {"User-Agent": "VideoPipeline/1.0 (documentary research; hi@behindtalkies.com)"}
     try:
         r = http("GET", "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params), h, timeout=60)
     except Exception as e:  # noqa: BLE001
         log("commons search failed:", e)
-        return None, None
+        return []
+    out = []
     pages = sorted((r.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
     for p in pages:
         ii = (p.get("imageinfo") or [{}])[0]
@@ -491,14 +492,22 @@ def commons_photo(query, min_width=1500):
         if not any(lic.startswith(x) or x in lic for x in OK_LICENSES):
             continue
         artist = re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "") or "Unknown").strip()
-        url = ii.get("thumburl") or ii.get("url")
         try:
-            data = http("GET", url, h, raw=True, timeout=120)
+            data = http("GET", ii.get("thumburl") or ii.get("url"), h, raw=True, timeout=120, tries=2)
         except Exception:  # noqa: BLE001
             continue
-        credit = f"{p.get('title', '').replace('File:', '')} by {artist[:80]}, {meta.get('LicenseShortName', {}).get('value', '')} (Wikimedia Commons)"
-        return data, credit
-    return None, None
+        out.append({"title": p.get("title", ""), "data": data,
+                    "credit": f"{p.get('title', '').replace('File:', '')} by {artist[:80]}, "
+                              f"{meta.get('LicenseShortName', {}).get('value', '')} (Wikimedia Commons)"})
+        if len(out) >= n:
+            break
+    return out
+
+
+def commons_photo(query, min_width=1500):
+    """First freely licensed photo for a query. Returns (bytes, credit) or (None, None)."""
+    c = commons_candidates(query, n=1, min_width=min_width)
+    return (c[0]["data"], c[0]["credit"]) if c else (None, None)
 
 
 # ---------- backup voice: Gemini TTS ----------

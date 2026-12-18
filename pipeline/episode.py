@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 
@@ -599,12 +600,51 @@ def images():
     if os.path.exists(P("photo_credits.json")):
         credits = load("photo_credits.json")
 
+    used, lock = set(), threading.Lock()
+
+    def pick_photo(b):
+        """Look at up to 4 real photographs for this line and keep the one that truly shows it; never reuse a photo."""
+        import cv2
+        import numpy as np
+        with lock:
+            cands = [c for c in lib.commons_candidates(b["photo"], n=6) if c["title"] not in used][:4]
+        if not cands:
+            return None, None
+        small = []
+        for c in cands:
+            im = cv2.imdecode(np.frombuffer(c["data"], np.uint8), cv2.IMREAD_COLOR)
+            if im is None:
+                small.append(c["data"])
+                continue
+            hh, ww = im.shape[:2]
+            im = cv2.resize(im, (640, max(1, int(640 * hh / ww))), interpolation=cv2.INTER_AREA)
+            small.append(cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes())
+        try:
+            res = lib.gemini_vision(
+                f"A history documentary line: \"{b['text'][:300]}\"\nThe picture should show: {b['prompt'][:200]}\n"
+                f"Here are {len(small)} real photographs found for \"{b['photo']}\". Which ONE best shows what the line is "
+                "about? It must be a genuine photograph of the actual place, ruin, landscape or object (a museum display "
+                "is fine). Do not pick diagrams, drawings with markup, modern scale models or dioramas, book pages, "
+                "logos, coins when the line is not about coins, or a photo of a different subject. "
+                'Return JSON {"pick": <1-based number, or 0 if none fits>}', small)
+            k = int(res.get("pick", 0) or 0)
+        except Exception as e:  # noqa: BLE001
+            log("photo pick failed, using a generated picture:", str(e)[:120])
+            return None, None
+        if not 1 <= k <= len(cands):
+            return None, None
+        with lock:
+            if cands[k - 1]["title"] in used:
+                return None, None
+            used.add(cands[k - 1]["title"])
+        return cands[k - 1]["data"], cands[k - 1]["credit"]
+
     def make(item):
         si, bi, b = item
         prompt = f"{b['prompt']}. Historical accuracy: {rules}. {CH['image_style']}. Well lit, never a black background"
         key = f"{si:02d}_{bi:03d}"
         if b.get("photo"):
-            data, credit = lib.commons_photo(b["photo"])
+            data, credit = pick_photo(b)
             if data:
                 path = P("images", key + ".jpg")
                 with open(path + ".src", "wb") as f:
