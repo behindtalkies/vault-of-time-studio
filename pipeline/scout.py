@@ -25,7 +25,7 @@ NOW = datetime.datetime.utcnow()
 
 def get(path, **q):
     q["key"] = KEY
-    return lib.http("GET", YT + path + "?" + urllib.parse.urlencode(q))
+    return lib.http("GET", YT + path + "?" + urllib.parse.urlencode(q), tries=1 if path == "search" else 3)
 
 
 def secs(d):
