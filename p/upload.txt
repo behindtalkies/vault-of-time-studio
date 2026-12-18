@@ -1,0 +1,58 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+What Nobody Tells You About the Etruscans
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. ROME ERASED THEM
+2. THE FORBIDDEN SCIENCE
+3. BEFORE ROME EXISTED
+4. THE REAL MASTERS
+5. THEIR DARK SECRETS
+6. WHO RULED FIRST?
+
+ALTERNATIVE TITLES
+The Etruscans Had a Secret Rome Never Learned
+The Ancient Civilization Built For the Dead
+
+DESCRIPTION
+Long before Rome conquered the Mediterranean, a far stranger civilization dominated ancient Italy. The Etruscans mapped the cosmos across stormy skies, granted women unprecedented freedom, and left behind massive necropolises carved deep into the earth. Step inside the eerie, forgotten world of the real power that shaped Rome.
+
+0:00 Intro
+0:58 How Did the Etruscans Read the Future?
+2:02 Why Did They Build Entire Cities for the Dead?
+
+Sources:
+- researchgate.net
+- wikipedia.org
+- uchicago.edu
+- dokumen.pub
+- unimi.it
+- wikipedia.org
+- brewminate.com
+- khanacademy.org
+- museoetru.it
+- philipharland.com
+- uwaterloo.ca
+- openlibhums.org
+- ancientworldmagazine.com
+- unesco.org
+- atlasobscura.com
+
+TAGS
+Etruscans, Ancient Etruria, Ancient Rome, Roman history, Etruscan civilization, Etruscan tombs, ancient history documentary, Haruspices, Etruscan divination, ancient mysteries, Roman origins, Etruscan culture, liver divination, history documentary, ancient religion
+
+PINNED COMMENT
+Which aspect of Etruscan culture surprises you the most: their lightning divination, the equality of their women, or the massive stone cities they built entirely for the dead?
+
+PHOTO CREDITS (paste into description)
+- 006- Tomba della Capanna, VII sec. a.C., nel Tumulo II della Banditaccia a Cerveteri -FG6.jpg by Fabrizio Garrisi, CC0 (Wikimedia Commons)
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (English)
+- Language: English
