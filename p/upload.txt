@@ -1,0 +1,57 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+Petrol Pump Economics | एक लीटर पर मालिक को क्या मिलता है?
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. JUST ₹1 PROFIT?
+2. ₹2,000 BILL: ₹20 PROFIT
+3. THE ₹1 REALITY
+4. PETROL PUMP TRUTH
+5. ₹18 LAKH GAMBLE
+6. ONLY ₹1 LEFT?
+
+ALTERNATIVE TITLES
+The Real Petrol Pump Math | पेट्रोल पंप की छुपी हुई कमाई
+Inside a Petrol Pump | पेट्रोल बेचने में कितना फायदा है?
+
+DESCRIPTION
+हर बार जब आप ₹2,000 का पेट्रोल भरवाते हैं, तो क्या आपको लगता है कि पंप मालिक की जेब में ₹500 या ₹200 जाते हैं? कड़वा सच यह है कि भारी बिजली बिल, ऑपरेशंस और हवा में उड़ जाने वाले 'इवेपोरेशन लॉस' के बाद एक लीटर पर मालिक का नेट प्रॉफिट ₹1 से भी कम बचता है! तो फिर लाखों-करोड़ों की लागत वाला यह बिज़नेस आखिर कैसे टिकता है और असल कमाई कहाँ से होती है—देखिए इस वीडियो में पूरा सच।
+
+Petrol Pump Business Model, Indian Oil, HPCL, BPCL Dealership Profit Margin, Business Case Study Explained in Hindi.
+
+0:00 शुरुआत
+1:10 1 लीटर पेट्रोल में मालिक का असली प्रॉफिट कितना?
+3:03 करोड़ों की सेल के बाद भी पेट्रोल पंप बंद क्यों हो जाते हैं?
+
+Sources:
+- business-standard.com
+- anikbiswas.in
+- iocl.com
+- scribd.com
+- smcinsurance.com
+- mdgservices.in
+- iocl.com
+- casemine.com
+- casemine.com
+- taxguru.in
+- petrolpumpguru.com
+- mypunepulse.com
+- quora.com
+- indirafuel.com
+- pumpdesk.in
+
+TAGS
+Petrol Pump Economics, Petrol Pump Business Hindi, Petrol Pump Profit Margin, Petrol Pump Dealership Cost, Indian Oil Dealer Commission, HPCL BPCL Petrol Pump, Petrol Price Breakdown India, Business Case Study Hindi, Petrol Evaporation Loss, Petrol Pump Reality, Ek Litre Par Kitna Munafa, Petrol Pump Earning, Business Explained in Hindi, Fuel Retail Margin, Petrol Pump Side Business
+
+PINNED COMMENT
+क्या आपको लगता था कि पेट्रोल पंप मालिक हर लीटर पर मोटा मुनाफा कमाते हैं, या आज पहली बार यह ₹1 से कम के मार्जिन का सच पता चला? अपनी राय कमेंट्स में ज़रूर बताएं!
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (Hindi)
+- Language: Hindi
