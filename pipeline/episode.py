@@ -371,7 +371,10 @@ When a real photograph would show the line best, add "photo": a short English Wi
 (e.g. "Al Capone 1930 photograph", "Chicago Tribune 1929 front page", "Henry Ford Model T factory 1913").
 Real archival material makes the film feel authentic: use it for up to {CH.get('photo_share', 40)}% of the beats where it exists, never for
 reconstructed scenes of people before photography. {CH.get('photo_note', '')}
-Return JSON {{"beats": [{{"n": 1, "prompt": "...", "kling": false, "motion": "short camera move for Kling if kling", "stamp": "", "photo": ""}}]}}
+Write "photo" as 2-4 words: the proper name plus what it is ("Petra Treasury facade", "Etruscan bronze mirror",
+"Carthage Tophet stelae", "Hittite Lion Gate Hattusa"). Add "photo_kind": "site" for places, ruins, buildings and
+landscapes, or "object" for artefacts, statues, pottery, jewellery, coins, tablets and inscriptions kept in museums.
+Return JSON {{"beats": [{{"n": 1, "prompt": "...", "kling": false, "motion": "short camera move for Kling if kling", "stamp": "", "photo": "", "photo_kind": ""}}]}}
 with exactly {len(beats)} items.
 
 Beats:
@@ -385,7 +388,8 @@ Beats:
                 kling_left -= 1
             out.append({"text": t, "prompt": it.get("prompt") or b["thumbnail_scene"], "kling": k,
                         "motion": it.get("motion", ""), "stamp": it.get("stamp", ""),
-                        "photo": "" if k else (it.get("photo") or "")})
+                        "photo": "" if k else (it.get("photo") or ""),
+                        "photo_kind": (it.get("photo_kind") or "site") if not k else ""})
         # always give the opening a hero shot
         if si == 0 and out and int(os.environ.get("KLING_CLIPS", "4")) > 0:
             out[0]["kling"] = True
@@ -600,25 +604,77 @@ def images():
     if os.path.exists(P("photo_credits.json")):
         credits = load("photo_credits.json")
 
-    used, lock, gate = set(), threading.Lock(), threading.Semaphore(2)
+    used, lock, gate = set(), threading.Lock(), threading.Semaphore(3)
     tally = {"asked": 0, "found": 0, "picked": 0}
 
-    def pick_photo(b):
-        """Look at up to 4 real photographs for this line and keep the one that truly shows it; never reuse a photo."""
+    def frame_169(data):
+        """Any photo as a 1920x1080 frame: wide photos are cropped a little, tall or square ones (most museum objects)
+        sit sharp in the middle of a soft, darkened copy of themselves instead of being cropped to pieces."""
         import cv2
         import numpy as np
+        im = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+        if im is None:
+            return None
+        hh, ww = im.shape[:2]
+        W, H = 1920, 1080
+        if ww / hh >= 1.5:
+            sc = max(W / ww, H / hh)
+            im = cv2.resize(im, (int(ww * sc + 0.5), int(hh * sc + 0.5)), interpolation=cv2.INTER_AREA if sc < 1 else cv2.INTER_CUBIC)
+            y0, x0 = (im.shape[0] - H) // 2, (im.shape[1] - W) // 2
+            out = im[y0:y0 + H, x0:x0 + W]
+        else:
+            sc = max(W / ww, H / hh)
+            bg = cv2.resize(im, (int(ww * sc + 0.5), int(hh * sc + 0.5)), interpolation=cv2.INTER_AREA)
+            y0, x0 = (bg.shape[0] - H) // 2, (bg.shape[1] - W) // 2
+            bg = bg[y0:y0 + H, x0:x0 + W]
+            q = cv2.resize(bg, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+            q = cv2.GaussianBlur(q, (0, 0), 14)
+            bg = cv2.convertScaleAbs(cv2.resize(q, (W, H), interpolation=cv2.INTER_LINEAR), alpha=0.42, beta=0)
+            fs = min((H - 60) / hh, (W - 60) / ww)
+            fg = cv2.resize(im, (int(ww * fs), int(hh * fs)), interpolation=cv2.INTER_AREA if fs < 1 else cv2.INTER_CUBIC)
+            y0, x0 = (H - fg.shape[0]) // 2, (W - fg.shape[1]) // 2
+            cv2.rectangle(bg, (x0 - 3, y0 - 3), (x0 + fg.shape[1] + 2, y0 + fg.shape[0] + 2), (18, 18, 18), -1)
+            bg[y0:y0 + fg.shape[0], x0:x0 + fg.shape[1]] = fg
+            out = bg
+        return cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, 93])[1].tobytes()
+
+    cache = {}
+
+    def search(kind, q):
+        """Candidates for one search phrase, remembered so the same phrase is never fetched twice."""
+        key = (kind, q.lower())
+        with lock:
+            if key in cache:
+                return cache[key]
+        with gate:
+            if kind == "object":
+                found = lib.met_candidates(q, 3) + lib.cleveland_candidates(q, 2) + lib.aic_candidates(q, 2)
+                found += lib.commons_candidates(q, n=4)
+            else:
+                found = lib.commons_candidates(q, n=7) + lib.wiki_candidates(q, 2)
+        with lock:
+            cache[key] = found
+        return found
+
+    def pick_photo(b):
+        """Look at real photographs for this line (photo libraries and museum collections) and keep the one that truly
+        shows it; never reuse a photo."""
+        import cv2
+        import numpy as np
+        kind = "object" if b.get("photo_kind") == "object" else "site"
         words = re.sub(r"[^\w\s'-]", " ", b["photo"]).split()
-        tries = [b["photo"]] + [" ".join(words[:k]) for k in (4, 3, 2) if len(words) > k]
+        tries = [b["photo"]] + [" ".join(words[:k]) for k in (3, 2) if len(words) > k]
         found = []
-        with gate:  # at most two searches at a time, so Commons does not throttle us
-            for q in tries:  # a long query often finds nothing: fall back to its first words (the place or object)
-                found = lib.commons_candidates(q, n=9)
-                if found:
-                    break
+        for q in tries:  # a long phrase often finds nothing: fall back to its first words (the place or object)
+            found = search(kind, q)
+            if found:
+                break
+        if not found and kind == "site":
+            found = search("object", " ".join(words[:3]))
         with lock:
             tally["asked"] += 1
             tally["found"] += 1 if found else 0
-            cands = [c for c in found if c["title"] not in used][:6]
+            cands = [c for c in found if c["title"] not in used][:7]
         if not cands:
             return None, None
         small = []
@@ -628,15 +684,19 @@ def images():
                 small.append(c["data"])
                 continue
             hh, ww = im.shape[:2]
-            im = cv2.resize(im, (640, max(1, int(640 * hh / ww))), interpolation=cv2.INTER_AREA)
+            sc = 640 / max(hh, ww)
+            im = cv2.resize(im, (max(1, int(ww * sc)), max(1, int(hh * sc))), interpolation=cv2.INTER_AREA)
             small.append(cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes())
         try:
             res = lib.gemini_vision(
-                f"A history documentary line: \"{b['text'][:300]}\"\nThe picture should show: {b['prompt'][:200]}\n"
-                f"Here are {len(small)} real photographs found for \"{b['photo']}\". Which ONE best shows what the line is "
-                "about? It must be a genuine photograph of the actual place, ruin, landscape or object (a museum display "
-                "is fine). Do not pick diagrams, drawings with markup, modern scale models or dioramas, book pages, "
-                "logos, photos with a visible watermark or caption text, or a photo of a different subject. "
+                f"A history documentary about: {load('brief.json')['title']}\nNarration line: \"{b['text'][:300]}\"\n"
+                f"The picture should show: {b['prompt'][:200]}\n"
+                f"Here are {len(small)} real photographs found for \"{b['photo']}\". Pick the ONE a documentary editor would "
+                "cut to on this line: a genuine photograph of the place, ruin, landscape or object the line talks about, "
+                "or of a real object or site of the SAME people and period that illustrates the line's point (a museum "
+                "display is fine). Do not pick: something from a different civilization or a much later period, "
+                "diagrams, drawings with markup, modern scale models or dioramas, book pages, logos, modern paintings, "
+                "photos with a visible watermark or caption text, or tiny/blurred photos. "
                 'Return JSON {"pick": <1-based number, or 0 if none fits>}', small)
             k = int(res.get("pick", 0) or 0)
         except Exception as e:  # noqa: BLE001
@@ -644,12 +704,18 @@ def images():
             return None, None
         if not 1 <= k <= len(cands):
             return None, None
+        c = cands[k - 1]
         with lock:
-            if cands[k - 1]["title"] in used:
+            if c["title"] in used:
                 return None, None
-            used.add(cands[k - 1]["title"])
+            used.add(c["title"])
+        framed = frame_169(lib.full_photo(c))
+        if not framed:
+            return None, None
+        with lock:
             tally["picked"] += 1
-        return cands[k - 1]["data"], cands[k - 1]["credit"]
+            tally["museum"] = tally.get("museum", 0) + (1 if c["title"][:4] in ("met:", "cma:", "aic:") else 0)
+        return framed, c["credit"]
 
     def make(item):
         si, bi, b = item
@@ -686,7 +752,7 @@ def images():
         results = list(ex.map(make, todo))
     save("photo_credits.json", credits)
     log(f"real photos: wanted for {tally['asked']} lines, Commons had candidates for {tally['found']}, "
-        f"{tally['picked']} chosen as a true match")
+        f"{tally['picked']} chosen as a true match ({tally.get('museum', 0)} from museum collections)")
     missing = [t for t, ok in zip(todo, results) if not ok]
     if len(missing) > max(3, len(todo) // 20):
         raise RuntimeError(f"{len(missing)} images failed")

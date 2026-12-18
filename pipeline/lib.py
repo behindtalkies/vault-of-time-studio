@@ -490,7 +490,9 @@ def commons_candidates(query, n=4, min_width=1200):
     out = []
     for p in pages:
         ii = (p.get("imageinfo") or [{}])[0]
-        if ii.get("width", 0) < min_width or ii.get("width", 0) < ii.get("height", 1):
+        if max(ii.get("width", 0), ii.get("height", 0)) < min_width:
+            continue
+        if not p.get("title", "").lower().endswith((".jpg", ".jpeg", ".png")):
             continue
         meta = ii.get("extmetadata", {})
         lic = (meta.get("LicenseShortName", {}).get("value", "") or "").lower()
@@ -507,6 +509,136 @@ def commons_candidates(query, n=4, min_width=1200):
         if len(out) >= n:
             break
     return out
+
+
+_UA = {"User-Agent": "VideoPipeline/1.0 (documentary research; hi@behindtalkies.com)",
+       "AIC-User-Agent": "VideoPipeline/1.0 (hi@behindtalkies.com)"}
+
+
+def _grab(url):
+    try:
+        return http("GET", url, _UA, raw=True, timeout=120, tries=2)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def wiki_candidates(query, n=2):
+    """Lead photographs of the Wikipedia articles that best match the query (free licences only)."""
+    out = []
+    try:
+        r = http("GET", "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode(
+            {"action": "query", "format": "json", "generator": "search", "gsrsearch": query, "gsrlimit": 4,
+             "prop": "pageimages", "piprop": "name"}), _UA, timeout=60)
+        names = [p["pageimage"] for p in sorted((r.get("query") or {}).get("pages", {}).values(),
+                                                key=lambda p: p.get("index", 99)) if p.get("pageimage")]
+        if not names:
+            return out
+        r = http("GET", "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(
+            {"action": "query", "format": "json", "titles": "|".join("File:" + x for x in names[:4]),
+             "prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": 2400}), _UA, timeout=60)
+        for p in (r.get("query") or {}).get("pages", {}).values():
+            ii = (p.get("imageinfo") or [{}])[0]
+            meta = ii.get("extmetadata", {})
+            lic = (meta.get("LicenseShortName", {}).get("value", "") or "").lower()
+            if ii.get("width", 0) < 1000 or not any(lic.startswith(x) or x in lic for x in OK_LICENSES):
+                continue
+            if not (p.get("title", "").lower().endswith((".jpg", ".jpeg", ".png"))):
+                continue
+            data = _grab(ii.get("thumburl") or ii.get("url"))
+            if not data:
+                continue
+            artist = re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "") or "Unknown").strip()
+            out.append({"title": p.get("title", ""), "data": data,
+                        "credit": f"{p.get('title', '').replace('File:', '')} by {artist[:80]}, "
+                                  f"{meta.get('LicenseShortName', {}).get('value', '')} (Wikimedia Commons)"})
+            if len(out) >= n:
+                break
+    except Exception as e:  # noqa: BLE001
+        log("wikipedia photo search failed:", str(e)[:120])
+    return out
+
+
+def met_candidates(query, n=3):
+    """Public-domain object photographs from The Metropolitan Museum of Art (Open Access, CC0)."""
+    out = []
+    try:
+        r = http("GET", "https://collectionapi.metmuseum.org/public/collection/v1/search?" + urllib.parse.urlencode(
+            {"hasImages": "true", "q": query}), _UA, timeout=60, tries=2)
+        for oid in (r.get("objectIDs") or [])[:8]:
+            try:
+                o = http("GET", f"https://collectionapi.metmuseum.org/public/collection/v1/objects/{oid}", _UA,
+                         timeout=60, tries=1)
+            except Exception:  # noqa: BLE001
+                continue
+            if not o.get("isPublicDomain") or not o.get("primaryImage"):
+                continue
+            data = _grab(o.get("primaryImageSmall") or o["primaryImage"])
+            if not data:
+                continue
+            out.append({"title": f"met:{oid}", "data": data, "full": o["primaryImage"],
+                        "credit": f"{o.get('title', 'Object')[:90]}, {o.get('objectDate', '')}, "
+                                  "The Metropolitan Museum of Art (public domain, CC0)"})
+            if len(out) >= n:
+                break
+    except Exception as e:  # noqa: BLE001
+        log("Met search failed:", str(e)[:120])
+    return out
+
+
+def cleveland_candidates(query, n=2):
+    """CC0 object photographs from the Cleveland Museum of Art Open Access collection."""
+    out = []
+    try:
+        r = http("GET", "https://openaccess-api.clevelandart.org/api/artworks/?" + urllib.parse.urlencode(
+            {"q": query, "has_image": 1, "cc0": 1, "limit": 6}), _UA, timeout=60, tries=2)
+        for a in r.get("data") or []:
+            im = (a.get("images") or {})
+            url = (im.get("print") or im.get("web") or {}).get("url")
+            small = (im.get("web") or {}).get("url") or url
+            if not url:
+                continue
+            data = _grab(small)
+            if not data:
+                continue
+            out.append({"title": f"cma:{a.get('id')}", "data": data, "full": url,
+                        "credit": f"{(a.get('title') or 'Object')[:90]}, {a.get('creation_date', '')}, "
+                                  "Cleveland Museum of Art (CC0)"})
+            if len(out) >= n:
+                break
+    except Exception as e:  # noqa: BLE001
+        log("Cleveland search failed:", str(e)[:120])
+    return out
+
+
+def aic_candidates(query, n=2):
+    """Public-domain object photographs from the Art Institute of Chicago."""
+    out = []
+    try:
+        r = http("GET", "https://api.artic.edu/api/v1/artworks/search?" + urllib.parse.urlencode(
+            {"q": query, "limit": 6, "fields": "id,title,image_id,date_display,is_public_domain",
+             "query[term][is_public_domain]": "true"}), _UA, timeout=60, tries=2)
+        for a in r.get("data") or []:
+            if not a.get("image_id") or not a.get("is_public_domain"):
+                continue
+            data = _grab(f"https://www.artic.edu/iiif/2/{a['image_id']}/full/843,/0/default.jpg")
+            if not data:
+                continue
+            out.append({"title": f"aic:{a['id']}", "data": data,
+                        "full": f"https://www.artic.edu/iiif/2/{a['image_id']}/full/1686,/0/default.jpg",
+                        "credit": f"{(a.get('title') or 'Object')[:90]}, {a.get('date_display', '')}, "
+                                  "Art Institute of Chicago (public domain, CC0)"})
+            if len(out) >= n:
+                break
+    except Exception as e:  # noqa: BLE001
+        log("Art Institute search failed:", str(e)[:120])
+    return out
+
+
+def full_photo(c):
+    """Full-resolution bytes of a chosen candidate (museum candidates are first fetched small)."""
+    if c.get("full"):
+        return _grab(c["full"]) or c["data"]
+    return c["data"]
 
 
 def commons_photo(query, min_width=1500):
