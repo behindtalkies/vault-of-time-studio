@@ -1,0 +1,55 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+The Nabataean Monopoly Rome Couldn't Break
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. ROME'S DEADLIEST TRAP
+2. THEY BROKE ROME
+3. 10,000 DIED HERE
+4. HIDDEN IN STONE
+5. HOW THEY SURVIVED?
+6. WATER IN STONE
+
+ALTERNATIVE TITLES
+What Nobody Tells You About the Nabataeans
+The Desert Lords Who Outsmarted the Romans
+
+DESCRIPTION
+In 25 BC, ten thousand Roman soldiers marched into the Arabian desert to seize the world's most lucrative trade route—and vanished into a nightmare of thirst and betrayal. The desert wasn't conquered by Roman steel, but by a ghost kingdom that weaponized the one thing an empire couldn't buy: water.
+
+0:00 Intro
+1:00 How Did a Nomadic Tribe Build an Empire Out of Water?
+2:02 How Did the Ancient World's Greatest Traders Finally Lose Their City?
+
+Sources:
+- medium.com
+- archaeology.org
+- silverfoxstudios.design
+- museum.com
+- youtube.com
+- researchgate.net
+- sweiskloss.com
+- westernu.ca
+- nabataea.net
+- houseofsaud.com
+- traveltalesoflife.com
+- medium.com
+- arcgis.com
+- arcgis.com
+- researchgate.net
+
+TAGS
+Nabataeans, Ancient Rome, Petra history, Roman Empire documentary, ancient engineering, desert warfare, incense trade route, Emperor Augustus, ancient water systems, Syllaeus betrayal, Arabian desert history, Roman legions, lost civilizations, ancient monopolies, historical documentaries
+
+PINNED COMMENT
+Do you believe Syllaeus deliberately sabotaged the Roman army, or did Roman arrogance simply underestimate the brutal reality of the desert?
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (English)
+- Language: English
