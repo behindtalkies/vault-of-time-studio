@@ -600,14 +600,19 @@ def images():
     if os.path.exists(P("photo_credits.json")):
         credits = load("photo_credits.json")
 
-    used, lock = set(), threading.Lock()
+    used, lock, gate = set(), threading.Lock(), threading.Semaphore(2)
+    tally = {"asked": 0, "found": 0, "picked": 0}
 
     def pick_photo(b):
         """Look at up to 4 real photographs for this line and keep the one that truly shows it; never reuse a photo."""
         import cv2
         import numpy as np
+        with gate:  # at most two searches at a time, so Commons does not throttle us
+            found = lib.commons_candidates(b["photo"], n=6)
         with lock:
-            cands = [c for c in lib.commons_candidates(b["photo"], n=6) if c["title"] not in used][:4]
+            tally["asked"] += 1
+            tally["found"] += 1 if found else 0
+            cands = [c for c in found if c["title"] not in used][:4]
         if not cands:
             return None, None
         small = []
@@ -625,7 +630,7 @@ def images():
                 f"Here are {len(small)} real photographs found for \"{b['photo']}\". Which ONE best shows what the line is "
                 "about? It must be a genuine photograph of the actual place, ruin, landscape or object (a museum display "
                 "is fine). Do not pick diagrams, drawings with markup, modern scale models or dioramas, book pages, "
-                "logos, coins when the line is not about coins, or a photo of a different subject. "
+                "logos, photos with a visible watermark or caption text, or a photo of a different subject. "
                 'Return JSON {"pick": <1-based number, or 0 if none fits>}', small)
             k = int(res.get("pick", 0) or 0)
         except Exception as e:  # noqa: BLE001
@@ -637,6 +642,7 @@ def images():
             if cands[k - 1]["title"] in used:
                 return None, None
             used.add(cands[k - 1]["title"])
+            tally["picked"] += 1
         return cands[k - 1]["data"], cands[k - 1]["credit"]
 
     def make(item):
@@ -673,6 +679,8 @@ def images():
     with cf.ThreadPoolExecutor(int(os.environ.get("IMG_THREADS", "6"))) as ex:
         results = list(ex.map(make, todo))
     save("photo_credits.json", credits)
+    log(f"real photos: wanted for {tally['asked']} lines, Commons had candidates for {tally['found']}, "
+        f"{tally['picked']} chosen as a true match")
     missing = [t for t, ok in zip(todo, results) if not ok]
     if len(missing) > max(3, len(todo) // 20):
         raise RuntimeError(f"{len(missing)} images failed")

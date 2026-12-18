@@ -476,13 +476,18 @@ def commons_candidates(query, n=4, min_width=1200):
               "gsrsearch": f"{query} filetype:bitmap", "gsrlimit": 15, "prop": "imageinfo",
               "iiprop": "url|size|extmetadata", "iiurlwidth": 2400}
     h = {"User-Agent": "VideoPipeline/1.0 (documentary research; hi@behindtalkies.com)"}
-    try:
-        r = http("GET", "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params), h, timeout=60)
-    except Exception as e:  # noqa: BLE001
-        log("commons search failed:", e)
-        return []
+    pages = []
+    for attempt in range(3):  # Commons sometimes answers with an empty list when busy: ask again
+        try:
+            r = http("GET", "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params), h, timeout=60)
+        except Exception as e:  # noqa: BLE001
+            log("commons search failed:", str(e)[:120])
+            r = {}
+        pages = sorted((r.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
+        if pages:
+            break
+        time.sleep(2 + 3 * attempt)
     out = []
-    pages = sorted((r.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
     for p in pages:
         ii = (p.get("imageinfo") or [{}])[0]
         if ii.get("width", 0) < min_width or ii.get("width", 0) < ii.get("height", 1):
