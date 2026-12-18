@@ -67,21 +67,37 @@ CHANNELS = {
         "style": ("American English, calm and confident documentary storyteller: unhurried, warm, vivid scenes, plain "
                   "words, steady pace that holds attention for a long watch on TV; no shouting, no cliffhanger spam, "
                   "no academic jargon."),
-        "format": ("One of three shapes, whichever fits the topic: (1) SURVEY - one big question answered through 6-10 "
+        "format": ("PREFERRED SHAPE - ONE CIVILIZATION DEEP DIVE: one ancient people, city or place for the whole film, told "
+                   "through its strangest TRUE facts (how they lived, ate, ruled, worshipped, traded, fought and vanished), "
+                   "each chapter one surprising side of them, always saying what the evidence is. Otherwise one of three "
+                   "other shapes, whichever fits the topic: (1) SURVEY - one big question answered through 6-10 "
                    "places, artifacts or cases, one per chapter; (2) ANCIENT TEXT TOLD IN FULL - one ancient text or body of "
                    "tablets walked through from beginning to end, saying plainly what it actually says and what scholars "
                    "know, never invented claims; (3) REGION - the ancient sites of one region, especially North America "
                    "(mound builders, Chaco, Cahokia, Appalachia), one site per chapter."),
-        "lanes": ("ancient North America and its forgotten cities and mounds (US viewers, underserved); what ancient texts "
+        "lanes": ("ONE ANCIENT CIVILIZATION OR CITY PER FILM and what was truly strange about it (Hittites, Minoans, "
+                  "Etruscans, Carthage, Nabataeans of Petra, Olmecs, Indus Valley, Gobekli Tepe, Scythians, Nubia/Kush); "
+                  "ancient North America and its forgotten cities and mounds (US viewers, underserved); what ancient texts "
                   "and tablets actually say (Sumerian, Enoch, Gilgamesh, Dead Sea Scrolls) - factual, debunking myths; "
-                  "artifacts and structures that challenge the textbook story; lost and collapsed civilizations; deep prehistory"),
+                  "artifacts and structures that challenge the textbook story; deep prehistory"),
+        "photo_share": 65,
+        "photo_note": ("This channel's viewers distrust AI pictures of the ancient world. Wherever the real thing can be "
+                       "shown, use a real photograph: the actual ruins and sites, artefacts and statues in museums, "
+                       "inscriptions and tablets, landscapes, excavation photos and maps. Keep generated images only for "
+                       "reconstructions of living scenes that no photograph can show."),
         "image_style": ("photorealistic cinematic film still, epic scale, historically accurate setting, dramatic natural "
                         "light, volumetric haze, rich but natural colour, 35mm film grain, no text, no watermark, no logo"),
-        "title_rules": ("Short, concrete title in Title Case, under 60 characters: a tight numbered list with a challenge "
+        "title_rules": ("For a single civilization: name it and promise something strange and true about it, in our own "
+                        "words ('The Etruscans Should Not Have Existed', 'What Nobody Tells You About Carthage', "
+                        "'The Hittites Had a Secret Rome Never Learned') - never the phrases 'Weirder Than You Think' or "
+                        "'Stranger Than You Think', which belong to another channel. "
+                        "Short, concrete title in Title Case, under 60 characters: a tight numbered list with a challenge "
                         "('8 Ancient Artifacts Historians Still Argue About'), or 'What X Actually Says' for texts, or a "
                         "named place with its surprise ('The American City Older Than the Pyramids'). No ' | Documentary' "
                         "suffix needed. Never 'for Sleep', never a claim the video cannot prove, never another channel's title."),
-        "thumb_rules": ("a grid or panorama of 3-6 of the places/civilizations covered, epic and atmospheric, warm light, "
+        "thumb_rules": ("for a single civilization or text: ONE striking real-looking object or place from it (a mask, a "
+                        "statue's face, a gate, a tablet) large and sharp against a dark background, with one odd detail "
+                        "circled or arrowed; for surveys: a grid or panorama of 3-6 of the places/civilizations covered, epic and atmospheric, warm light, "
                         "2-4 huge words max, white with one word in yellow, thick black outline"),
         "subscribe": "If you love uncovering the lost chapters of human history, subscribe to Vault of Time.",
     },

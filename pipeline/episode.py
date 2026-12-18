@@ -368,8 +368,8 @@ When a real photograph would show the line best, add "photo": a short English Wi
 (a) real monuments, sites, artifacts, inscriptions and landscapes that exist today (e.g. "Kailasa temple Ellora"), and
 (b) for events after about 1850: genuine period photographs of the actual people, places, newspapers and documents
 (e.g. "Al Capone 1930 photograph", "Chicago Tribune 1929 front page", "Henry Ford Model T factory 1913").
-Real archival material makes the film feel authentic: use it for up to 40% of the beats where it exists, never for
-reconstructed scenes of people before photography.
+Real archival material makes the film feel authentic: use it for up to {CH.get('photo_share', 40)}% of the beats where it exists, never for
+reconstructed scenes of people before photography. {CH.get('photo_note', '')}
 Return JSON {{"beats": [{{"n": 1, "prompt": "...", "kling": false, "motion": "short camera move for Kling if kling", "stamp": "", "photo": ""}}]}}
 with exactly {len(beats)} items.
 
