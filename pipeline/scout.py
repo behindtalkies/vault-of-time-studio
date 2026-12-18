@@ -123,6 +123,29 @@ Return JSON {{"q": ["..."]}}""", model=lib.FAST_MODEL, json_out=True, temperatur
             print(f"  VID|{x['v']}|{x['d']}d|{x['len']}m|{x['t'][:110]}", flush=True)
 
 
+def catalogue(handle):
+    r = get("channels", part="snippet,statistics,contentDetails", forHandle=handle.lstrip("@"))
+    it = r["items"][0]
+    st = it["statistics"]
+    print(f"CHANNEL|{it['snippet']['title']}|subs {st.get('subscriberCount')}|videos {st.get('videoCount')}|"
+          f"views {st.get('viewCount')}|born {it['snippet']['publishedAt'][:10]}", flush=True)
+    pl, ids, tok = it["contentDetails"]["relatedPlaylists"]["uploads"], [], ""
+    for _ in range(4):
+        q = dict(part="contentDetails", playlistId=pl, maxResults=50)
+        if tok:
+            q["pageToken"] = tok
+        x = get("playlistItems", **q)
+        ids += [i["contentDetails"]["videoId"] for i in x.get("items", [])]
+        tok = x.get("nextPageToken")
+        if not tok:
+            break
+    for v in sorted(videos(ids), key=lambda v: v["d"]):
+        print(f"  CV|{v['v']}|{v['d']}d|{v['len']}m|{v['t'][:120]}", flush=True)
+
+
+if os.environ.get("SCOUT_HANDLE"):
+    catalogue(os.environ["SCOUT_HANDLE"])
+    sys.exit(0)
 for k in (CHANNELS if WHICH == "all" else [WHICH]):
     try:
         scout(k)
