@@ -1,0 +1,56 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+BALAJI vs LAY'S: The Rs 5 War | किसान के बेटे ने कैसे हराया
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. THE ₹5 WAR
+2. DEFEATED $200B PEPSI
+3. ₹5,400 CR SECRET
+4. HOW BALAJI WON?
+5. THE ₹5 TRICK
+6. ₹90 TO ₹5,400 CR
+
+ALTERNATIVE TITLES
+How BALAJI Wafers Beat LAY'S | सिनेमा कैंटीन से 5000 करोड़
+The Man Who Defeated LAY'S | BALAJI Wafers की असली कहानी
+
+DESCRIPTION
+सिर्फ 90 रुपये की नौकरी से ₹5,454 करोड़ का स्नैक साम्राज्य! कैसे एक किसान के बेटे ने ₹5 के पैकेट में 'कम हवा, ज्यादा चिप्स' और डिस्ट्रीब्यूटर मार्जिन के दम पर Lay's जैसी $200B अमेरिकी कंपनी के पसीने छुड़ा दिए? इस डॉक्यूमेंट्री में समझिए बिना किसी महंगे विज्ञापन के वेस्टर्न इंडिया का मार्केट लीडर बनने की पूरी इनसाइड स्टोरी।
+Balaji Wafers vs Lays, Chandubhai Virani success story, business case study, Indian FMCG market explained in Hindi.
+
+0:00 शुरुआत
+1:14 सिनेमा हॉल के लड़के ने LAY'S को कैसे डराया?
+2:50 BALAJI का 5000 करोड़ का गणित क्या है?
+
+Sources:
+- wordpress.com
+- dnaindia.com
+- thoughtonic.com
+- indiamart.com
+- indiamart.com
+- substack.com
+- reddit.com
+- economictimes.com
+- indiatimes.com
+- economictimes.com
+- finshots.in
+- quora.com
+- tradologie.com
+- tradologie.com
+- scribd.com
+
+TAGS
+Balaji Wafers, Lays vs Balaji, Chandubhai Virani, Balaji Wafers Success Story, Business Case Study Hindi, PepsiCo vs Balaji, FMCG Business India, Startup Case Study, Balaji Chips, Indian Business Stories, Chips to Air Ratio, Potato Chips War, Entrepreneurship Hindi, Business Documentary Hindi, Success Story Hindi
+
+PINNED COMMENT
+स्वाद और वैल्यू फॉर मनी के मामले में आपकी पहली पसंद कौन सी है—Balaji या Lay's? हमें कमेंट में जरूर बताएं!
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (Hindi)
+- Language: Hindi
