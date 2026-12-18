@@ -1,0 +1,25 @@
+name: Add music to finished videos
+
+# Adds a music score under the voice of READY/BACKUP videos in Drive that were made without one. Picture untouched.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "list (only count) or apply", required: false, default: "list"}
+      channel: {description: "channel key or all", required: false, default: "all"}
+
+jobs:
+  music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add music
+        working-directory: pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          python3 add_music.py "${{ inputs.mode || 'list' }}" "${{ inputs.channel || 'all' }}"
