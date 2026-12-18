@@ -1,0 +1,61 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+How a Bookkeeper Bought 90% of America's Oil | Rockefeller
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. THEY MADE HIM RICHER
+2. $1.4 BILLION PUNISHMENT
+3. THE GOVERNMENT FAILED
+4. BIGGER THAN AMERICA
+5. THEY BROKE NOTHING
+6. HE WON ANYWAY
+
+ALTERNATIVE TITLES
+Why the US Government Had to Destroy Rockefeller
+The Secret Deal That Made John D. Rockefeller
+The ENTIRE History of John D. Rockefeller in 2 Minutes
+
+DESCRIPTION
+The ENTIRE History of John D. Rockefeller in 2 Minutes.
+
+On May 15, 1911, the U.S. Supreme Court ordered the dismemberment of Standard Oil into 34 separate corporations, believing they had finally broken the world's most ruthless monopoly. How did a devout, penny-pinching clerk turn the government's ultimate punishment into a personal windfall peaking at an estimated $1.4 billion? From a penniless childhood with a con-artist father and a meticulous 50-cent ledger in Cleveland, Ohio, to weaponizing secret railroad rebates, ruthless buyouts, and the creation of an empire controlling 90% of American refining. This is how the world's first billionaire conquered capitalism itself.
+
+0:00 Cold Open
+1:02 Chapter 1: The Supreme Court's Mistake
+1:30 Chapter 2: The Bookkeeper's Ledger
+
+Sources:
+- wikipedia.org
+- thehustle.co
+- peopleandpowerngr.com
+- pbs.org
+- history.com
+- deeplydrivenpodcast.com
+- scribd.com
+- youtube.com
+- johndrockefeller.org
+- time.com
+- fs.blog
+- scribd.com
+- rockarch.org
+- scottishinventions.com
+- austinvernon.site
+
+PLAYLIST
+The ENTIRE History
+
+TAGS
+John D Rockefeller, Rockefeller, Standard Oil, Standard Oil monopoly, Rockefeller documentary, Rockefeller history, Gilded Age documentary, Gilded Age barons, monopoly documentary, first billionaire, Rockefeller wealth, American history documentary, Standard Oil antitrust, robber barons, business history
+
+PINNED COMMENT
+Was John D. Rockefeller an industrial genius who modernized modern capitalism, or a ruthless monopolist who should have been stopped sooner? Share your thoughts below.
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (English)
+- Language: English
