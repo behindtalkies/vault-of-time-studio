@@ -178,7 +178,7 @@ CHANNELS = {
                   "what went wrong'; family business splits; court-proven scams"),
         "art": "2d",  # the whole film is drawn; recurring characters keep one look (see episode.cast_sheets)
         "photo_share": 0,
-        "gemini_budget": 650,
+        "gemini_budget": 1100,
         "image_style": ("2D digital illustration in a modern Indian editorial comic style, bold clean ink outlines, flat "
                         "colours with soft cel shading, expressive faces with clear emotion, warm saturated palette with "
                         "deep teal shadows, detailed Indian setting, cinematic composition, same art style in every "

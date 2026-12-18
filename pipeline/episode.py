@@ -661,24 +661,21 @@ def cast_sheets():
 
 
 def draw(b, prompt, hero, total=0):
-    """Make one generated picture. In a 2D film, pictures with a recurring character use the better model plus the
-    character sheets (capped at about half the film); everything else uses the fast model in the same style."""
-    if ART2D and b.get("cast") and os.path.exists(P("cast.json")):
+    """Make one generated picture. A 2D film is drawn entirely by the better model (the fast model cannot hold the
+    drawn style, and mixing the two looks like two different films); recurring characters come with their sheets."""
+    if not ART2D:
+        return lib.gemini_image(prompt, "16:9") if hero else lib.flux_image(prompt)
+    who = []
+    if b.get("cast") and os.path.exists(P("cast.json")):
         cast = {c["id"]: c for c in load("cast.json")}
         who = [cast[i] for i in b["cast"] if i in cast and os.path.exists(P("cast", i + ".jpg"))]
-        with _CAST["lock"]:
-            ok = bool(who) and _CAST["n"] < max(12, int(total * 0.55) if total else 90)
-            if ok:
-                _CAST["n"] += 1
-        if ok:
-            refs = [open(P("cast", c["id"] + ".jpg"), "rb").read() for c in who]
-            people = " ".join(f"Reference image {k + 1} is {c['role']} ({c['look'][:220]})." for k, c in enumerate(who))
-            return lib.gemini_image(f"{prompt}. Draw the recurring characters exactly as in the reference images - same "
-                                    f"face, hair and clothes - in a new pose for this scene. {people} One single scene, "
-                                    "not a reference sheet.", "16:9", ref_images=refs)
-        if who:  # over the cap: keep the look in words
-            prompt += " Characters: " + " ".join(f"{c['role']}: {c['look'][:200]}." for c in who)
-    return lib.gemini_image(prompt, "16:9") if hero else lib.flux_image(prompt)
+    if not who:
+        return lib.gemini_image(prompt, "16:9")
+    refs = [open(P("cast", c["id"] + ".jpg"), "rb").read() for c in who]
+    people = " ".join(f"Reference image {k + 1} is {c['role']} ({c['look'][:220]})." for k, c in enumerate(who))
+    return lib.gemini_image(f"{prompt}. Draw the recurring characters exactly as in the reference images - same face, "
+                            f"hair and clothes - in a new pose for this scene. {people} One single scene, not a "
+                            "reference sheet.", "16:9", ref_images=refs)
 
 
 @stage("images.done")
