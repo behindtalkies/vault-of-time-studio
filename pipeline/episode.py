@@ -384,7 +384,8 @@ def plan_visuals():
                          + '\nFor every beat add "cast": [ids of the characters visible in that picture] (empty list for '
                          "pictures of places, products, money, charts-without-text or crowds). Show a character in about "
                          "half of the beats; in the prompt call them by role, say what they are doing and their emotion. "
-                         'Never use "photo" in this film.\n')
+                         'Never use "photo" in this film. Never ask for maps with place names, labelled charts or documents with '
+                         "readable writing: show the idea with people, objects and money instead.\n")
     for si, sec in enumerate(sections):
         beats = split_beats(sec["text"])
         numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(beats))
@@ -631,9 +632,10 @@ _CAST = {"n": 0, "lock": threading.Lock()}
 def styled(core, facts):
     """The full picture prompt. A drawn film leads with the style, because the fast model obeys the first words most."""
     if ART2D:
-        return ("Flat 2D cartoon illustration, hand-drawn comic panel with bold black ink outlines and flat cel-shaded "
-                f"colours, of: {core}. {CH['image_style']}. Drawn, never photographic or 3D. No words, letters or "
-                "numbers anywhere in the picture. Well lit, never a black background")
+        return ("Flat 2D cartoon illustration, hand-drawn with bold black ink outlines and flat cel-shaded colours, "
+                f"one single full-frame scene, of: {core}. {CH['image_style']}. Drawn, never photographic or 3D. No "
+                "panel borders, no split screen. No words, letters, numbers or labels anywhere in the picture - "
+                "signs, packets, papers, screens and maps are left blank. Well lit, never a black background")
     return f"{core}. {facts + '. ' if facts else ''}{CH['image_style']}. Well lit, never a black background"
 
 
