@@ -76,6 +76,9 @@ Return JSON {{"q": ["..."]}}""", model=lib.FAST_MODEL, json_out=True, temperatur
         p = {"part": "snippet", "q": q, "type": "video", "maxResults": 50, "order": "viewCount",
              "videoDuration": "long", "publishedAfter": after}
         p.update({"regionCode": "IN", "relevanceLanguage": "hi"} if hi else {"regionCode": "US", "relevanceLanguage": "en"})
+        if os.environ.get("SCOUT_REGION"):
+            reg, lang = os.environ["SCOUT_REGION"].split(":")
+            p.update({"regionCode": reg, "relevanceLanguage": lang})
         try:
             r = get("search", **p)
         except Exception as e:  # noqa: BLE001

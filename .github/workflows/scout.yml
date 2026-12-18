@@ -8,6 +8,7 @@ on:
       seeds: {description: "YouTube searches per channel", required: false, default: "8"}
       queries: {description: "own search queries separated by | (optional)", required: false, default: ""}
       handle: {description: "only list one channel's videos (its @handle)", required: false, default: ""}
+      region: {description: "REGION:language override, e.g. DE:de", required: false, default: ""}
       days: {description: "look back this many days", required: false, default: "180"}
 
 jobs:
@@ -23,5 +24,6 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           SCOUT_QUERIES: ${{ inputs.queries }}
           SCOUT_DAYS: ${{ inputs.days }}
+          SCOUT_REGION: ${{ inputs.region }}
           SCOUT_HANDLE: ${{ inputs.handle }}
         run: python3 scout.py "${{ inputs.channel || 'all' }}" "${{ inputs.seeds || '8' }}"
