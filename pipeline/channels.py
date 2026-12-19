@@ -223,6 +223,13 @@ if _os.environ.get("TEST_MINUTES"):
         _c["chapters"] = 2
 
 
+for _k in ("dimeline", "kundli"):
+    CHANNELS[_k]["lanes"] += (" FRESHNESS (each video is expensive, so it must earn its place): use a format that is "
+                              "already proven by small channels, but pick a SUBJECT that no channel has covered well "
+                              "yet in this language. Never clone the exact topic of a recent hit; a subject with "
+                              "three or more big recent videos is taken. Seasonal subjects go 2-3 weeks ahead of the date.")
+
+
 def with_trial(ch):
     """Apply a channel's 2D look (every video of that channel)."""
     t = ch.get("art2d")
@@ -230,6 +237,8 @@ def with_trial(ch):
         return ch
     ch = dict(ch)
     ch.update(t)
+    if "thumb_rules" in ch:
+        ch["thumb_rules"] = ch["thumb_rules"].replace("photoreal", "2D illustrated comic-style (same look as the video)")
     import os
     if os.environ.get("TEST_MINUTES"):
         ch["minutes"] = float(os.environ["TEST_MINUTES"])
