@@ -35,7 +35,7 @@ jobs:
       topic: auto
     secrets: inherit
   kundli:
-    if: github.event.schedule == '15 14 * * 0,2,4'
+    if: false   # on hold from 19 Dec 2026: three videos were made that day; waiting for their results
     uses: ./.github/workflows/episode.yml
     with:
       channel: kundli

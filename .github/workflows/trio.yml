@@ -1,0 +1,37 @@
+name: Three Crore Story videos today (staggered)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  truck:
+    uses: ./.github/workflows/episode.yml
+    with:
+      channel: kundli
+      topic: "₹50 लाख का ट्रक महीने में कितना कमाता है? ट्रक मालिक का पूरा हिसाब (Economics of one truck owner: EMI, diesel, tolls, driver, broker commission, idle days, with sourced rupee numbers)"
+      slug: kundli-2026-12-19
+    secrets: inherit
+  wait1:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 1500
+  adani:
+    needs: wait1
+    uses: ./.github/workflows/episode.yml
+    with:
+      channel: kundli
+      topic: "IndiGo बनाने वाला अब ADANI के साथ? Adani vs IndiGo की नई लड़ाई (CURRENT NEWS: Reuters reported on 17 Dec 2026 that Adani Group is in talks with IndiGo co-founder Rakesh Gangwal about a new airline; nothing is final, so say report, talks, may. Tell the Gangwal-Bhatia split, why IndiGo dominates, what happened to Jet, Kingfisher and Go First, and what the Adani airports change)"
+      slug: kundli-extra-2026-12-19
+    secrets: inherit
+  wait2:
+    needs: wait1
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 1500
+  mandi:
+    needs: wait2
+    uses: ./.github/workflows/episode.yml
+    with:
+      channel: kundli
+      topic: "किसान को ₹10, आपको ₹60: सब्ज़ी के बीच का पैसा कौन कमाता है? (Follow one crate of tomatoes from farm to mandi to thela with sourced numbers: aadhti commission, transport, wastage, retailer margin)"
+      slug: kundli-b-2026-12-19
+    secrets: inherit
