@@ -1,0 +1,28 @@
+name: Short assets (voice + music)
+on:
+  workflow_dispatch:
+    inputs:
+      text: {description: "narration", required: true}
+      voice: {description: "ElevenLabs voice id", required: false, default: ""}
+      lang: {description: "language code (hi/en)", required: false, default: ""}
+      music: {description: "music prompt", required: false, default: ""}
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: pipeline
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SHORT_TEXT: ${{ inputs.text }}
+          SHORT_VOICE: ${{ inputs.voice }}
+          SHORT_LANG: ${{ inputs.lang }}
+          SHORT_MUSIC: ${{ inputs.music }}
+        run: python3 short_assets.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: pipeline/out
+          retention-days: 1
