@@ -190,7 +190,13 @@ def cap_img(i):
     if i not in CAP:
         mk = " ".join(f'<span foreground="{GOLD}">{esc(w)}</span>' if gold(w) else esc(w) for w in CHK[i][2])
         mk = mk if HI else mk.upper().replace("FOREGROUND", "foreground").replace("SPAN", "span")
-        CAP[i] = shadowed(text_rgba(mk, FONT, 92 if HI else 100, max_w=1000, outline=9, align="center", markup=True))
+        size = 92 if HI else 100
+        while True:  # a long word cannot wrap, so shrink until the caption fits inside the frame
+            img = text_rgba(mk, FONT, size, max_w=960, outline=9, align="center", markup=True)
+            if img.shape[1] <= 1000 or size <= 56:
+                break
+            size -= 6
+        CAP[i] = shadowed(img)
     return CAP[i]
 
 

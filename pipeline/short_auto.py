@@ -31,7 +31,7 @@ re-hook sentence ('But that's not the strangest part.'). The last sentence leads
 Short loops. Numbers written as words.
 Rules for the pictures: 1-3 per sentence (22-24 in total), each an English prompt for a photoreal period scene that shows
 exactly what the sentence says. Never show a recognisable face of the real person: hands, backs, silhouettes, objects,
-places, crowds. No written text in any picture.
+places, crowds. No written text in any picture: no signs, newspapers, documents, banners or labels with words.
 Return JSON:
 {"folder": "3-5 plain English words naming the Short",
  "title_lines": ["first line, capitals, max 15 characters", "second line, capitals, max 16 characters"],
@@ -45,6 +45,7 @@ spec.update({"channel": key, "lang": "en", "voice": CH.get("voice_default", "nPc
              "style": CH["image_style"] + ", no real person's likeness, faces turned away or out of frame"})
 spec["sentences"][0]["title"] = True
 spec["folder"] = re.sub(r"[^A-Za-z0-9 ]", "", spec.get("folder", "History Short"))[:40].strip() or "History Short"
+spec["folder"] = " ".join(w if w.isupper() else w.capitalize() for w in spec["folder"].split() if w.lower() != "short")
 spec.setdefault("upload", {})["related"] = "The matching Full Arc documentary if there is one"
 words = sum(len(s["t"].split()) for s in spec["sentences"])
 log(f"short planned: {spec['folder']} | {len(spec['sentences'])} sentences, {words} words | hook: {spec['sentences'][0]['t']}")

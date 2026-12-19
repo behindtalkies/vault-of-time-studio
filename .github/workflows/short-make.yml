@@ -1,8 +1,8 @@
 name: Make a Short
-# Every 4 days it writes and makes one Short for The Full Arc by itself; run by hand with a spec to make a specific one.
+# Every day it writes and makes one Short for The Full Arc by itself; run by hand with a spec to make a specific one.
 on:
   schedule:
-    - cron: "30 5 */4 * *"   # 11:00 IST on days 1, 5, 9, ... of the month
+    - cron: "30 5 * * *"   # 11:00 IST every day (daily from 20 Dec 2026, to build a subscriber base)
   workflow_dispatch:
     inputs:
       spec: {description: "JSON spec of the Short (empty = write one for The Full Arc)", required: false, default: ""}
