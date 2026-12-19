@@ -183,9 +183,9 @@ def parse_json(text):
     return v
 
 
-def gemini_image(prompt, aspect="16:9", model=None, ref_images=None):
-    """Returns PNG/JPEG bytes."""
-    if over_budget() and os.environ.get("DEEPINFRA_API_KEY"):
+def gemini_image(prompt, aspect="16:9", model=None, ref_images=None, force=False):
+    """Returns PNG/JPEG bytes. force=True never swaps to the cheap model (a drawn film must keep one look)."""
+    if not force and over_budget() and os.environ.get("DEEPINFRA_API_KEY"):
         return flux_image(prompt)
     model = model or IMAGE_MODEL
     parts = [{"text": prompt}]

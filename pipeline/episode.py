@@ -674,12 +674,12 @@ def draw(b, prompt, hero, total=0):
         cast = {c["id"]: c for c in load("cast.json")}
         who = [cast[i] for i in b["cast"] if i in cast and os.path.exists(P("cast", i + ".jpg"))]
     if not who:
-        return lib.gemini_image(prompt, "16:9")
+        return lib.gemini_image(prompt, "16:9", force=True)
     refs = [open(P("cast", c["id"] + ".jpg"), "rb").read() for c in who]
     people = " ".join(f"Reference image {k + 1} is {c['role']} ({c['look'][:220]})." for k, c in enumerate(who))
     return lib.gemini_image(f"{prompt}. Draw the recurring characters exactly as in the reference images - same face, "
                             f"hair and clothes - in a new pose for this scene. {people} One single scene, not a "
-                            "reference sheet.", "16:9", ref_images=refs)
+                            "reference sheet.", "16:9", ref_images=refs, force=True)
 
 
 @stage("images.done")

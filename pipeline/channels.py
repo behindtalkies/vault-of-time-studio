@@ -41,7 +41,7 @@ CHANNELS = {
                   "other channels have not done; full-arc histories of India ('... की पूरी कहानी'); famines, epidemics and "
                   "disasters of Indian history; 'X कैसे बना?' monuments and engineering. Never caste, communal or "
                   "religious-dispute subjects."),
-        "art2d": {"art": "2d", "photo_share": 0, "gemini_budget": 1800, "minutes": 26, "image_style": (
+        "art2d": {"art": "2d", "photo_share": 0, "gemini_budget": 2400, "minutes": 26, "image_style": (
             "2D digital illustration in a rich Indian historical graphic-novel style, bold clean ink outlines, flat "
             "colours with soft cel shading, expressive faces, warm earthy palette with deep indigo shadows, "
             "historically accurate Indian clothing, architecture and objects of the period, cinematic composition, "
@@ -184,7 +184,7 @@ CHANNELS = {
         "image_style": ("photorealistic cinematic documentary still set in India, accurate products, places and era, "
                         "natural light, rich colour, no text, no watermark, no real company logos"),
         # The channel is drawn in 2D (like the business channels that are winning this niche): every video.
-        "art2d": {"art": "2d", "photo_share": 0, "gemini_budget": 1500, "image_style": (
+        "art2d": {"art": "2d", "photo_share": 0, "gemini_budget": 1900, "image_style": (
             "2D digital illustration in a modern Indian editorial comic style, bold clean ink outlines, flat "
             "colours with soft cel shading, expressive faces with clear emotion, warm saturated palette with "
             "deep teal shadows, detailed Indian setting, cinematic composition, same art style in every "
