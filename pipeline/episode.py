@@ -1045,7 +1045,7 @@ loud hits. Return JSON {{"prompts": ["...", "...", "..."]}}""", model=lib.FAST_M
     for i, pr in enumerate(ps):
         try:
             data, src = _one_track(str(pr)[:450])
-            for retry in range(2):
+            for retry in range(3):
                 try:
                     v = listen(data, pr)
                 except Exception as e:  # noqa: BLE001
@@ -1054,10 +1054,10 @@ loud hits. Return JSON {{"prompts": ["...", "...", "..."]}}""", model=lib.FAST_M
                 ok = not v.get("vocals") and not v.get("jarring") and int(v.get("fits", 7)) >= 6 and int(v.get("quality", 7)) >= 6
                 log(f"music review track {i + 1}: fits {v.get('fits')}/10, quality {v.get('quality')}/10, "
                     f"vocals {v.get('vocals')}, jarring {v.get('jarring')} - {str(v.get('notes', ''))[:140]}"
-                    + ("" if ok else " -> REJECTED" + (", making another" if retry == 0 else ", keeping the better try")))
-                if ok or retry == 1:
+                    + ("" if ok else " -> REJECTED" + (", making another" if retry < 2 else ", keeping the last try")))
+                if ok or retry == 2:
                     break
-                data, src = _one_track(str(pr)[:450] + " Strictly instrumental, smooth and even, no sudden accents.")
+                data, src = _one_track(str(pr)[:450] + " Strictly instrumental: no singing, no humming, no choir, no voice of any kind. Smooth and even, no sudden accents.")
             fp = P(f"music_{i}.mp3")
             with open(fp, "wb") as f:
                 f.write(data)
