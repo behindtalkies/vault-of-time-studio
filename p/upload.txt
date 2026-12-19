@@ -1,0 +1,55 @@
+BEFORE YOU UPLOAD (every video)
+1. Watch the first 2 minutes and 3 random points. Anything wrong = do not upload, tell Sathya.
+2. Altered or synthetic content: tick YES.
+3. Use the finished thumbnail from the design team and the title below.
+4. Schedule for this channel's slot, then rename this folder from READY to POSTED.
+
+TITLE
+100 साल पहले बिना टेंट और कैटरिंग के बारातें कैसे रुकती थीं? | 1926 का भारत
+
+THUMBNAIL TEXT OPTIONS (pick one; full brief + 3 ready ChatGPT prompts in thumbnail_brief.txt)
+1. हथियारों से लैस बारात!
+2. 1926: बिना टेंट की शादी?
+3. डकैतों के बीच बारात!
+4. 100 साल पुरानी बारात
+5. बारात या फौज?
+6. रात का जनवासा!
+
+ALTERNATIVE TITLES
+100 साल पहले बैलगाड़ी की बारात में 5 दिन कैसे कटते थे? | 1926 का भारत
+1926 में बिना हलवाई और टेंट के 500 बारातियों का खाना कैसे बनता था?
+
+DESCRIPTION
+दिसंबर 1926: कड़ाके की ठंड, कच्ची सड़कों पर हथियारों से लैस 100 मर्दों का काफिला और जंगलों में घात लगाए डकैत। यह किसी जंग की तैयारी नहीं, बल्कि 100 साल पहले निकलने वाली एक बारात का खौफनाक और हैरान कर देने वाला सच है।
+
+0:00 शुरुआत
+1:42 बैलगाड़ी का सफर और डकैतों का डर: 1926 में बारात दुल्हन के गांव कैसे पहुंचती थी?
+3:06 बिना टेंट और कैटरिंग के 500 लोगों की दावत और जनवासा कैसे चलता था?
+
+स्रोत:
+- youtube.com
+- youtube.com
+- youtube.com
+- champaranno1lightandhandicrafts.com
+- shutterstock.com
+- tradeindia.com
+- archive.org
+- wikipedia.org
+- wikimedia.org
+- amazonaws.com
+- ndtv.com
+- quora.com
+- binjalsvegkitchen.com
+- wikipedia.org
+- researchgate.net
+
+TAGS
+1920s Indian Wedding, Purani Barat Ka Sach, Indian History Documentary Hindi, 100 Saal Pehle Ka Bharat, Janwasa History, Ancient Indian Traditions, Bullock Cart Barat, Village Life 1926, Dacoits in British India, Old Indian Culture, Vintage India, Bina Catering Ki Shadi, UP Rural History, Bhartiya Parampara, Historical Documentaries Hindi
+
+PINNED COMMENT
+क्या आपके दादा-परदादा ने कभी 100 साल पुरानी बारातों और जनवासे का कोई ऐसा अनसुना किस्सा सुनाया है? कमेंट्स में जरूर शेयर करें!
+
+UPLOAD SETTINGS
+- Altered or synthetic content: YES (realistic AI reconstructions of historical scenes)
+- Captions: upload captions.srt (Hindi)
+- Language: Hindi
