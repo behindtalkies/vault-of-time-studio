@@ -24,7 +24,7 @@ def dur(p):
 
 
 # ---- voice
-sents = [s.strip() for s in re.split(r"(?<=[.?!।])\s+", spec["text"].strip()) if s.strip()]
+sents = [s.strip() for s in re.split(r"(?<=[.?!।])\s+", spec.get("text", "").strip()) if s.strip()]
 t, align, parts = 0.0, [], []
 for i, s in enumerate(sents):
     p = f"out/s{i:02d}.mp3"
@@ -38,16 +38,17 @@ for i, s in enumerate(sents):
     t += d + float(spec.get("gap", 0.13))
     parts.append(w)
     os.remove(p)
-lst = "".join(f"file '{os.path.basename(w)}'\nfile 'gap.wav'\n" for w in parts)
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t",
-                str(spec.get("gap", 0.13)), "out/gap.wav"], check=True)
-open("out/list.txt", "w").write(lst)
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "out/list.txt", "-c:a",
-                "libmp3lame", "-b:a", "192k", "out/voice.mp3"], check=True)
-for w in parts + ["out/gap.wav", "out/list.txt"]:
-    os.remove(w)
-json.dump(align, open("out/align.json", "w"), ensure_ascii=False, indent=1)
-log(f"voice ok: {len(sents)} sentences, {t:.1f}s")
+if sents:
+    lst = "".join(f"file '{os.path.basename(w)}'\nfile 'gap.wav'\n" for w in parts)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t",
+                    str(spec.get("gap", 0.13)), "out/gap.wav"], check=True)
+    open("out/list.txt", "w").write(lst)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "out/list.txt", "-c:a",
+                    "libmp3lame", "-b:a", "192k", "out/voice.mp3"], check=True)
+    for w in parts + ["out/gap.wav", "out/list.txt"]:
+        os.remove(w)
+    json.dump(align, open("out/align.json", "w"), ensure_ascii=False, indent=1)
+    log(f"voice ok: {len(sents)} sentences, {t:.1f}s")
 
 
 # ---- pictures
@@ -67,7 +68,9 @@ def commons(q):
                 lic = (ii.get("extmetadata") or {}).get("LicenseShortName", {}).get("value", "")
                 if ii.get("width", 0) >= 1000 and re.search(r"public domain|cc0|cc by|pd", lic, re.I):
                     return p["title"], lic, lib.http("GET", ii.get("thumburl") or ii["url"], UA, raw=True, timeout=120)
-            return None
+            if pages or attempt == 3:
+                return None
+            time.sleep(6)
         except Exception as e:  # noqa: BLE001
             log("commons retry:", str(e)[:100])
             time.sleep(8 * (attempt + 1))
