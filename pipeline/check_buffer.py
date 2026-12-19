@@ -6,8 +6,8 @@ import os
 import drive
 
 # one week of posts per channel
-TARGET = {"fullarc": 4, "vault": 3, "kundli": 3, "dimeline": 2}
-ORDER = ["fullarc", "vault", "kundli", "dimeline"]  # tie-break: higher-paying channels first
+TARGET = {"kundli": 3, "dimeline": 2}  # Vault and The Full Arc long videos are paused
+ORDER = ["dimeline", "kundli"]  # tie-break: higher-paying channels first
 NAMES = {"dimeline": "Dimeline", "vault": "Vault of Time", "fullarc": "The Full Arc", "kundli": "Crore Story"}
 
 d = drive.Drive()

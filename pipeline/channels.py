@@ -41,6 +41,11 @@ CHANNELS = {
                   "other channels have not done; full-arc histories of India ('... की पूरी कहानी'); famines, epidemics and "
                   "disasters of Indian history; 'X कैसे बना?' monuments and engineering. Never caste, communal or "
                   "religious-dispute subjects."),
+        "art2d": {"art": "2d", "photo_share": 0, "gemini_budget": 1800, "minutes": 26, "image_style": (
+            "2D digital illustration in a rich Indian historical graphic-novel style, bold clean ink outlines, flat "
+            "colours with soft cel shading, expressive faces, warm earthy palette with deep indigo shadows, "
+            "historically accurate Indian clothing, architecture and objects of the period, cinematic composition, "
+            "same art style in every picture, not a photograph, not 3D, no text, no speech bubbles, no watermark")},
         "image_style": ("photorealistic cinematic film still, historically accurate Indian setting and clothing of the period, "
                         "golden-hour light, atmospheric dust, rich colour, 35mm film grain, shallow depth of field, "
                         "no text, no watermark, no logo"),
@@ -178,8 +183,8 @@ CHANNELS = {
                   "what went wrong'; family business splits; court-proven scams"),
         "image_style": ("photorealistic cinematic documentary still set in India, accurate products, places and era, "
                         "natural light, rich colour, no text, no watermark, no real company logos"),
-        # TRIAL: the scheduled videos up to this day are drawn in 2D (2 videos: 20 and 22 Dec), then back to normal.
-        "trial_2d": {"until": "2026-12-22", "art": "2d", "photo_share": 0, "gemini_budget": 1400, "image_style": (
+        # The channel is drawn in 2D (like the business channels that are winning this niche): every video.
+        "art2d": {"art": "2d", "photo_share": 0, "gemini_budget": 1500, "image_style": (
             "2D digital illustration in a modern Indian editorial comic style, bold clean ink outlines, flat "
             "colours with soft cel shading, expressive faces with clear emotion, warm saturated palette with "
             "deep teal shadows, detailed Indian setting, cinematic composition, same art style in every "
@@ -219,18 +224,13 @@ if _os.environ.get("TEST_MINUTES"):
 
 
 def with_trial(ch):
-    """Apply a channel's dated 2D trial: only the regular scheduled videos up to the end day (never buffer extras or
-    backups), plus test runs whose slug contains '2d'."""
-    import os
-    t = ch.get("trial_2d")
+    """Apply a channel's 2D look (every video of that channel)."""
+    t = ch.get("art2d")
     if not t:
         return ch
-    import re
-    slug, day = os.environ.get("EP_SLUG", ""), os.environ.get("EP_DAY", "")
-    if not day and re.search(r"\d{4}-\d{2}-\d{2}$", slug):
-        day = slug[-10:]
-    regular = bool(day) and not any(x in slug for x in ("-extra-", "-backup-", "-test-"))
-    if (regular and day <= t["until"]) or ("-test-" in slug and "2d" in slug):
-        ch = dict(ch)
-        ch.update({k: v for k, v in t.items() if k != "until"})
+    ch = dict(ch)
+    ch.update(t)
+    import os
+    if os.environ.get("TEST_MINUTES"):
+        ch["minutes"] = float(os.environ["TEST_MINUTES"])
     return ch

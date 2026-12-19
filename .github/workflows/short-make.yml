@@ -1,8 +1,11 @@
 name: Make a Short
+# Every 4 days it writes and makes one Short for The Full Arc by itself; run by hand with a spec to make a specific one.
 on:
+  schedule:
+    - cron: "30 5 */4 * *"   # 11:00 IST on days 1, 5, 9, ... of the month
   workflow_dispatch:
     inputs:
-      spec: {description: "JSON spec of the Short", required: true}
+      spec: {description: "JSON spec of the Short (empty = write one for The Full Arc)", required: false, default: ""}
 jobs:
   make:
     runs-on: ubuntu-latest
@@ -32,4 +35,5 @@ jobs:
           GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
           SHORT_SPEC: ${{ inputs.spec }}
-        run: /usr/bin/python3 short_make.py
+        run: |
+          if [ -z "$SHORT_SPEC" ]; then /usr/bin/python3 short_auto.py fullarc; else /usr/bin/python3 short_make.py; fi

@@ -365,8 +365,8 @@ def plan_visuals():
                 f"This documentary is drawn as a 2D illustrated film: \"{b['title']}\" ({b['angle']}).\nScript:\n"
                 + "\n".join(x["text"] for x in sections)[:9000] +
                 "\n\nPick the 3 to 5 recurring characters the pictures need: the main person or people of the story, "
-                "the rival or 'giant' if there is one, and one ordinary Indian customer or shop owner who stands in for "
-                "the viewer. Each is an ORIGINAL drawn character who plays the role - never the likeness, face or "
+                "the rival or opposing figure if there is one, and one ordinary person of that place and time who stands in "
+                "for the viewer. Each is an ORIGINAL drawn character who plays the role - never the likeness, face or "
                 "recognisable features of any real person, living or dead; give the role, not a real name. Describe each "
                 "so an artist draws the same person every time: age, build, face shape, hair, one or two signature "
                 "clothes with exact colours, one distinguishing detail. "
@@ -869,7 +869,7 @@ def image_qa():
         try:
             res = lib.gemini_vision(
                 ("This film is deliberately DRAWN as 2D illustration: never reject a picture for being a drawing, "
-                   "and modern Indian settings and objects are correct here. Reject a picture that is photorealistic or "
+                   + ("and modern Indian settings and objects are correct here. " if CH_KEY == "kundli" else "") + "Reject a picture that is photorealistic or "
                    "3D-rendered instead of drawn, or shows a real person's recognisable likeness.\n" if ART2D else "") +
                 "You check images for a historical documentary. Reject an image if it contradicts these facts, shows the "
                 "wrong architecture style, region, period, clothing or landscape, shows modern objects, has text or "
