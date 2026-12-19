@@ -1,0 +1,35 @@
+name: Make a Short
+on:
+  workflow_dispatch:
+    inputs:
+      spec: {description: "JSON spec of the Short", required: true}
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        timeout-minutes: 20
+        run: |
+          for i in 1 2 3; do
+            sudo timeout 240 apt-get update -qq -o Acquire::Retries=3 && \
+            sudo timeout 420 apt-get install -y -qq -o Acquire::Retries=3 ffmpeg python3-gi gir1.2-pango-1.0 python3-gi-cairo \
+              python3-cairo python3-opencv python3-numpy python3-jwt fonts-noto-core > /dev/null && break
+            sudo pkill -9 apt-get || true; sudo dpkg --configure -a || true; sleep 10
+            [ $i = 3 ] && exit 1
+          done
+          mkdir -p ~/.fonts && cp engine/fonts/*.ttf engine/fonts/*.otf ~/.fonts/ && fc-cache -f > /dev/null
+      - name: Make the Short
+        working-directory: pipeline
+        env:
+          ABHIBOTS_API_KEY: ${{ secrets.ABHIBOTS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          KLING_ACCESS_KEY: ${{ secrets.KLING_ACCESS_KEY }}
+          KLING_SECRET_KEY: ${{ secrets.KLING_SECRET_KEY }}
+          KLING_API_KEY: ${{ secrets.KLING_API_KEY }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          SHORT_SPEC: ${{ inputs.spec }}
+        run: /usr/bin/python3 short_make.py
