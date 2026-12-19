@@ -870,7 +870,8 @@ def image_qa():
             res = lib.gemini_vision(
                 ("This film is deliberately DRAWN as 2D illustration: never reject a picture for being a drawing, "
                    + ("and modern Indian settings and objects are correct here. " if CH_KEY == "kundli" else "") + "Reject a picture that is photorealistic or "
-                   "3D-rendered instead of drawn, or shows a real person's recognisable likeness.\n" if ART2D else "") +
+                   "3D-rendered instead of drawn, or shows a real person's recognisable likeness. Signs, papers, boards and "
+                   "screens are left blank on purpose (the pictures carry no writing): never reject for missing text.\n" if ART2D else "") +
                 "You check images for a historical documentary. Reject an image if it contradicts these facts, shows the "
                 "wrong architecture style, region, period, clothing or landscape, shows modern objects, has text or "
                 "watermarks, has deformed people or hands, or does not match its narration line.\n"
