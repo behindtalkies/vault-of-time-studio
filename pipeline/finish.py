@@ -524,6 +524,21 @@ def deliver(failed_reason=None):
         if os.path.exists(P(n)):
             log("uploading", n)
             d.upload(P(n), folder, {"narration.mp3": "audio.mp3"}.get(n, n), mime)
+    if CH.get("art") == "2d" and not is_test:
+        try:  # everything needed to re-voice this video in another language later, without paying for pictures again
+            import zipfile
+            with zipfile.ZipFile(P("dub_kit.zip"), "w", zipfile.ZIP_STORED) as z:
+                for sub in ("images", "clips", "cast"):
+                    for root, _, fs in os.walk(P(sub)):
+                        for fn in fs:
+                            z.write(os.path.join(root, fn), os.path.join(sub, fn))
+                for fn in os.listdir(P()):
+                    if fn.endswith(".json") or fn == "music.mp3":
+                        z.write(P(fn), fn)
+            log("uploading dub_kit.zip", os.path.getsize(P("dub_kit.zip")) // 1_000_000, "MB")
+            d.upload(P("dub_kit.zip"), folder, "dub_kit.zip", "application/zip")
+        except Exception as e:  # noqa: BLE001
+            log("dub kit not saved:", str(e)[:150])
     for i in (1, 2, 3):
         if os.path.exists(P(f"thumb_{i}.jpg")):
             d.upload(P(f"thumb_{i}.jpg"), folder, f"thumbnail_option_{i}.jpg", "image/jpeg")

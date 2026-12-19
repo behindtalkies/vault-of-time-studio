@@ -1,0 +1,27 @@
+name: Save re-voicing kit of a finished video
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: "channel key", required: true}
+      day: {description: "video date, e.g. 2026-12-19", required: true}
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            work
+            !work/seg*.mp4
+            !work/video_only.mp4
+            !work/video.mp4
+          key: ep-${{ inputs.channel }}-${{ inputs.day }}-none
+          restore-keys: ep-${{ inputs.channel }}-${{ inputs.day }}-
+      - working-directory: pipeline
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: python3 save_kit.py "${{ inputs.channel }}" ../work "${{ inputs.day }}"
