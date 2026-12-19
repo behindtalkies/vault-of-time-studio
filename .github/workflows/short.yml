@@ -1,27 +1,26 @@
-name: Short assets (voice + music)
+name: Short assets
 on:
   workflow_dispatch:
     inputs:
-      text: {description: "narration", required: true}
-      voice: {description: "ElevenLabs voice id", required: false, default: ""}
-      lang: {description: "language code (hi/en)", required: false, default: ""}
-      music: {description: "music prompt", required: false, default: ""}
+      spec: {description: "JSON: text, voice, images, kling, music", required: true}
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-opencv > /dev/null
       - working-directory: pipeline
         env:
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ABHIBOTS_API_KEY: ${{ secrets.ABHIBOTS_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SHORT_TEXT: ${{ inputs.text }}
-          SHORT_VOICE: ${{ inputs.voice }}
-          SHORT_LANG: ${{ inputs.lang }}
-          SHORT_MUSIC: ${{ inputs.music }}
+          KLING_ACCESS_KEY: ${{ secrets.KLING_ACCESS_KEY }}
+          KLING_SECRET_KEY: ${{ secrets.KLING_SECRET_KEY }}
+          KLING_API_KEY: ${{ secrets.KLING_API_KEY }}
+          SHORT_SPEC: ${{ inputs.spec }}
         run: python3 short_assets.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: short
           path: pipeline/out
