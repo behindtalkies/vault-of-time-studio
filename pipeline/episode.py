@@ -234,12 +234,20 @@ The opening is about {120 if os.environ.get("TEST_MINUTES") else 185} words and 
 2. Deliver a twist within 30 seconds that makes leaving impossible.
 3. Promise what the viewer will understand by the end (a specific payoff).
 4. Then one short line naturally inviting them to stay.
+5. Open on people in a moment (a day or date, a place, someone doing something), not on a list of figures. For a
+   business-model topic use one typical owner described by role and city (never an invented name presented as a real person).
+6. At most two numbers in the first 30 seconds. Never stack costs or statistics in the opening.
+7. Do NOT give away the answer in the opening (the final profit, the outcome, who won). Show the contradiction, then hold the answer back.
+8. Ask the central question out loud once, in the viewer's words, before the opening ends. Never announce the video
+   ("today we will...", "in this video...", "let us decode..."). Very short sentences.
 Return only the narration.""", system=system, temperature=0.9)
     # hook gate
     for _ in range(2):
         g = lib.gemini(f"""Rate this YouTube documentary opening for a {CH['language']} audience ({CH['audience']}).
-Score 1-10 for: instant intrigue in the first sentence, twist within 30 seconds, clear payoff promise, natural spoken language.
-Return JSON {{"score": <lowest of the four>, "fix": "what to change"}}.
+Score 1-10 for: instant intrigue in the first sentence, twist within 30 seconds, clear payoff promise, natural spoken language,
+and holding the answer back (score 3 or less if the opening already reveals the final answer or outcome, lists more than two
+numbers in its first 60 words, or announces what the video will do).
+Return JSON {{"score": <lowest of the five>, "fix": "what to change"}}.
 Opening:
 {hook}""", model=lib.FAST_MODEL, json_out=True, temperature=0.2)
         if g.get("score", 0) >= 8:
