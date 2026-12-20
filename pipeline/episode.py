@@ -35,6 +35,18 @@ def P(*a):
     return os.path.join(WORK, *a)
 
 
+def approved_script():
+    """A script the owner has already approved (repo path in SCRIPT_FILE): used word for word, never rewritten."""
+    rel = os.environ.get("SCRIPT_FILE", "").strip()
+    if not rel:
+        return None
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", rel)
+    with open(path, encoding="utf-8") as f:
+        a = json.load(f)
+    assert a.get("hook") and a.get("chapters"), "approved script needs hook and chapters"
+    return a
+
+
 def load(name):
     with open(P(name)) as f:
         return json.load(f)
@@ -147,6 +159,16 @@ Return JSON:
         m = CH["minutes"]
     brief["minutes"] = max(CH["minutes"] * 0.8, min(CH["minutes"] * 1.15, m))
     brief["competitors"] = comp
+    ap = approved_script()
+    if ap:
+        for k in ("title", "title_alternatives", "thumbnail_scene", "thumbnail_words"):
+            if ap.get(k):
+                brief[k] = ap[k]
+        brief["chapter_questions"] = [c["title"] for c in ap["chapters"]]
+        n = len(ap["hook"].split()) + sum(len(c["text"].split()) for c in ap["chapters"])
+        brief["minutes"] = round(n / CH["wpm"], 1)
+        brief["approved_script"] = True
+        log(f"approved script: {n} words, about {brief['minutes']} minutes; title and chapters taken from it")
     save("brief.json", brief)
     return brief
 
@@ -185,6 +207,12 @@ def words(t):
 
 @stage("script_draft.json")
 def write_script():
+    ap = approved_script()
+    if ap:
+        s = {"hook": ap["hook"].strip(), "chapters": [{"title": c["title"], "text": c["text"].strip()} for c in ap["chapters"]]}
+        save("script_draft.json", s)
+        log("script: using the approved script word for word")
+        return s
     b, r = load("brief.json"), load("research.json")
     mins = CH["minutes"] if os.environ.get("TEST_MINUTES") else (b.get("minutes") or CH["minutes"])
     total = mins * CH["wpm"]
@@ -250,6 +278,13 @@ Return only the narration for this chapter.""", system=system, temperature=0.85)
 
 @stage("script.json")
 def fact_check():
+    if approved_script():
+        s = load("script_draft.json")
+        s["factcheck_changes"] = []
+        s["total_words"] = words(s["hook"]) + sum(words(c["text"]) for c in s["chapters"])
+        save("script.json", s)
+        log(f"fact-check skipped: approved script kept as written; {s['total_words']} words")
+        return s
     s, r = load("script_draft.json"), load("research.json")
     system = ("You are a strict history fact-checker for a documentary. You receive research notes (with the web sources "
               "they came from) and one section of narration. Correct every claim that the notes do not support or that is "

@@ -37,6 +37,10 @@ on:
         description: "yes = an extra video for the buffer (does not skip because today's video exists)"
         required: false
         default: ""
+      script:
+        description: "Repo path of an approved script (e.g. scripts/kundli-pacl.json); used word for word"
+        required: false
+        default: ""
   workflow_call:
     inputs:
       channel: {type: string, required: true}
@@ -47,6 +51,7 @@ on:
       backup: {type: string, required: false, default: ""}
       redo_voice: {type: string, required: false, default: ""}
       extra: {type: string, required: false, default: ""}
+      script: {type: string, required: false, default: ""}
 
 concurrency:
   group: episode-${{ inputs.channel }}-${{ inputs.slug || 'daily' }}
@@ -82,6 +87,7 @@ jobs:
       TEST_MINUTES: ${{ inputs.test_minutes }}
       BACKUP: ${{ inputs.backup }}
       REDO_VOICE: ${{ inputs.redo_voice }}
+      SCRIPT_FILE: ${{ inputs.script }}
       USAGE_FILE: ${{ github.workspace }}/work/usage.jsonl
       CHANNEL: ${{ inputs.channel }}
       PYTHONUNBUFFERED: "1"

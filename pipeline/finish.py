@@ -368,6 +368,12 @@ def quality_gate():
     if vd < narr - 2:
         problems.append("video shorter than narration")
     floor = 0.75 * CH.get("minutes", 40)
+    try:  # an approved script sets its own length
+        _b = load("brief.json")
+        if _b.get("approved_script"):
+            floor = 0.75 * float(_b["minutes"])
+    except Exception:  # noqa: BLE001
+        pass
     if narr < floor * 60 and not test:
         problems.append(f"only {narr / 60:.1f} minutes long (target about {CH.get('minutes', 40)})")
     # a few seconds of a dark night scene is fine; a real black gap (missing picture) lasts 4s or more
