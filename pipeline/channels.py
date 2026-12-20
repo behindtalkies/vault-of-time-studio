@@ -165,8 +165,9 @@ CHANNELS = {
         "chapters": 6,
         "voice_env": "KUNDLI_VOICE_ID",
         "voice_default": "zgqefOY5FPQ3bB7OZTVR",
-        "style": ("Conversational Hindi the way young Indians actually talk (Devanagari, with common English business "
-                  "words like brand, market share, loss, strategy kept in English): a sharp business storyteller. "
+        "style": ("Conversational Hindi the way young Indians actually talk (the whole script in Devanagari: keep the common English "
+                  "business words Indians use, but SPELL them in Devanagari - ब्रांड, मार्केट शेयर, लॉस, स्ट्रैटेजी, इंडिगो - "
+                  "never in Latin letters, and never give a word in both scripts): a sharp business storyteller. "
                   "Open with one shocking number or moment (₹ crore, market share, a date), then tell it like a case "
                   "study: background, the big bet, the mistake or masterstroke, the result, and the lesson. Real "
                   "numbers in ₹ crore/lakh, clear cause and effect, no lecturing."),

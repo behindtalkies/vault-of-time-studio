@@ -484,9 +484,57 @@ def mp3_seconds(path):
     return float(r.stdout.strip())
 
 
+def said(beat):
+    """The words sent to the voice. For Hindi this is the all-Devanagari reading; captions keep beat["text"]."""
+    return beat.get("say") or beat["text"]
+
+
+def spoken_text(plan):
+    """Hindi voices stumble on lines that mix Latin letters into Devanagari: they repeat the English word or
+    read it twice. So every such line gets a reading copy with English words spelled in Devanagari and
+    figures written as Hindi words. Pictures, captions and timing still follow beat["text"]."""
+    if CH.get("lang_code") != "hi":
+        return
+    need = [b for sec in plan["sections"] for b in sec["beats"]
+            if not b.get("say") and re.search(r"[A-Za-z0-9₹%$]", b["text"])]
+    if not need:
+        return
+    fixed = 0
+    for i in range(0, len(need), 20):
+        batch = need[i:i + 20]
+        try:
+            out = lib.gemini(
+                "These are lines of Hindi narration for a text-to-speech voice. Rewrite each line so it is written "
+                "ONLY in Devanagari, exactly as it should be spoken aloud:\n"
+                "- every English word, brand or name in Latin letters is spelled in Devanagari the way Indians say it "
+                "(IndiGo -> इंडिगो, market share -> मार्केट शेयर, CEO -> सीईओ, IPO -> आईपीओ);\n"
+                "- every number, year, percentage and money amount is written out in Hindi words "
+                "(₹24,000 crore -> चौबीस हज़ार करोड़ रुपये, 2019 -> दो हज़ार उन्नीस, 60% -> साठ प्रतिशत);\n"
+                "- say each word once: never give a word in both scripts, no brackets, no explanations;\n"
+                "- change nothing else: same words, same order, same meaning, same punctuation.\n"
+                f"Return a JSON array of exactly {len(batch)} strings, in the same order.\n\n"
+                + json.dumps([b["text"] for b in batch], ensure_ascii=False),
+                model=lib.FAST_MODEL, json_out=True, temperature=0.1)
+        except Exception as e:  # noqa: BLE001
+            log("spoken-text pass failed for a batch, voicing those lines as written:", str(e)[:120])
+            continue
+        if not isinstance(out, list) or len(out) != len(batch):
+            log("spoken-text pass returned the wrong number of lines; voicing that batch as written")
+            continue
+        for b, t in zip(batch, out):
+            t = (t or "").strip() if isinstance(t, str) else ""
+            # keep it only if it is clean and about the same length as the line it replaces
+            if t and not re.search(r"[A-Za-z]", t) and 0.6 <= len(t) / max(1, len(b["text"])) <= 2.2:
+                b["say"] = t
+                fixed += 1
+    save("plan.json", plan)
+    log(f"spoken text: {fixed} of {len(need)} mixed-script lines rewritten in Devanagari for the voice")
+
+
 @stage("timing.json")
 def voice():
     plan = load("plan.json")
+    spoken_text(plan)
     engine = "elevenlabs"
     voice_id = None
     try:
@@ -538,11 +586,11 @@ def _voice_run(plan, engine, voice_id):
                 if engine == "abhibots":
                     path = P("audio", f"a{si:02d}_{bi:03d}.mp3")
                     if not os.path.exists(path):
-                        lib.abhi_tts(sec["beats"][bi]["text"], voice_id, path)
+                        lib.abhi_tts(said(sec["beats"][bi]), voice_id, path)
                     return path
                 path = P("audio", f"g{si:02d}_{bi:03d}.wav")
                 if not os.path.exists(path):
-                    lib.gemini_tts(sec["beats"][bi]["text"], gvoice, style, path)
+                    lib.gemini_tts(said(sec["beats"][bi]), gvoice, style, path)
                 return path
             with cf.ThreadPoolExecutor(4) as ex:
                 paths = list(ex.map(one, range(len(sec["beats"]))))
@@ -553,15 +601,15 @@ def _voice_run(plan, engine, voice_id):
         else:
             groups, cur, curlen = [], [], 0
             for bi, beat in enumerate(sec["beats"]):
-                if cur and curlen + len(beat["text"]) > 1800:
+                if cur and curlen + len(said(beat)) > 1800:
                     groups.append(cur)
                     cur, curlen = [], 0
                 cur.append(bi)
-                curlen += len(beat["text"]) + 1
+                curlen += len(said(beat)) + 1
             if cur:
                 groups.append(cur)
             for gi, g in enumerate(groups):
-                gtext = " ".join(sec["beats"][i]["text"] for i in g)
+                gtext = " ".join(said(sec["beats"][i]) for i in g)
                 path = P("audio", f"s{si:02d}_{gi:02d}.mp3")
                 align_path = path + ".json"
                 if not os.path.exists(path):
@@ -576,7 +624,7 @@ def _voice_run(plan, engine, voice_id):
                 starts = align.get("character_start_times_seconds") or []
                 pos = 0
                 for i in g:
-                    t = sec["beats"][i]["text"]
+                    t = said(sec["beats"][i])
                     st = starts[min(pos, len(starts) - 1)] if starts else dur * pos / max(1, len(gtext))
                     timing.append({"s": si, "b": i, "start": cursor + st})
                     pos += len(t) + 1
