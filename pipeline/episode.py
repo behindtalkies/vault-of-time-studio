@@ -805,6 +805,10 @@ def picture_request(b, prompt):
             f"hair and clothes - in a new pose for this scene. {people} One single scene, not a reference sheet."), refs
 
 
+ONLY_THIS = ("Show only this one scene, at the exact place and in the exact year it describes, with clothes, tools and "
+             "buildings of that year. Add no other events or activities.")
+
+
 def batch_draw(jobs):
     """jobs: [(si, bi, beat, prompt)] -> the pictures in half-price batches. Returns the jobs that got no picture."""
     def put(key, data):
@@ -946,7 +950,9 @@ def images():
 
     def make(item):
         si, bi, b = item
-        prompt = styled(b['prompt'], f"Historical accuracy: {rules}")
+        # The planner already wrote every prompt with the visual facts in front of it. Pasting the facts into each picture
+        # put building work into every scene of the Red Fort film, even 1857 and 1947 (50 bad pictures, 22 Dec 2026).
+        prompt = styled(b['prompt'], ONLY_THIS)
         key = f"{si:02d}_{bi:03d}"
         if b.get("photo"):
             data, credit = pick_photo(b)
@@ -1105,12 +1111,17 @@ def image_qa():
         log(f"image QA round {rnd + 1}: {len(bad)} of {len(items)} images rejected")
         if not bad:
             break
+        if HQ and rnd == 0 and len(items) > 40 and len(bad) > 0.35 * len(items):
+            # that many misses means something is wrong with the prompts, not with single pictures: do not pay for more of it
+            for (si, bi, b), info in bad[:12]:
+                log(f"  bad {si}/{bi}: {info.get('problem', '')[:150]}")
+            raise RuntimeError(f"stopped: {len(bad)} of {len(items)} pictures are wrong, the picture instructions need a fix first")
         for (si, bi, b), info in bad:
             log(f"  redo {si}/{bi}: {info.get('problem', '')[:150]}")
 
         def redo(arg):
             (si, bi, b), info = arg
-            prompt = styled(info.get('fixed_prompt') or b['prompt'], f"Must follow: {rules[:900]}")
+            prompt = styled(info.get('fixed_prompt') or b['prompt'], ONLY_THIS)
             try:
                 hero = b.get("kling") or (si == 0 and bi == 0)
                 data = draw(b, prompt, hero, len(beat_list()))
@@ -1133,7 +1144,7 @@ def image_qa():
             for (si, bi, _), _i in bad[:room]:
                 cr.pop(f"{si:02d}_{bi:03d}", None)
             save("photo_credits.json", cr)
-            batch_draw([(si, bi, b, styled(i.get("fixed_prompt") or b["prompt"], f"Must follow: {rules[:900]}"))
+            batch_draw([(si, bi, b, styled(i.get("fixed_prompt") or b["prompt"], ONLY_THIS))
                         for (si, bi, b), i in bad[:room]])
         else:
             with cf.ThreadPoolExecutor(6) as ex:
