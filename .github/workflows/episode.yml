@@ -113,6 +113,12 @@ jobs:
       - name: Install tools
         timeout-minutes: 25
         run: |
+          # Cached packages skip their install scripts, so the BLAS/LAPACK links OpenCV needs can be missing.
+          A=/usr/lib/x86_64-linux-gnu
+          for l in blas lapack; do
+            [ -e $A/lib$l.so.3 ] || { f=$(ls $A/$l/lib$l.so.3* 2>/dev/null | head -1); [ -n "$f" ] && sudo ln -sf "$f" $A/lib$l.so.3; }
+          done
+          sudo ldconfig || true
           if command -v ffmpeg >/dev/null && /usr/bin/python3 -c "import cv2, gi, cairo, jwt, numpy" 2>/dev/null; then
             echo "tools already installed from cache"
           else
