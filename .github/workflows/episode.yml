@@ -37,6 +37,10 @@ on:
         description: "yes = keep script, pictures and voice, make new music, replace the video in Drive (needs id)"
         required: false
         default: ""
+      fix_pictures:
+        description: "recheck, or a repo file like scripts/fix-x.json = redraw only bad pictures of a finished video and replace it in Drive (needs id)"
+        required: false
+        default: ""
       extra:
         description: "yes = an extra video for the buffer (does not skip because today's video exists)"
         required: false
@@ -55,6 +59,7 @@ on:
       backup: {type: string, required: false, default: ""}
       redo_voice: {type: string, required: false, default: ""}
       redo_music: {type: string, required: false, default: ""}
+      fix_pictures: {type: string, required: false, default: ""}
       extra: {type: string, required: false, default: ""}
       script: {type: string, required: false, default: ""}
 
@@ -93,6 +98,7 @@ jobs:
       BACKUP: ${{ inputs.backup }}
       REDO_VOICE: ${{ inputs.redo_voice }}
       REDO_MUSIC: ${{ inputs.redo_music }}
+      FIX_PICTURES: ${{ inputs.fix_pictures }}
       SCRIPT_FILE: ${{ inputs.script }}
       USAGE_FILE: ${{ github.workspace }}/work/usage.jsonl
       CHANNEL: ${{ inputs.channel }}
@@ -164,6 +170,14 @@ jobs:
           if [ ! -f work/plan.json ]; then echo "no saved work for this id - stopping, nothing was spent"; exit 1; fi
           rm -f work/music*.mp3 work/music.done work/sfx.wav work/video.mp4 work/video_only.mp4 work/mix_review.json work/mixcheck.mp3
           echo "music cleared; script, pictures, clips and voice kept"
+      - name: Prepare picture fixes
+        if: inputs.fix_pictures != ''
+        run: |
+          if [ ! -f work/plan.json ] || [ ! -f work/images.done ]; then echo "no saved pictures for this id - stopping, nothing was spent"; exit 1; fi
+          rm -f work/fix.done work/video.mp4 work/video_only.mp4 work/mix_review.json
+      - name: Keep the old drawn look for older Dimeline videos
+        if: inputs.channel == 'dimeline'
+        run: '[ -f work/cast.json ] && echo "OLD_LOOK=2d" >> "$GITHUB_ENV" || true'
       - name: Already delivered today?
         id: ready
         if: inputs.test_minutes == '' && inputs.backup == '' && inputs.redo_voice == '' && inputs.extra == ''

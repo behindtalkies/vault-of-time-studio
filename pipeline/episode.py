@@ -391,7 +391,7 @@ def plan_visuals():
     s, b = load("script.json"), load("brief.json")
     rules = "\n".join("- " + x for x in load("visual_rules.json")["rules"])
     sections = [{"title": "", "text": s["hook"]}] + s["chapters"]
-    plan = {"sections": []}
+    plan = {"sections": [], "moving_opening": VEO}
     kc = "0" if VEO else os.environ.get("KLING_CLIPS", "auto")
     if VEO:
         os.environ["KLING_CLIPS"] = "0"
@@ -1013,6 +1013,51 @@ def images():
         f.write(str(len(todo)))
 
 
+def fix_pictures():
+    """FIX_PICTURES: 'recheck' = check every picture again and redraw the bad ones; or a json file {"08_006": "correction"}.
+    Only those pictures are paid for. Runs on an already finished video, which is then rendered and delivered again."""
+    want = os.environ.get("FIX_PICTURES")
+    if not want or os.path.exists(P("fix.done")):
+        return
+    lib.VIDEO_LIMIT_INR = lib.total_spent_inr() + 210  # a repair may add at most about Rs 150, whatever the video cost before
+    log(f"=== fix_pictures ({want}) ===")
+    if want == "recheck":
+        image_qa()
+        open(P("fix.done"), "w").write("ok")
+        return
+    notes = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), want)))
+    beats = {f"{si:02d}_{bi:03d}": b for si, bi, b in beat_list()}
+
+    def one(arg):
+        key, note = arg
+        b, path, extra = beats[key], P("images", key + ".jpg"), ""
+        for attempt in range(3):
+            if lib.money_left(60) < 10:
+                break
+            try:
+                data = draw(b, styled(b["prompt"], f"MOST IMPORTANT, overrides everything above: {note} {extra}"), True)
+                with open(path + ".src", "wb") as f:
+                    f.write(data)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path + ".src", "-q:v", "2", path + ".new.jpg"], check=True)
+                os.remove(path + ".src")
+                new = open(path + ".new.jpg", "rb").read()
+                v = lib.gemini_vision(f"Does this picture fully obey this instruction: \"{note}\"? Also reject readable text and "
+                                      'deformed or duplicated people. Return JSON {"ok": true/false, "problem": "..."}', [new])
+                os.replace(path + ".new.jpg", path)
+                log(f"  fixed {key} try {attempt + 1}: {'ok' if v.get('ok') else 'not yet - ' + str(v.get('problem'))[:140]}")
+                if v.get("ok"):
+                    return True
+                extra = f"The last try failed because: {str(v.get('problem'))[:200]}"
+            except Exception as e:  # noqa: BLE001
+                log(f"  fix {key} failed:", str(e)[:160])
+        return False
+
+    with cf.ThreadPoolExecutor(3) as ex:
+        res = list(ex.map(one, [(k, n) for k, n in notes.items() if k in beats]))
+    log(f"fix_pictures: {sum(res)} of {len(res)} now right")
+    open(P("fix.done"), "w").write("ok")
+
+
 def image_qa():
     """A vision model checks every image against its line and the visual facts; bad ones are regenerated."""
     rules = "\n".join("- " + x for x in load("visual_rules.json")["rules"])
@@ -1117,6 +1162,9 @@ def veo_clips():
 
 def clips():
     if VEO:
+        # only films planned with a moving opening; a repair or new music never buys clips
+        if not load("plan.json").get("moving_opening") or os.environ.get("REDO_MUSIC") or os.environ.get("FIX_PICTURES"):
+            return None
         return veo_clips()
     if not (os.environ.get("KLING_API_KEY") or os.environ.get("KLING_ACCESS_KEY")):
         open(P("clips.done"), "w").write("no kling key")
@@ -1308,6 +1356,7 @@ def main():
     plan_visuals()
     voice()
     images()
+    fix_pictures()
     clips()
     music()
     log("assets ready")

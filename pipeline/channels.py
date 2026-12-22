@@ -31,6 +31,12 @@ CHANNELS = {
         "wpm": 165,
         "voice_tempo": 1.14,   # 23 Dec 2026: the leading Hindi history channel speaks at ~175 words a minute, ours was ~142
         "gemini_budget": 2400,
+        # videos started before 23 Dec 2026 were drawn in 2D: their fixes must keep that look (OLD_LOOK=2d)
+        "art2d_old": {"art": "2d", "motion": "", "photo_share": 0, "gemini_budget": 2400, "minutes": 26, "image_style": (
+            "2D digital illustration in a rich Indian historical graphic-novel style, bold clean ink outlines, flat "
+            "colours with soft cel shading, expressive faces, warm earthy palette with deep indigo shadows, "
+            "historically accurate Indian clothing, architecture and objects of the period, cinematic composition, "
+            "same art style in every picture, not a photograph, not 3D, no text, no speech bubbles, no watermark")},
         "hq_images": True,
         "motion": "veo",
         "opening_beat_words": 13,  # a new shot about every 4-5 seconds while the viewer decides to stay
@@ -253,7 +259,8 @@ for _k in ("dimeline", "kundli"):
 
 def with_trial(ch):
     """Apply a channel's 2D look (every video of that channel)."""
-    t = ch.get("art2d")
+    import os
+    t = ch.get("art2d") or (ch.get("art2d_old") if os.environ.get("OLD_LOOK") == "2d" else None)
     if not t:
         return ch
     ch = dict(ch)

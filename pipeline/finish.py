@@ -517,7 +517,7 @@ def deliver(failed_reason=None):
             # the title may come out slightly different, so replace that day's (or the backup's) earlier folder by prefix
             pre = "BACKUP - " if is_backup else f"READY - {day:%Y-%m-%d} - "
             to_trash = [f for f in d.list_folders(parent) if f["name"].startswith(pre)]
-        elif os.environ.get("REDO_MUSIC"):
+        elif os.environ.get("REDO_MUSIC") or os.environ.get("FIX_PICTURES"):
             # only this very video's earlier folder(s), matched by title: other videos of the same day are never touched
             to_trash = [f for f in d.list_folders(parent)
                         if re.fullmatch(r"(READY|BACKUP) - .*" + re.escape(" - " + safe), f["name"])
