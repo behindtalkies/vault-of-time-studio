@@ -1029,7 +1029,7 @@ def fix_pictures():
         moving_opening(reserve=5)
         open(P("fix.done"), "w").write("ok")
         return
-    lib.VIDEO_LIMIT_INR = lib.total_spent_inr() + 210  # a repair may add at most about Rs 150, whatever the video cost before
+    lib.VIDEO_LIMIT_INR = lib.total_spent_inr() + 260  # Rs 60 of it stays reserved, so at most Rs 200 is spent; a repair may add at most about Rs 150, whatever the video cost before
     log(f"=== fix_pictures ({want}) ===")
     if want == "recheck":
         image_qa()
@@ -1111,7 +1111,7 @@ def image_qa():
         log(f"image QA round {rnd + 1}: {len(bad)} of {len(items)} images rejected")
         if not bad:
             break
-        if HQ and rnd == 0 and len(items) > 40 and len(bad) > 0.35 * len(items):
+        if HQ and rnd == 0 and not os.environ.get("FIX_PICTURES") and len(items) > 40 and len(bad) > 0.35 * len(items):
             # that many misses means something is wrong with the prompts, not with single pictures: do not pay for more of it
             for (si, bi, b), info in bad[:12]:
                 log(f"  bad {si}/{bi}: {info.get('problem', '')[:150]}")
@@ -1144,7 +1144,7 @@ def image_qa():
             for (si, bi, _), _i in bad[:room]:
                 cr.pop(f"{si:02d}_{bi:03d}", None)
             save("photo_credits.json", cr)
-            batch_draw([(si, bi, b, styled(i.get("fixed_prompt") or b["prompt"], ONLY_THIS))
+            batch_draw([(si, bi, b, styled(b["prompt"] if os.environ.get("FIX_PICTURES") and rnd == 0 else i.get("fixed_prompt") or b["prompt"], ONLY_THIS))
                         for (si, bi, b), i in bad[:room]])
         else:
             with cf.ThreadPoolExecutor(6) as ex:
