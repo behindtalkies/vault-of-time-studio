@@ -313,34 +313,6 @@ def gemini_image_batch(jobs, state_path, on_image, aspect="16:9", wait_min=150):
     return missing
 
 
-VEO_MODEL = os.environ.get("VEO_MODEL", "veo-3.1-lite-generate-preview")
-VEO_USD_S = 0.05  # 720p
-
-
-def veo_clip(image_bytes, prompt, path, seconds=4, timeout=900):
-    """One moving shot from a finished picture (Veo 3.1 Lite, 720p)."""
-    body = {"instances": [{"prompt": prompt[:1800], "image": {"bytesBase64Encoded": base64.b64encode(image_bytes).decode(),
-                                                               "mimeType": "image/jpeg"}}],
-            "parameters": {"aspectRatio": "16:9", "resolution": "720p", "durationSeconds": seconds}}
-    op = http("POST", f"{GEMINI}/{VEO_MODEL}:predictLongRunning", _gkey(), body, timeout=180, tries=1)["name"]
-    t0 = time.time()
-    while time.time() - t0 < timeout:
-        time.sleep(10)
-        r = http("GET", f"{GEMINI.rsplit('/', 1)[0]}/{op}", _gkey(), timeout=60)
-        if not r.get("done"):
-            continue
-        g = (r.get("response") or {}).get("generateVideoResponse") or {}
-        v = (g.get("generatedSamples") or [{}])[0].get("video") or {}
-        if not v.get("uri"):
-            raise RuntimeError(f"veo made no clip: {str(r.get('error') or g)[:250]}")
-        _track("gemini-veo", VEO_MODEL, usd=VEO_USD_S * seconds, note=f"{seconds}s")
-        data = http("GET", v["uri"], _gkey(), timeout=600, raw=True)
-        with open(path, "wb") as f:
-            f.write(data)
-        return path
-    raise TimeoutError("veo timed out")
-
-
 _THINK_OK = {}
 
 

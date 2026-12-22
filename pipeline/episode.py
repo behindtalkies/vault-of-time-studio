@@ -29,7 +29,7 @@ ART2D = CH.get("art") == "2d"
 # Every picture from the good model, ordered in half-price batches. The fast FLUX model spoiled the photoreal films
 # (109 of 111 winter pictures were rejected on 22 Dec 2026), so no long film uses it any more.
 HQ = ART2D or bool(CH.get("hq_images"))
-VEO = CH.get("motion") == "veo"
+VEO = CH.get("motion") == "opening"
 os.makedirs(WORK, exist_ok=True)
 for d in ("images", "clips", "audio"):
     os.makedirs(os.path.join(WORK, d), exist_ok=True)
@@ -1019,6 +1019,10 @@ def fix_pictures():
     want = os.environ.get("FIX_PICTURES")
     if not want or os.path.exists(P("fix.done")):
         return
+    if want == "opening":  # add the moving opening to a finished film, inside its normal limit (music is already paid)
+        moving_opening(reserve=5)
+        open(P("fix.done"), "w").write("ok")
+        return
     lib.VIDEO_LIMIT_INR = lib.total_spent_inr() + 210  # a repair may add at most about Rs 150, whatever the video cost before
     log(f"=== fix_pictures ({want}) ===")
     if want == "recheck":
@@ -1139,28 +1143,48 @@ def image_qa():
 
 
 # ---------------------------------------------------------------- 7. kling hero shots
-def veo_clips():
-    """The opening moves like film: its shots, in order, for as long as the video's money limit allows (Rs 60 kept for music)."""
+MOVE_MODEL = "kling-4.0-flash"  # 720p, 3 units for 5 seconds from the prepaid pack; Google shut Veo down on 22 Oct 2026
+MOVE_INR = 28
+
+
+def moving_opening(reserve=60):
+    """The opening moves like film: its shots, in order, for as long as the video's money limit allows."""
     os.makedirs(P("clips"), exist_ok=True)
     todo = [(si, bi, b) for si, bi, b in beat_list() if si == 0 and not os.path.exists(P("clips", f"{si:02d}_{bi:03d}.mp4"))
             and os.path.exists(P("images", f"{si:02d}_{bi:03d}.jpg"))]
-    room = int(max(0, lib.money_left(60)) / (lib.VEO_USD_S * 4 * lib.USD_INR))
+    room = int(max(0, lib.money_left(reserve)) / MOVE_INR)
     log(f"moving opening: {len(todo)} shots, money for {room} (Rs {lib.total_spent_inr():.0f} spent so far)")
 
     def make(item):
         si, bi, b = item
         key = f"{si:02d}_{bi:03d}"
+        prompt = (f"{b['prompt']}. Camera: {b['motion'] or 'slow push in'}. Old colourised archival film: people keep working "
+                  "naturally, small real movements, nothing changes shape, no text.")
         try:
             with open(P("images", key + ".jpg"), "rb") as f:
-                lib.veo_clip(f.read(), f"{b['prompt']}. Camera: {b['motion'] or 'slow push in'}. Old colourised archival film: people "
-                             "keep working naturally, small real movements, nothing changes shape, no text.", P("clips", key + ".mp4"))
+                data = f.read()
+            for wait in range(30):  # the pack allows 5 tasks at once
+                try:
+                    tid = lib.kling_start(data, prompt, MOVE_MODEL)
+                    break
+                except Exception as e:  # noqa: BLE001
+                    if wait < 29 and any(w in str(e).lower() for w in ("parallel", "limit", "1303")):
+                        time.sleep(30)
+                        continue
+                    raise
+            lib.download(lib.kling_wait(tid), P("clips", key + ".mp4"))
             return True
         except Exception as e:  # noqa: BLE001
             log(f"moving shot {key} failed (a moving still is used):", str(e)[:200])
             return False
 
-    with cf.ThreadPoolExecutor(2) as ex:
-        res = list(ex.map(make, todo[:room]))
+    if not todo[:room]:
+        return
+    if not make(todo[0]):  # one try first, so a broken service cannot fail (or bill) the whole row
+        log("moving opening stopped after the first shot failed")
+        return
+    with cf.ThreadPoolExecutor(3) as ex:
+        res = [True] + list(ex.map(make, todo[1:room]))
     log(f"moving opening: {sum(res)}/{len(res)} shots made")
 
 
@@ -1169,7 +1193,7 @@ def clips():
         # only films planned with a moving opening; a repair or new music never buys clips
         if not load("plan.json").get("moving_opening") or os.environ.get("REDO_MUSIC") or os.environ.get("FIX_PICTURES"):
             return None
-        return veo_clips()
+        return moving_opening()
     if not (os.environ.get("KLING_API_KEY") or os.environ.get("KLING_ACCESS_KEY")):
         open(P("clips.done"), "w").write("no kling key")
         return

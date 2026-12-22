@@ -38,7 +38,7 @@ on:
         required: false
         default: ""
       fix_pictures:
-        description: "recheck, or a repo file like scripts/fix-x.json = redraw only bad pictures of a finished video and replace it in Drive (needs id)"
+        description: "recheck, opening (add moving opening shots), or a repo file like scripts/fix-x.json = redraw only bad pictures of a finished video and replace it in Drive (needs id)"
         required: false
         default: ""
       extra:

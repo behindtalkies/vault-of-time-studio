@@ -38,7 +38,7 @@ CHANNELS = {
             "historically accurate Indian clothing, architecture and objects of the period, cinematic composition, "
             "same art style in every picture, not a photograph, not 3D, no text, no speech bubbles, no watermark")},
         "hq_images": True,
-        "motion": "veo",
+        "motion": "opening",
         "opening_beat_words": 13,  # a new shot about every 4-5 seconds while the viewer decides to stay
         "photo_share": 10,
         "big_views": 100_000,
