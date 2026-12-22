@@ -240,6 +240,7 @@ The opening is about {120 if os.environ.get("TEST_MINUTES") else 185} words and 
 7. Do NOT give away the answer in the opening (the final profit, the outcome, who won). Show the contradiction, then hold the answer back.
 8. Ask the central question out loud once, in the viewer's words, before the opening ends. Never announce the video
    ("today we will...", "in this video...", "let us decode..."). Very short sentences.
+{('CHANNEL RULES FOR THE OPENING (they win over the length and number rules above): ' + CH['opening_rules']) if CH.get('opening_rules') else ''}
 Return only the narration.""", system=system, temperature=0.9)
     # hook gate
     for _ in range(2):
@@ -643,6 +644,13 @@ def _voice_run(plan, engine, voice_id):
                     path = P("audio", f"a{si:02d}_{bi:03d}.mp3")
                     if not os.path.exists(path):
                         lib.abhi_tts(said(sec["beats"][bi]), voice_id, path)
+                    tempo = float(CH.get("voice_tempo") or 1)
+                    if tempo != 1:  # same voice and pitch, spoken a little faster
+                        fast = P("audio", f"t{si:02d}_{bi:03d}.wav")
+                        if not os.path.exists(fast):
+                            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-af", f"atempo={tempo}",
+                                            "-ar", "44100", "-ac", "1", fast], check=True)
+                        return fast
                     return path
                 path = P("audio", f"g{si:02d}_{bi:03d}.wav")
                 if not os.path.exists(path):

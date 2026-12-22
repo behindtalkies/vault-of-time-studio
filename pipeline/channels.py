@@ -27,8 +27,11 @@ CHANNELS = {
         "language": "Hindi",
         "lang_code": "hi",
         "audience": "North Indian Hindi-speaking viewers, mostly men 18-44, on mobile and TV",
-        "minutes": 36,
-        "wpm": 140,
+        "minutes": 22,
+        "wpm": 165,
+        "voice_tempo": 1.14,   # 23 Dec 2026: the leading Hindi history channel speaks at ~175 words a minute, ours was ~142
+        "gemini_budget": 2400,
+        "photo_share": 10,
         "big_views": 100_000,
         "youtube_id": "UCsKXITblm7rtajPlTOB3gnQ",
         "chapters": 8,
@@ -39,21 +42,32 @@ CHANNELS = {
         "lanes": ("EVERYDAY LIFE IN OLD INDIA told as time travel ('100 साल पहले...', '1926 का बॉम्बे', daily life under the "
                   "Mughals, Mauryas or in Harappa: food, travel, markets, winters, weddings, cities) - favour cities and eras "
                   "other channels have not done; full-arc histories of India ('... की पूरी कहानी'); famines, epidemics and "
-                  "disasters of Indian history; 'X कैसे बना?' monuments and engineering. Never caste, communal or "
+                  "disasters of Indian history; 'X कैसे बना?' monuments and engineering. PRIORITY (evidence of 23 Dec 2026): ordinary "
+                  "people's daily life 100-150 years ago and 'how was it built' get millions; biographies of kings, invaders "
+                  "and court politics get far less, so avoid them unless told through daily life or building. Never caste, communal or "
                   "religious-dispute subjects."),
-        "art2d": {"art": "2d", "photo_share": 0, "gemini_budget": 2400, "minutes": 26, "image_style": (
-            "2D digital illustration in a rich Indian historical graphic-novel style, bold clean ink outlines, flat "
-            "colours with soft cel shading, expressive faces, warm earthy palette with deep indigo shadows, "
-            "historically accurate Indian clothing, architecture and objects of the period, cinematic composition, "
-            "same art style in every picture, not a photograph, not 3D, no text, no speech bubbles, no watermark")},
-        "image_style": ("photorealistic cinematic film still, historically accurate Indian setting and clothing of the period, "
-                        "golden-hour light, atmospheric dust, rich colour, 35mm film grain, shallow depth of field, "
-                        "no text, no watermark, no logo"),
-        "title_rules": ("Hindi question title under 70 characters. For everyday-life topics open with the time distance or "
-                        "year and one concrete, sensory question (e.g. '100 साल पहले बॉम्बे में एक दिन कैसा था? | 1926 का भारत'); "
-                        "for histories end with ' | पूरी कहानी'. Specific and true, never a copy of another channel's title."),
-        "thumb_rules": ("photoreal dramatic scene with ONE person showing strong emotion in the foreground and the subject "
-                        "large behind; 2-4 huge Hindi words; white with one word in yellow; thick black outline"),
+        "image_style": ("photorealistic frame of rare colourised archival film footage, real Indian faces and hands at work, "
+                        "historically accurate North Indian setting, clothing, tools and animals of the period, faded "
+                        "sepia-gold palette, dust and haze in low sunlight, 35mm film grain, natural documentary framing "
+                        "with people in the middle of a physical task, not posed, not glossy, not an illustration, no text, "
+                        "no watermark, no logo"),
+        "opening_rules": (
+            "Choose ONE of two openings. (A) FOR 'HOW WAS IT BUILT' AND FAMOUS EVENTS: say in one line the simple version "
+            "everybody already knows, then break it, then stack five or six concrete mysteries, each one or two short "
+            "sentences and each left unanswered (an impossible place, a missing machine, a strange material, a number that "
+            "does not add up, a famous rumour with evidence against it), saving the most surprising for last. (B) FOR EVERYDAY "
+            "LIFE: start with the year and the hour and follow ONE ordinary person doing one physical job, action by action, "
+            "in the present tense, so the viewer sees it like film; compare once with how easy it is today; then ask three or "
+            "four questions the viewer now needs answered. Both: about 230 words, spoken in about 80 seconds, a new picture in "
+            "every sentence, no greeting, no channel name, no answer given away. End by naming in one line the kinds of real "
+            "sources the film is based on (only ones truly used), then go straight into the first scene."),
+        "title_rules": ("Simple Hindi, under 75 characters, one concrete question a grandparent would understand, about a thing "
+                        "everybody knows ('X कैसे बना?') or a time distance and an everyday act ('100 साल पहले ... कैसे ...?'), "
+                        "plus one surprising concrete detail; may end with ' | Full Documentary'. Specific and true, never a "
+                        "copy of another channel's title."),
+        "thumb_rules": ("one wide, bright, photoreal sepia-gold period scene showing the act itself (building, travelling, "
+                        "cooking, sleeping) with many small details and working people, no single posing hero; 2-4 huge Hindi "
+                        "words across the top in white and yellow with thick black outline, one short strip at the bottom"),
         "subscribe": "अगर आपको ऐसी अनसुनी कहानियाँ पसंद हैं, तो Dimeline को सब्सक्राइब ज़रूर करें।",
     },
     "vault": {
