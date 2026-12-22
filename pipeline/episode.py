@@ -1035,7 +1035,11 @@ def fix_pictures():
             if lib.money_left(60) < 10:
                 break
             try:
-                data = draw(b, styled(b["prompt"], f"MOST IMPORTANT, overrides everything above: {note} {extra}"), True)
+                # "NEW: ..." replaces the old description, which otherwise keeps pulling the picture back to the mistake
+                if note.startswith("NEW:"):
+                    data = draw(dict(b, cast=[]), styled(f"{note[4:].strip()} {extra}", ""), True)
+                else:
+                    data = draw(b, styled(b["prompt"], f"MOST IMPORTANT, overrides everything above: {note} {extra}"), True)
                 with open(path + ".src", "wb") as f:
                     f.write(data)
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path + ".src", "-q:v", "2", path + ".new.jpg"], check=True)
