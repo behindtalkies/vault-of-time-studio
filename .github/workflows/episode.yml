@@ -33,6 +33,10 @@ on:
         description: "yes = keep script and pictures, record the voice again, replace the video in Drive (needs id)"
         required: false
         default: ""
+      redo_music:
+        description: "yes = keep script, pictures and voice, make new music, replace the video in Drive (needs id)"
+        required: false
+        default: ""
       extra:
         description: "yes = an extra video for the buffer (does not skip because today's video exists)"
         required: false
@@ -50,6 +54,7 @@ on:
       test_minutes: {type: string, required: false, default: ""}
       backup: {type: string, required: false, default: ""}
       redo_voice: {type: string, required: false, default: ""}
+      redo_music: {type: string, required: false, default: ""}
       extra: {type: string, required: false, default: ""}
       script: {type: string, required: false, default: ""}
 
@@ -87,6 +92,7 @@ jobs:
       TEST_MINUTES: ${{ inputs.test_minutes }}
       BACKUP: ${{ inputs.backup }}
       REDO_VOICE: ${{ inputs.redo_voice }}
+      REDO_MUSIC: ${{ inputs.redo_music }}
       SCRIPT_FILE: ${{ inputs.script }}
       USAGE_FILE: ${{ github.workspace }}/work/usage.jsonl
       CHANNEL: ${{ inputs.channel }}
@@ -152,6 +158,12 @@ jobs:
           if [ ! -f work/plan.json ]; then echo "no saved work for this id - making the whole video again"; exit 0; fi
           rm -rf work/audio work/timing.json work/narration.mp3 work/video.mp4 work/video_only.mp4 work/captions.srt
           echo "voice cleared; script, pictures and clips kept"
+      - name: Clear old music (redo music only)
+        if: inputs.redo_music != ''
+        run: |
+          if [ ! -f work/plan.json ] || [ ! -f work/narration.mp3 ]; then echo "no saved work for this id - stopping, nothing was spent"; exit 1; fi
+          rm -f work/music*.mp3 work/music.done work/sfx.wav work/video.mp4 work/video_only.mp4 work/mix_review.json work/mixcheck.mp3
+          echo "music cleared; script, pictures, clips and voice kept"
       - name: Already delivered today?
         id: ready
         if: inputs.test_minutes == '' && inputs.backup == '' && inputs.redo_voice == '' && inputs.extra == ''

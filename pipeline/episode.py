@@ -1091,13 +1091,21 @@ def clips():
 
 
 # ---------------------------------------------------------------- 8. music
+# The owner's rule (22 Dec 2026): the score is always a suspense-thriller bed, never devotional, folk or classical.
+SUSPENSE_SAFE = [
+    "Dark suspense thriller underscore: low synth drone, ticking clock pulse, muted staccato strings, slow build, minor key.",
+    "Tense crime-investigation thriller underscore: driving low bass pulse, staccato cello ostinato, dark synth arpeggio, "
+    "soft deep percussion, rising tension, minor key.",
+    "Brooding thriller underscore: deep sub bass, sparse cold piano notes, tremolo strings, unresolved tension, minor key."]
+
+
 def _one_track(prompt):
     """One instrumental track (about 3 minutes). Lyria first (three tries, simpler prompt on the last), then ElevenLabs."""
-    pre = ("Instrumental only, no vocals, no lyrics, no singing. A 3-minute documentary background score that stays "
-           "calm under narration, steady with no sudden loud hits, and ends gently. ")
+    pre = ("Instrumental only, no vocals, no lyrics, no singing. A 3-minute SUSPENSE THRILLER background score, dark, "
+           "tense and modern, driven by a steady low pulse, that leaves room for a narrator, with no sudden loud hits. ")
     for attempt in range(3):
         try:
-            p = prompt if attempt < 2 else "Calm cinematic documentary underscore, soft strings and piano, slow tempo."
+            p = prompt if attempt < 2 else SUSPENSE_SAFE[1]
             return lib.lyria_music(pre + p), "Lyria"
         except Exception as e:  # noqa: BLE001
             log(f"Lyria try {attempt + 1} failed:", str(e)[:200])
@@ -1118,16 +1126,17 @@ def music():
     b = load("brief.json")
     try:
         ps = lib.gemini(f"""Write three one-sentence prompts for the instrumental underscore of the documentary
-"{b['title']}" (angle: {b['angle']}). Same instrument family and world for all three so they feel like one score, fitted
-to the film's era and place (for example 1920s Chicago jazz-noir, Mughal-era sitar and tabla, cold-war synth tension,
-ancient Mesopotamian drones), but three moods: 1) opening - curious, drawing the viewer in; 2) middle - tension and
-momentum; 3) closing - reflective, bittersweet. Each must sit quietly under narration: no vocals, no lyrics, no sudden
-loud hits. Return JSON {{"prompts": ["...", "...", "..."]}}""", model=lib.FAST_MODEL, json_out=True, temperature=1.0)["prompts"][:3]
+"{b['title']}" (angle: {b['angle']}). STYLE, whatever the film's subject, country or era: a modern SUSPENSE THRILLER score, like
+a crime-investigation series or a heist film. Palette: low synth drones, deep bass pulse, ticking or clock-like rhythm,
+staccato cello and strings, dark synth arpeggios, sparse cold piano, soft deep percussion, minor key, about 90-110 bpm.
+NEVER: sitar, tabla, flute, bansuri, santoor, harmonium, bells, choir, chanting, folk, classical, devotional, spiritual,
+meditative, relaxing, uplifting or romantic music. Same instruments for all three so they feel like one score, in three
+stages: 1) opening - mystery and unease that hooks the viewer; 2) middle - driving tension and momentum; 3) closing -
+dark, high-stakes, unresolved. Name the instruments and tempo in every prompt. Each must leave room for a narrator: no
+vocals, no lyrics, no sudden loud hits. Return JSON {{"prompts": ["...", "...", "..."]}}""", model=lib.FAST_MODEL, json_out=True, temperature=1.0)["prompts"][:3]
     except Exception as e:  # noqa: BLE001
         log("music prompts failed, using a safe default:", e)
-        ps = ["Calm cinematic documentary underscore with soft strings and piano, curious mood.",
-              "Tense, steady cinematic documentary underscore with low strings and a soft pulse.",
-              "Reflective, bittersweet cinematic documentary underscore with piano and warm strings."]
+        ps = list(SUSPENSE_SAFE)
     def listen(data, pr):
         """A second pair of ears: reject a track with singing, harsh or jarring moments, or the wrong feel."""
         small = P("listen.mp3")
@@ -1140,8 +1149,10 @@ loud hits. Return JSON {{"prompts": ["...", "...", "..."]}}""", model=lib.FAST_M
             f"This is background music for the narrated documentary \"{b['title']}\". It was asked to be: {pr}\n"
             "Listen to all of it as a strict music supervisor. Return JSON {\"vocals\": true/false (any singing, humming, "
             "choir or spoken words), \"jarring\": true/false (sudden loud hits, harsh or shrill sounds, abrupt stops "
-            "that would distract from a narrator), \"fits\": 1-10 (how well its mood, instruments and era suit this "
-            "film as a calm bed under a voice), \"quality\": 1-10 (does it sound professionally produced, not cheap or "
+            "that would distract from a narrator), \"suspense\": 1-10 (how strongly it feels like a dark, tense "
+            "suspense-thriller score; 1-4 if it is calm, meditative, devotional, spiritual, folk, classical Indian or "
+            "uplifting, or if sitar, tabla, flute or bells are heard), \"fits\": 1-10 (how well it works as a tense bed "
+            "under a narrator), \"quality\": 1-10 (does it sound professionally produced, not cheap or "
             "synthetic), \"notes\": \"one short sentence\"}", open(small, "rb").read())
         return v if isinstance(v, dict) else {}
 
@@ -1155,13 +1166,13 @@ loud hits. Return JSON {{"prompts": ["...", "...", "..."]}}""", model=lib.FAST_M
                 except Exception as e:  # noqa: BLE001
                     log("music review skipped:", str(e)[:120])
                     break
-                ok = not v.get("vocals") and not v.get("jarring") and int(v.get("fits", 7)) >= 6 and int(v.get("quality", 7)) >= 6
-                log(f"music review track {i + 1}: fits {v.get('fits')}/10, quality {v.get('quality')}/10, "
+                ok = not v.get("vocals") and not v.get("jarring") and int(v.get("suspense", 7)) >= 7 and int(v.get("fits", 7)) >= 6 and int(v.get("quality", 7)) >= 6
+                log(f"music review track {i + 1}: suspense {v.get('suspense')}/10, fits {v.get('fits')}/10, quality {v.get('quality')}/10, "
                     f"vocals {v.get('vocals')}, jarring {v.get('jarring')} - {str(v.get('notes', ''))[:140]}"
                     + ("" if ok else " -> REJECTED" + (", making another" if retry < 2 else ", keeping the last try")))
                 if ok or retry == 2:
                     break
-                data, src = _one_track(str(pr)[:450] + " Strictly instrumental: no singing, no humming, no choir, no voice of any kind. Smooth and even, no sudden accents.")
+                data, src = _one_track(str(pr)[:450] + " Darker and more tense: a pure suspense-thriller score, no sitar, tabla, flute or bells. Strictly instrumental: no singing, no humming, no choir, no voice of any kind. No sudden accents.")
             fp = P(f"music_{i}.mp3")
             with open(fp, "wb") as f:
                 f.write(data)

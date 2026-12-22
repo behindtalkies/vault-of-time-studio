@@ -391,11 +391,11 @@ def main():
         print("sound design skipped:", e, flush=True)
         sfx = None
     if os.path.exists(music):
-        # the bed is already levelled to -18 LUFS; -19 dB puts it about 20 dB under the voice (-16 LUFS):
+        # the bed is already levelled to -18 LUFS; -21.5 dB puts it about 23 dB under the voice (-16 LUFS; owner asked for a little lower, 22 Dec 2026):
         # clearly present on a phone speaker or TV, never fighting the narration. It opens a little louder for the
         # first seconds, before the voice settles in, then sits back.
         fc = (f"[1:a]aloop=loop=-1:size=2000000000,atrim=0:{dur},"
-              f"volume='if(lt(t,6),0.22,if(lt(t,9),0.22-(t-6)*0.036,0.112))':eval=frame,afade=t=in:d=2,"
+              f"volume='if(lt(t,6),0.165,if(lt(t,9),0.165-(t-6)*0.027,0.084))':eval=frame,afade=t=in:d=2,"
               f"afade=t=out:st={dur - 5}:d=5[m];[0:a]apad=whole_dur={dur}[n];")
         if sfx:
             fc += (f"[3:a]aresample=44100,apad=whole_dur={dur},atrim=0:{dur}[s];"
