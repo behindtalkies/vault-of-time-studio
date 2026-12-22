@@ -161,7 +161,7 @@ jobs:
       - name: Clear old music (redo music only)
         if: inputs.redo_music != ''
         run: |
-          if [ ! -f work/plan.json ] || [ ! -f work/narration.mp3 ]; then echo "no saved work for this id - stopping, nothing was spent"; exit 1; fi
+          if [ ! -f work/plan.json ]; then echo "no saved work for this id - stopping, nothing was spent"; exit 1; fi
           rm -f work/music*.mp3 work/music.done work/sfx.wav work/video.mp4 work/video_only.mp4 work/mix_review.json work/mixcheck.mp3
           echo "music cleared; script, pictures, clips and voice kept"
       - name: Already delivered today?
