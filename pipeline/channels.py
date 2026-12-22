@@ -157,6 +157,8 @@ CHANNELS = {
         "drive_folder": "kundli",
         "language": "Hindi",
         "lang_code": "hi",
+        # Words drawn on screen (chapter cards, place/year labels) are in English; the voice stays Hindi.
+        "screen_language": "English",
         "audience": "Hindi-speaking India (North India, 18-40), curious about Indian brands, money and business drama",
         "minutes": 22,
         "wpm": 140,

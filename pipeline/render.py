@@ -358,7 +358,7 @@ def main():
         for bi, b in enumerate(sec["beats"]):
             t = tmap[(si, bi)]
             items.append({"key": f"{si:02d}_{bi:03d}", "start": t["start"], "end": t["end"],
-                          "card": sec["title"] if (bi == 0 and si > 0) else "", "stamp": b.get("stamp", "")})
+                          "card": (sec.get("card") or sec["title"]) if (bi == 0 and si > 0) else "", "stamp": b.get("stamp", "")})
     items[0]["start"] = 0.0
     # frame counts that add up exactly to the narration length
     total = int(round(timing["duration"] * FPS)) + FPS  # one second of tail

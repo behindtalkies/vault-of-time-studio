@@ -209,7 +209,7 @@ def words(t):
 def write_script():
     ap = approved_script()
     if ap:
-        s = {"hook": ap["hook"].strip(), "chapters": [{"title": c["title"], "text": c["text"].strip()} for c in ap["chapters"]]}
+        s = {"hook": ap["hook"].strip(), "chapters": [{"title": c["title"], "card": c.get("card", ""), "text": c["text"].strip()} for c in ap["chapters"]]}
         save("script_draft.json", s)
         log("script: using the approved script word for word")
         return s
@@ -441,7 +441,7 @@ historically accurate for the place and period. Follow these visual facts strict
 Vary shot types (wide establishing, medium, close-up detail, aerial, people at work,
 artifacts, maps-like aerial views). Keep characters and places consistent across beats. No text in images. No real living people.
 Mark "kling": true only for the 1-2 most dramatic beats in this section that truly need real motion (construction, crowds, fire,
-water, storms, battles at a distance). Optionally add "stamp": a short place/year caption in {CH['language']} when the place or era changes.
+water, storms, battles at a distance). Optionally add "stamp": a short place/year caption in {CH.get('screen_language', CH['language'])} when the place or era changes.
 When a real photograph would show the line best, add "photo": a short English Wikimedia Commons search query. Use it for
 (a) real monuments, sites, artifacts, inscriptions and landscapes that exist today (e.g. "Kailasa temple Ellora"), and
 (b) for events after about 1850: genuine period photographs of the actual people, places, newspapers and documents
@@ -473,7 +473,20 @@ Beats:
             out[0]["kling"] = True
             out[0]["photo"] = ""
             out[0]["motion"] = out[0]["motion"] or "slow cinematic push in"
-        plan["sections"].append({"title": sec["title"], "beats": out})
+        plan["sections"].append({"title": sec["title"], "card": sec.get("card", ""), "beats": out})
+    screen = CH.get("screen_language")
+    if screen and screen != CH["language"]:
+        need = [i for i, x in enumerate(plan["sections"]) if not x.get("card")]
+        if need:
+            res = lib.gemini(f"""Translate these {CH['language']} chapter titles of a business documentary into short, punchy
+{screen} chapter cards for the screen (2-7 words each, title case, keep names and numbers). Return JSON {{"cards": [...]}}
+with exactly {len(need)} items in the same order.
+{json.dumps([plan["sections"][i]["title"] for i in need], ensure_ascii=False)}""", model=lib.FAST_MODEL, json_out=True, temperature=0.3)
+            cards = res.get("cards", []) if isinstance(res, dict) else res
+            for j, i in enumerate(need):
+                if j < len(cards) and str(cards[j]).strip():
+                    plan["sections"][i]["card"] = str(cards[j]).strip()
+        log("screen cards:", " | ".join(x.get("card", "") for x in plan["sections"][1:]))
     save("plan.json", plan)
     return plan
 
