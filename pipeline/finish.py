@@ -416,7 +416,7 @@ def preview():
 
 
 NOT_READY = "_Not ready - ignore"
-USD_INR = 88.0
+USD_INR = lib.USD_INR
 
 
 def cost_report():
@@ -432,7 +432,7 @@ def cost_report():
             continue
         tot[x["kind"]] = tot.get(x["kind"], 0) + x["usd"]
     google = sum(v for k, v in tot.items() if k.startswith("gemini"))
-    lines = ["Approximate cost of this video (list prices, 1 USD = Rs 88)", ""]
+    lines = ["Approximate cost of this video (list prices, 1 USD = Rs 92.4)", ""]
     for k, v in sorted(tot.items(), key=lambda kv: -kv[1]):
         lines.append(f"{k:15s} Rs {v * USD_INR:8.1f}")
     lines += ["", f"Google AI Studio (Gemini) total: Rs {google * USD_INR:.0f}",

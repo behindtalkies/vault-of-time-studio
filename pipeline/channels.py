@@ -31,6 +31,9 @@ CHANNELS = {
         "wpm": 165,
         "voice_tempo": 1.14,   # 23 Dec 2026: the leading Hindi history channel speaks at ~175 words a minute, ours was ~142
         "gemini_budget": 2400,
+        "hq_images": True,
+        "motion": "veo",
+        "opening_beat_words": 13,  # a new shot about every 4-5 seconds while the viewer decides to stay
         "photo_share": 10,
         "big_views": 100_000,
         "youtube_id": "UCsKXITblm7rtajPlTOB3gnQ",
@@ -100,6 +103,7 @@ CHANNELS = {
                   "and tablets actually say (Sumerian, Enoch, Gilgamesh, Dead Sea Scrolls) - factual, debunking myths; "
                   "artifacts and structures that challenge the textbook story; deep prehistory"),
         "photo_share": 65,
+        "hq_images": True,
         "photo_note": ("This channel's viewers distrust AI pictures of the ancient world. Wherever the real thing can be "
                        "shown, use a real photograph: the actual ruins and sites, artefacts and statues in museums, "
                        "inscriptions and tablets, landscapes, excavation photos and maps. Keep generated images only for "

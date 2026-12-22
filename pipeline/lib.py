@@ -68,7 +68,9 @@ def _gkey():
 
 
 # ---------- cost tracking (approximate list prices, USD) ----------
-PRICES = {"pro": (2.0, 12.0), "flash": (0.5, 3.0), "flash-lite": (0.1, 0.4), "tts": (1.0, 20.0)}
+USD_INR = 92.4
+IMAGE_USD = 0.067  # one 1K picture from gemini-3.1-flash-image; half of it in batch mode (checked 23 Dec 2026)
+PRICES = {"pro": (2.0, 12.0), "flash": (1.5, 9.0), "flash-lite": (0.25, 1.5), "tts": (1.0, 20.0)}
 
 
 GEMINI_BUDGET_INR = float(os.environ.get("GEMINI_BUDGET_INR", "180"))  # hard ceiling per video
@@ -86,7 +88,28 @@ def gemini_spent_inr():
             continue
         if x.get("kind", "").startswith("gemini"):
             tot += x.get("usd", 0)
-    return tot * 88
+    return tot * USD_INR
+
+
+# The owner's rule (23 Dec 2026): no video may cost more than this until the channels are monetized (Kling included).
+VIDEO_LIMIT_INR = float(os.environ.get("VIDEO_LIMIT_INR", "1000"))
+
+
+def total_spent_inr():
+    """Everything this video has cost so far, all services, over all its runs."""
+    path = os.environ.get("USAGE_FILE")
+    tot = 0.0
+    if path and os.path.exists(path):
+        for line in open(path):
+            try:
+                tot += json.loads(line).get("usd", 0)
+            except ValueError:
+                continue
+    return tot * USD_INR
+
+
+def money_left(reserve=0.0):
+    return VIDEO_LIMIT_INR - total_spent_inr() - reserve
 
 
 def over_budget():
@@ -110,9 +133,14 @@ def _track(kind, model="", r=None, usd=None, note=""):
             m = model.lower()
             tier = "tts" if "tts" in m else "flash-lite" if "lite" in m else "flash" if "flash" in m else "pro"
             pin, pout = PRICES[tier]
-            usd = tin / 1e6 * pin + tout / 1e6 * pout
-            if "image" in m:
-                usd += 0.045
+            if "image" in m:  # text and thinking tokens cost $0.50/$3; the picture itself has its own price
+                pics = sum(1 for c in (r or {}).get("candidates") or [] for p in (c.get("content") or {}).get("parts") or []
+                           if p.get("inlineData") or p.get("inline_data"))
+                usd = tin / 1e6 * 0.5 + max(0, tout - 1120 * pics) / 1e6 * 3 + IMAGE_USD * pics
+                if kind.endswith("batch"):
+                    usd /= 2
+            else:
+                usd = tin / 1e6 * pin + tout / 1e6 * pout
             for c in (r or {}).get("candidates") or []:
                 usd += 0.014 * len((c.get("groundingMetadata") or {}).get("webSearchQueries") or [])
         with open(path, "a") as f:
@@ -204,6 +232,113 @@ def gemini_image(prompt, aspect="16:9", model=None, ref_images=None, force=False
         log("image: none returned", str(r.get("candidates", r))[:200])
         time.sleep(4)
     raise RuntimeError("image generation failed")
+
+
+def _image_part(r):
+    for c in (r or {}).get("candidates") or []:
+        for p in (c.get("content") or {}).get("parts") or []:
+            d = p.get("inline_data") or p.get("inlineData")
+            if d and d.get("data"):
+                return base64.b64decode(d["data"])
+    return None
+
+
+def gemini_image_batch(jobs, state_path, on_image, aspect="16:9", wait_min=150):
+    """Pictures at half price through Google's Batch API (same model, same quality, slower).
+    jobs: [(key, prompt, [reference jpg bytes])]. on_image(key, bytes) is called for each picture.
+    Batch names are kept in state_path, so a stopped run collects what it already paid for instead of ordering twice.
+    Returns the keys that got no picture."""
+    st = json.load(open(state_path)) if os.path.exists(state_path) else {"open": []}
+
+    def keep():
+        with open(state_path, "w") as f:
+            json.dump(st, f)
+
+    ordered = {k for b in st["open"] for k in b["keys"]}
+    groups, cur, size = [], [], 0
+    for key, prompt, refs in [j for j in jobs if j[0] not in ordered]:
+        parts = [{"text": prompt}] + [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(x).decode()}}
+                                      for x in refs or []]
+        req = {"request": {"contents": [{"role": "user", "parts": parts}],
+                           "generationConfig": {"responseModalities": ["TEXT", "IMAGE"],
+                                                "imageConfig": {"aspectRatio": aspect}}},
+               "metadata": {"key": key}}
+        n = len(json.dumps(req))
+        if cur and (len(cur) >= 20 or size + n > 15_000_000):
+            groups.append(cur)
+            cur, size = [], 0
+        cur.append((key, req))
+        size += n
+    if cur:
+        groups.append(cur)
+    for g in groups:
+        # tries=1: sending the same batch twice would be billed twice
+        r = http("POST", f"{GEMINI}/{IMAGE_MODEL}:batchGenerateContent", _gkey(),
+                 {"batch": {"display_name": "pictures", "input_config": {"requests": {"requests": [x[1] for x in g]}}}},
+                 timeout=300, tries=1)
+        st["open"].append({"name": r["name"], "keys": [x[0] for x in g]})
+        keep()
+    log(f"batch pictures: {sum(len(b['keys']) for b in st['open'])} in {len(st['open'])} batches, half price")
+    missing, t0 = [], time.time()
+    while st["open"]:
+        for b in list(st["open"]):
+            r = http("GET", f"{GEMINI.rsplit('/', 1)[0]}/{b['name']}", _gkey(), timeout=600)
+            state = str((r.get("metadata") or {}).get("state") or r.get("state") or "")
+            if not (r.get("done") or state.endswith(("SUCCEEDED", "FAILED", "CANCELLED", "EXPIRED"))):
+                continue
+            box = r.get("response") or r.get("dest") or (r.get("metadata") or {}).get("output") or {}
+            rows = box.get("inlinedResponses") or []
+            if isinstance(rows, dict):
+                rows = rows.get("inlinedResponses") or []
+            got = set()
+            for i, x in enumerate(rows):
+                key = (x.get("metadata") or {}).get("key") or (b["keys"][i] if i < len(b["keys"]) else None)
+                data = _image_part(x.get("response"))
+                if x.get("response"):
+                    _track("gemini-image-batch", IMAGE_MODEL, x["response"])
+                if key in b["keys"] and data:
+                    on_image(key, data)
+                    got.add(key)
+            lost = [k for k in b["keys"] if k not in got]
+            if lost:
+                log(f"batch {b['name']} ({state}): {len(lost)} pictures missing", str(r.get("error") or "")[:200])
+            missing += lost
+            st["open"].remove(b)
+            keep()
+        if st["open"]:
+            if time.time() - t0 > wait_min * 60:
+                raise RuntimeError("the half-price pictures are not ready yet: run this video again later, it will "
+                                   "collect them without paying twice")
+            time.sleep(30)
+    return missing
+
+
+VEO_MODEL = os.environ.get("VEO_MODEL", "veo-3.1-lite-generate-preview")
+VEO_USD_S = 0.05  # 720p
+
+
+def veo_clip(image_bytes, prompt, path, seconds=4, timeout=900):
+    """One moving shot from a finished picture (Veo 3.1 Lite, 720p)."""
+    body = {"instances": [{"prompt": prompt[:1800], "image": {"bytesBase64Encoded": base64.b64encode(image_bytes).decode(),
+                                                               "mimeType": "image/jpeg"}}],
+            "parameters": {"aspectRatio": "16:9", "resolution": "720p", "durationSeconds": seconds}}
+    op = http("POST", f"{GEMINI}/{VEO_MODEL}:predictLongRunning", _gkey(), body, timeout=180, tries=1)["name"]
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        time.sleep(10)
+        r = http("GET", f"{GEMINI.rsplit('/', 1)[0]}/{op}", _gkey(), timeout=60)
+        if not r.get("done"):
+            continue
+        g = (r.get("response") or {}).get("generateVideoResponse") or {}
+        v = (g.get("generatedSamples") or [{}])[0].get("video") or {}
+        if not v.get("uri"):
+            raise RuntimeError(f"veo made no clip: {str(r.get('error') or g)[:250]}")
+        _track("gemini-veo", VEO_MODEL, usd=VEO_USD_S * seconds, note=f"{seconds}s")
+        data = http("GET", v["uri"], _gkey(), timeout=600, raw=True)
+        with open(path, "wb") as f:
+            f.write(data)
+        return path
+    raise TimeoutError("veo timed out")
 
 
 _THINK_OK = {}

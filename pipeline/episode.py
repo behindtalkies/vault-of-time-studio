@@ -26,6 +26,10 @@ import channels as _channels  # noqa: E402
 CH = _channels.with_trial(CH)
 lib.GEMINI_BUDGET_INR = max(lib.GEMINI_BUDGET_INR, float(CH.get("gemini_budget", 0)))
 ART2D = CH.get("art") == "2d"
+# Every picture from the good model, ordered in half-price batches. The fast FLUX model spoiled the photoreal films
+# (109 of 111 winter pictures were rejected on 22 Dec 2026), so no long film uses it any more.
+HQ = ART2D or bool(CH.get("hq_images"))
+VEO = CH.get("motion") == "veo"
 os.makedirs(WORK, exist_ok=True)
 for d in ("images", "clips", "audio"):
     os.makedirs(os.path.join(WORK, d), exist_ok=True)
@@ -388,7 +392,9 @@ def plan_visuals():
     rules = "\n".join("- " + x for x in load("visual_rules.json")["rules"])
     sections = [{"title": "", "text": s["hook"]}] + s["chapters"]
     plan = {"sections": []}
-    kc = os.environ.get("KLING_CLIPS", "auto")
+    kc = "0" if VEO else os.environ.get("KLING_CLIPS", "auto")
+    if VEO:
+        os.environ["KLING_CLIPS"] = "0"
     if kc == "auto":
         try:
             kc = lib.kling_budget_clips()
@@ -433,7 +439,7 @@ def plan_visuals():
                          'Never use "photo" in this film. Never ask for maps with place names, labelled charts or documents with '
                          "readable writing: show the idea with people, objects and money instead.\n")
     for si, sec in enumerate(sections):
-        beats = split_beats(sec["text"])
+        beats = split_beats(sec["text"], CH.get("opening_beat_words", 30) if si == 0 else 30)
         numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(beats))
         res = lib.gemini(f"""{cast_note}You are the visual director of a premium history documentary: "{b['title']}" ({b['angle']}).
 For each numbered narration beat below, write one image prompt (in English) that shows EXACTLY what that line is about,
@@ -779,19 +785,38 @@ def cast_sheets():
 def draw(b, prompt, hero, total=0):
     """Make one generated picture. A 2D film is drawn entirely by the better model (the fast model cannot hold the
     drawn style, and mixing the two looks like two different films); recurring characters come with their sheets."""
-    if not ART2D:
+    if not HQ:
         return lib.gemini_image(prompt, "16:9") if hero else lib.flux_image(prompt)
+    prompt, refs = picture_request(b, prompt)
+    return lib.gemini_image(prompt, "16:9", ref_images=refs, force=True)
+
+
+def picture_request(b, prompt):
+    """The final prompt and reference drawings for one picture."""
     who = []
     if b.get("cast") and os.path.exists(P("cast.json")):
         cast = {c["id"]: c for c in load("cast.json")}
         who = [cast[i] for i in b["cast"] if i in cast and os.path.exists(P("cast", i + ".jpg"))]
     if not who:
-        return lib.gemini_image(prompt, "16:9", force=True)
+        return prompt, []
     refs = [open(P("cast", c["id"] + ".jpg"), "rb").read() for c in who]
     people = " ".join(f"Reference image {k + 1} is {c['role']} ({c['look'][:220]})." for k, c in enumerate(who))
-    return lib.gemini_image(f"{prompt}. Draw the recurring characters exactly as in the reference images - same face, "
-                            f"hair and clothes - in a new pose for this scene. {people} One single scene, not a "
-                            "reference sheet.", "16:9", ref_images=refs, force=True)
+    return (f"{prompt}. Draw the recurring characters exactly as in the reference images - same face, "
+            f"hair and clothes - in a new pose for this scene. {people} One single scene, not a reference sheet."), refs
+
+
+def batch_draw(jobs):
+    """jobs: [(si, bi, beat, prompt)] -> the pictures in half-price batches. Returns the jobs that got no picture."""
+    def put(key, data):
+        path = P("images", key + ".jpg")
+        with open(path + ".src", "wb") as f:
+            f.write(data)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path + ".src", "-q:v", "2", path], check=True)
+        os.remove(path + ".src")
+
+    reqs = [(f"{si:02d}_{bi:03d}", *picture_request(b, pr)) for si, bi, b, pr in jobs]
+    lost = set(lib.gemini_image_batch(reqs, P("batches.json"), put))
+    return [j for j in jobs if f"{j[0]:02d}_{j[1]:03d}" in lost]
 
 
 @stage("images.done")
@@ -933,6 +958,9 @@ def images():
                 os.remove(path + ".src")
                 credits[key] = credit
                 return True
+        if HQ:
+            waiting.append((si, bi, b, prompt))
+            return True
         hero = b.get("kling") or (si == 0 and bi == 0)
         for attempt in range(3):
             try:
@@ -950,8 +978,27 @@ def images():
                 time.sleep(5)
         return False
 
+    waiting = []
     with cf.ThreadPoolExecutor(int(os.environ.get("IMG_THREADS", "6"))) as ex:
         results = list(ex.map(make, todo))
+    if waiting or os.path.exists(P("batches.json")):
+        waiting.sort(key=lambda j: j[:2])
+        need = len(waiting) * lib.IMAGE_USD / 2 * lib.USD_INR
+        if need > lib.money_left(60):
+            raise RuntimeError(f"stopped before spending: {len(waiting)} pictures need about Rs {need:.0f} but only "
+                               f"Rs {lib.money_left(60):.0f} is left of this video's Rs {lib.VIDEO_LIMIT_INR:.0f} limit")
+        for si, bi, b, prompt in batch_draw(waiting):  # a refused prompt: once more, simpler, at the normal price
+            if lib.money_left(60) < 10:
+                break
+            try:
+                with open(P("images", f"{si:02d}_{bi:03d}.jpg"), "wb") as f:
+                    f.write(draw(b, styled(b["prompt"][:300], ""), True))
+            except Exception as e:  # noqa: BLE001
+                log(f"image {si}/{bi} failed:", str(e)[:150])
+        for f in os.listdir(P("images")):
+            if f.endswith(".jpg") and os.path.getsize(P("images", f)) == 0:
+                os.remove(P("images", f))
+        results = [os.path.exists(P("images", f"{si:02d}_{bi:03d}.jpg")) for si, bi, _ in todo]
     save("photo_credits.json", credits)
     log(f"real photos: wanted for {tally['asked']} lines, Commons had candidates for {tally['found']}, "
         f"{tally['picked']} chosen as a true match ({tally.get('museum', 0)} from museum collections)")
@@ -1025,19 +1072,58 @@ def image_qa():
             except Exception as e:  # noqa: BLE001
                 log("redo failed:", e)
 
-        with cf.ThreadPoolExecutor(6) as ex:
-            list(ex.map(redo, bad))
+        if HQ:
+            room = int(max(0, lib.money_left(60)) / (lib.IMAGE_USD / 2 * lib.USD_INR))
+            if room < len(bad):
+                log(f"money for {room} of {len(bad)} redraws only (Rs {lib.VIDEO_LIMIT_INR:.0f} limit)")
+            cr = load("photo_credits.json") if os.path.exists(P("photo_credits.json")) else {}
+            for (si, bi, _), _i in bad[:room]:
+                cr.pop(f"{si:02d}_{bi:03d}", None)
+            save("photo_credits.json", cr)
+            batch_draw([(si, bi, b, styled(i.get("fixed_prompt") or b["prompt"], f"Must follow: {rules[:900]}"))
+                        for (si, bi, b), i in bad[:room]])
+        else:
+            with cf.ThreadPoolExecutor(6) as ex:
+                list(ex.map(redo, bad))
         batches = [[x[0] for x in bad[i:i + 6]] for i in range(0, len(bad), 6)]
         items = [x[0] for x in bad]
 
 
 # ---------------------------------------------------------------- 7. kling hero shots
+def veo_clips():
+    """The opening moves like film: its shots, in order, for as long as the video's money limit allows (Rs 60 kept for music)."""
+    os.makedirs(P("clips"), exist_ok=True)
+    todo = [(si, bi, b) for si, bi, b in beat_list() if si == 0 and not os.path.exists(P("clips", f"{si:02d}_{bi:03d}.mp4"))
+            and os.path.exists(P("images", f"{si:02d}_{bi:03d}.jpg"))]
+    room = int(max(0, lib.money_left(60)) / (lib.VEO_USD_S * 4 * lib.USD_INR))
+    log(f"moving opening: {len(todo)} shots, money for {room} (Rs {lib.total_spent_inr():.0f} spent so far)")
+
+    def make(item):
+        si, bi, b = item
+        key = f"{si:02d}_{bi:03d}"
+        try:
+            with open(P("images", key + ".jpg"), "rb") as f:
+                lib.veo_clip(f.read(), f"{b['prompt']}. Camera: {b['motion'] or 'slow push in'}. Old colourised archival film: people "
+                             "keep working naturally, small real movements, nothing changes shape, no text.", P("clips", key + ".mp4"))
+            return True
+        except Exception as e:  # noqa: BLE001
+            log(f"moving shot {key} failed (a moving still is used):", str(e)[:200])
+            return False
+
+    with cf.ThreadPoolExecutor(2) as ex:
+        res = list(ex.map(make, todo[:room]))
+    log(f"moving opening: {sum(res)}/{len(res)} shots made")
+
+
 def clips():
+    if VEO:
+        return veo_clips()
     if not (os.environ.get("KLING_API_KEY") or os.environ.get("KLING_ACCESS_KEY")):
         open(P("clips.done"), "w").write("no kling key")
         return
     models = os.environ.get("KLING_MODELS", "kling-4.5-preview,kling-4.0,kling-4.0-flash,kling-v2-6,kling-v2-5-turbo,kling-v2-1-master,kling-v2-master,kling-v1-6").split(",")
     todo = [(si, bi, b) for si, bi, b in beat_list() if b["kling"] and not os.path.exists(P("clips", f"{si:02d}_{bi:03d}.mp4"))]
+    todo = todo[:int(max(0, lib.money_left(60)) / 54)]  # about Rs 54 a clip, inside the video's money limit
     log(f"{len(todo)} Kling clips to make")
     if not todo:
         return
