@@ -1,0 +1,21 @@
+name: Script review
+on:
+  workflow_dispatch:
+    inputs:
+      script: {description: "Repo path of the script", required: true}
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      USAGE_FILE: ${{ github.workspace }}/usage.jsonl
+      GEMINI_BUDGET_INR: "100"
+      SCRIPT_IN: ${{ inputs.script }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: pipeline
+        run: python3 script_review.py "../$SCRIPT_IN"
