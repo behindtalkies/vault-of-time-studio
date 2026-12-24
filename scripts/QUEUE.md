@@ -21,3 +21,20 @@ All videos are made on the GPU server. Target under Rs 200 a video plus voice.
 - WARNING: at least 11 channels copied the same title within days. Nearly all got under 2,500 views; best copy 43K in 2 days. Do NOT reuse this title, hook or structure.
 - Our Ananya Birla video already covers part of this. Do not repeat it.
 - Angle to research: Reliance crushed rivals with Jio; why has the same money not crushed Nykaa? Start from Reliance's side and the losses, not from Falguni Nayar's life. Check all figures (72% share fall, Tira's losses, store counts).
+
+## Nykaa vs Tira - facts checked 25 Dec 2026 (plan NOT approved yet)
+Angle: Ambani side. Do not repeat the Ananya Birla video.
+OK to use:
+- Reliance Retail 20,169 stores (30 Jun 2026, relianceretail.com); FY26 gross revenue about Rs 3.70 lakh crore.
+- Tira launched Apr 2023 (Isha Ambani); 28 stores (BeautyMatter, Apr 2026); target triple digits by 2030.
+- Nykaa 313 stores, 99 cities (Mar 2026); FY26 revenue Rs 10,022 cr; Q2 FY27 revenue Rs 3,006 cr, profit Rs 101 cr (+207%).
+- Nykaa value over Rs 1 lakh crore (9 Dec 2026, Rs 381.40 a share).
+- Falguni Nayar left Kotak 31 Mar 2012, started company work 1 Apr (Business Today); 49, about to turn 50; early days about 30 orders a day (Outlook Business).
+- Stock crash: peak Rs 2,574 (26 Nov 2021), fell 62% by 28 Oct 2022, below IPO price Rs 1,125. 5:1 bonus after that: divide old prices by 6 before comparing.
+- Twist: quick commerce 9% -> 18% of online beauty in one year (Redseer via Clickpost); Nykaa share about 27-28%, was "more than a third" in 2024 (The Ken). Different sources, so say "estimates".
+DO NOT USE:
+- "Tira had zero revenue": that is an empty group company (Tira Beauty Ltd), not the shops. Tira sales sit inside Reliance Retail.
+- "Tira failed" / "Tira loss": no official figure exists.
+- "Ambani crushed everyone with Jio": Airtel survived.
+ESTIMATE ONLY: Tira online sales US$69m in 2025 (ECDB).
+STILL TO CHECK: brand/exclusive deals, Reliance's other slow fights, store count today.
