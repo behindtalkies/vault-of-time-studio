@@ -1,0 +1,33 @@
+name: Picture plan
+# Gemini writes one painting description per shot of a voiced script. Text only: no pictures, no video.
+on:
+  workflow_dispatch:
+    inputs:
+      script: {description: "Repo path of the approved script", required: true}
+      timing: {description: "Repo path of its timing.json", required: true}
+      seconds: {description: "Length of the narration in seconds", required: true}
+      cap: {description: "Stop at this many rupees", required: true, default: "300"}
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      USAGE_FILE: ${{ github.workspace }}/usage.jsonl
+      GEMINI_BUDGET_INR: ${{ inputs.cap }}
+      PLAN_CAP_INR: ${{ inputs.cap }}
+      TOTAL_SECONDS: ${{ inputs.seconds }}
+      SCRIPT_IN: ${{ inputs.script }}
+      TIMING_IN: ${{ inputs.timing }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: pipeline
+        run: python3 picture_plan.py "../$SCRIPT_IN" "../$TIMING_IN" ../plan
+      - if: always()
+        run: head -c 400 usage.jsonl || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: picture-plan, path: plan/, retention-days: 7}
