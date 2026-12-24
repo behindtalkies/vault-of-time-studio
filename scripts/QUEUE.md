@@ -49,3 +49,5 @@ NOT IN HIS VIDEO (our value):
 4. Reliance's app record is a COMEBACK (JioMart 20 lakh orders a day, Mar 2026), never 'Ambani fails at apps': JioMart Express shut early 2023; Dunzo (about $200m from Reliance) closed Jan 2025; Ajio behind its aim (Inc42).
 5. Quick commerce 9% -> 18% of online beauty.
 CHECK IN PRIMARY PAPERS BEFORE VOICE: Rs 913 cr, Dunzo write-off (sources differ: 1,645 / 1,979 cr), store count (313 in Mar 2026; AniMoney says 338 in 111 cities in Sep), Tira own makeup line 10 Dec 2026.
+
+- 25 Dec: Napoleon episode 1 script ready: scripts/fullarc-napoleon-ep01.json (about 36 min, review 8/10, fixes applied). Next: character sheets + 90-second pilot when the GPU is free, then voice.
