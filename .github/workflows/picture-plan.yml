@@ -7,8 +7,10 @@ on:
       timing: {description: "Repo path of its timing.json", required: true}
       seconds: {description: "Length of the narration in seconds", required: true}
       cap: {description: "Stop at this many rupees", required: true, default: "300"}
+      resume: {description: "Run number whose plan to continue (optional)", required: false, default: ""}
 permissions:
   contents: read
+  actions: read
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -24,6 +26,9 @@ jobs:
       PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
+      - if: inputs.resume != ''
+        uses: actions/download-artifact@v4
+        with: {name: picture-plan, path: plan, run-id: "${{ inputs.resume }}", github-token: "${{ github.token }}"}
       - working-directory: pipeline
         run: python3 picture_plan.py "../$SCRIPT_IN" "../$TIMING_IN" ../plan
       - if: always()

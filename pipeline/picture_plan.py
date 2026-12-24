@@ -96,8 +96,10 @@ lock = threading.Lock(); PLAN = {}
 def chapter(ch, shots):
     title = "Opening" if ch == 0 else (S["chapters"][ch - 1].get("title") or "")
     done = []
-    for a in range(0, len(shots), 20):
-        part = shots[a:a + 20]
+    todo = [x for x in shots if x["id"] not in PLAN]
+    for a in range(0, len(todo), 20):
+        part = todo[a:a + 20]
+        done = [x for x in shots if x["id"] in PLAN and x["id"] < part[0]["id"]]
         if lib.gemini_spent_inr() > CAP:
             print("CAP REACHED before chapter", ch, "shot", part[0]["id"], flush=True); return
         lines = "\n".join(f'{x["id"]}{" MOVES" if x["s"] < MOVE_UNTIL else ""} ({x["e"] - x["s"]:.1f}s): {x["text"]}' for x in part)
@@ -107,13 +109,13 @@ def chapter(ch, shots):
              + (f"\n\nPICTURES ALREADY CHOSEN JUST BEFORE (do not repeat them):\n{before}" if before else "")
              + f"\n\nWRITE THE PICTURES FOR THESE {len(part)} SHOTS:\n{lines}")
         need = {x["id"] for x in part}
-        for attempt in range(3):
+        for attempt in range(1):
             r = lib.gemini(p, system=SYSTEM, json_out=True, temperature=0.9)
             r = r if isinstance(r, list) else r.get("shots") or next((v for v in r.values() if isinstance(v, list)), [])
             got = {int(x["id"]): x for x in r if str(x.get("paint", "")).strip()}
             if need <= set(got):
                 break
-            print("chapter", ch, "missing", sorted(need - set(got)), "asking again", flush=True)
+            print("chapter", ch, "missing", sorted(need - set(got)), flush=True)
         with lock:
             for x in part:
                 if x["id"] in got:
@@ -131,12 +133,20 @@ print(len(shots), "shots; shortest %.1f longest %.1f; moving %d" % (min(D), max(
 json.dump(shots, open(f"{out}/cuts.json", "w"), ensure_ascii=False, indent=0)
 if os.environ.get("CUT_ONLY"):
     sys.exit()
+if os.path.exists(f"{out}/shots.json"):  # continue an earlier run
+    PLAN.update({x["id"]: x for x in json.load(open(f"{out}/shots.json"))}); print("kept", len(PLAN), flush=True)
 by = {}
 for x in shots:
     by.setdefault(x["ch"], []).append(x)
 with cf.ThreadPoolExecutor(4) as ex:
     for f in [ex.submit(chapter, c, v) for c, v in by.items()]:
         f.result()
+for c in sorted({x["ch"] for x in shots if x["id"] not in PLAN}):  # single shots that were skipped
+    chapter(c, by[c])
 miss = [x["id"] for x in shots if x["id"] not in PLAN]
+import base64, lzma
+b = base64.b64encode(lzma.compress(json.dumps([PLAN[k] for k in sorted(PLAN)], ensure_ascii=False).encode())).decode()
+for i in range(0, len(b), 4000):
+    print("PLANDATA", i // 4000, b[i:i + 4000], flush=True)
 print("DONE", len(PLAN), "of", len(shots), "missing", miss, "spent Rs %.0f" % lib.gemini_spent_inr(), flush=True)
 sys.exit(1 if miss else 0)
