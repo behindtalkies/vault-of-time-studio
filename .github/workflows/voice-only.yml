@@ -36,9 +36,9 @@ jobs:
           restore-keys: voice-${{ hashFiles(inputs.script) }}-
       - working-directory: pipeline
         run: mkdir -p ../work && python3 voice_only.py "$CH_IN" "../$SCRIPT_IN" ../work
-      - if: failure()
+      - if: always()
         run: rm -f work/a/*.wav
-      - if: failure()
+      - if: always()
         uses: actions/cache/save@v4
         with:
           path: work/a

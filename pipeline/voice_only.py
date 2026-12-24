@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.request
 
 import channels
 import drive
@@ -35,8 +36,43 @@ def dur(p):
                                 capture_output=True, text=True, check=True).stdout)
 
 
+# An earlier reading of the same script in Drive: lines that did not change are cut from it, not bought again.
+name = "VOICE READY - " + a["title"].replace("?", "")
+old = {}
+D = drive.Drive()
+folder = D.folder(name, D.ensure_tree()[ch])
+
+
+def fetch(n, to):
+    fid = D.find(n, folder, folder=False)
+    if not fid:
+        return False
+    req = urllib.request.Request(f"https://www.googleapis.com/drive/v3/files/{fid}?alt=media",
+                                 headers={"Authorization": f"Bearer {D.token()}"})
+    with urllib.request.urlopen(req, timeout=600) as r, open(to, "wb") as f:
+        f.write(r.read())
+    return True
+
+
+if os.environ.get("REUSE", "yes") == "yes" and fetch("timing.json", f"{work}/old.json") and fetch("audio.mp3", f"{work}/old.mp3"):
+    j = json.load(open(f"{work}/old.json"))
+    rows = j["parts"] if isinstance(j, dict) else j
+    tempo_old = j.get("tempo", 1) if isinstance(j, dict) else 1
+    if tempo_old == 1:
+        old = {r["text"]: r for r in rows}
+hit = sum(len(u[1]) for u in units if u[1] in old)
+print(f"already recorded: {hit} characters; to record now: {sum(len(u[1]) for u in units) - hit}", flush=True)
+if os.environ.get("DRY") == "yes":
+    sys.exit(0)
+
+
 def run(engine):
     def one(i):
+        if units[i][1] in old:
+            r, path = old[units[i][1]], f"{work}/a/old_{i:04d}.wav"
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(r["start"]), "-to", str(r["end"] + 0.12), "-i",
+                            f"{work}/old.mp3", "-ar", "44100", "-ac", "1", path], check=True)
+            return path
         path = f"{work}/a/{engine}_{i:04d}.mp3"
         if not (os.path.exists(path) and os.path.getsize(path) > 1000):
             tmp = path + ".part"
@@ -76,7 +112,14 @@ finally:
         ids = lib.xi_history_ids_since(t0)
         print("deleted from ElevenLabs history:", lib.xi_delete_history(ids), "of", len(ids))
 
-AF = "aresample=44100,aformat=sample_fmts=s16:channel_layouts=mono"
+TEMPO = float(a.get("voice_tempo", 1))  # below 1 = calmer, same voice and pitch
+AF = f"aresample=44100,atempo={TEMPO},aformat=sample_fmts=s16:channel_layouts=mono"
+if any("/eleven_" in x or "/abhi_" in x for x in files):  # new lines at the same loudness as the finished narration
+    for k, x in enumerate(files):
+        if "/old_" not in x:
+            y = x + ".lev.wav"
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", x, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-ac", "1", y], check=True)
+            files[k] = y
 lst, t, starts, srt, timing = [], 0.0, {}, [], []
 stamp = lambda s: f"{int(s // 3600):02d}:{int(s // 60) % 60:02d}:{int(s) % 60:02d},{int(s * 1000) % 1000:03d}"
 for i, p in enumerate(files):
@@ -111,17 +154,13 @@ subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "
                 f"{work}/audio.mp3"], check=True)
 print(f"narration {dur(f'{work}/audio.mp3') / 60:.1f} min with {engine}; captions end {t / 60:.1f} min")
 open(f"{work}/captions.srt", "w").write("\n".join(srt))
-json.dump(timing, open(f"{work}/timing.json", "w"), ensure_ascii=False, indent=1)
+json.dump({"tempo": TEMPO, "parts": timing}, open(f"{work}/timing.json", "w"), ensure_ascii=False, indent=1)
 open(f"{work}/script.txt", "w").write("\n\n".join(f"[{n}]\n{x}" for n, x in secs))
 clock = lambda s: f"{int(s // 3600)}:{int(s // 60) % 60:02d}:{int(s) % 60:02d}"
 marks = "\n".join(f"{clock(starts[i] if i else 0)} {n}" for i, (n, _) in enumerate(secs))
 open(f"{work}/upload.txt", "w").write(a.get("upload", "{TITLE}\n\n{CHAPTERS}").replace("{TITLE}", a["title"]).replace("{CHAPTERS}", marks))
 print(marks)
-d = drive.Drive()
-tree = d.ensure_tree()
-name = "VOICE READY - " + a["title"].replace("?", "")
-f = d.folder(name, tree[ch])
 for n, m in (("audio.mp3", "audio/mpeg"), ("captions.srt", "text/plain"), ("script.txt", "text/plain"),
              ("upload.txt", "text/plain"), ("timing.json", "application/json")):
-    d.upload(f"{work}/{n}", f, n, m)
+    D.upload(f"{work}/{n}", folder, n, m)
 print("DELIVERED:", name)

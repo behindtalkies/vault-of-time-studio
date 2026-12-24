@@ -22,3 +22,7 @@ Domestication: Larson 2014 PMC4035915 (11 regions); Tanno & Willcox 2006 Science
 Copper: nps.gov Keweenaw; project.geo.msu.edu
 Climate: Richerson, Boyd, Bettinger 2001 American Antiquity 66:387; ucdavis.edu
 Wright: arXiv 1704.07263; universetoday.com ; Moon: nasa.gov LRO 2016; nbcnews.com wbna44429642
+Shubayqa 1 bread: PMC6077754 (PNAS 2018); ucl.ac.uk news 2018
+Atlit Yam: Wikipedia; Springer 978-3-030-37367-2_23
+Poverty Point: source.washu.edu 2013, 2021; nps.gov Poverty Point nomination
+ChatGPT GPT-6.3 Astra audit, 24 Dec 2026
