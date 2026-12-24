@@ -21,6 +21,7 @@ Fixed shape of an episode: danger first -> why this war started -> both sides an
 15. 1815 The Emperor Who Came Back (escape, Laffrey, Paris) -> armies gather in Belgium. Shorts: escape, ordered to shoot
 16. 1815 Waterloo, Hour by Hour (Ligny, Quatre Bras, Waterloo) -> where do you put him now?
 17. 1815-1821 The Last Island (St Helena, death, legend) -> end
+Quality standard: scripts/fullarc-napoleon-quality.md (8 gates, 90-second pilot first).
 Look (owner's decision): cinematic 3D painted style, same characters in every episode.
 Character sheets before any episode: Napoleon in 4 ages (1793 thin, long hair; 1800 First Consul; 1805-12 Emperor, short hair, grey coat; 1815-21 heavier, tired), plus Josephine, Murat, Ney, Lannes, Davout, Tsar Alexander, Wellington, Blucher. Every scene is painted from the sheet. TEST FIRST: 10 scenes, same face; if it fails, fix the method before painting an episode.
 Estimate per 35-40 min episode: about 300 pictures, about 100 moving shots, 8-9 hours of GPU.
