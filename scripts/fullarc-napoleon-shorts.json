@@ -1,5 +1,15 @@
 {
  "channel": "fullarc",
+ "say": {
+  "Laffrey": "Laff-ray",
+  "Saint-Domingue": "San Doh-mang",
+  "Lannes": "Lan",
+  "Murat": "Moo-rah",
+  "Nicolas Appert": "Nee-co-lah Ah-pair",
+  "Berthier": "Bear-tee-ay",
+  "Gillray": "Gill-ray",
+  "Austerlitz": "Ow-ster-litz"
+ },
  "series": "Napoleon",
  "style": "GPU painted scenes, moving map, one fixed Napoleon face, new picture every 2-3 s, suspense music a little low, war and nature sounds",
  "shorts": [
@@ -17,9 +27,9 @@
    "n": 2,
    "title": "The Day America Doubled in Size",
    "first_frame_text": "3 CENTS AN ACRE",
-   "narration": "America wanted to buy one city. Napoleon offered them half a continent.\nSpring, 1803. American diplomats are in Paris with one job: buy New Orleans.\nThen France asks a question nobody expected. What would you pay for all of it?\nAll of Louisiana. Not the small state you know. A giant piece of land, from the Mississippi River to the Rocky Mountains.\nWhy would Napoleon sell it? Because his plan had just died on an island.\nIn Saint-Domingue, today's Haiti, enslaved people had risen up and won their freedom. Napoleon sent an army to take it back. The fighters held on, and yellow fever killed the French by the thousands. Even the general died, and he was Napoleon's brother-in-law.\nWithout that rich island, Louisiana was useless to him. And with war coming, Britain could simply take it.\nSo he sold. Fifteen million dollars. About three cents an acre.\nHis own brothers were furious. One says they argued while Napoleon was in his bath, and he soaked them with the water.\nAmerica doubled in size without a battle.\nBut there was one problem. Native nations already lived on that land. And nobody had asked them.",
-   "words": 194,
-   "seconds_at_165wpm": 71,
+   "narration": "America came to buy one city and a strip of coast. Napoleon offered them half a continent.\nSpring, 1803. American diplomats are in Paris to buy New Orleans, and Florida if they can.\nThen France asks a question nobody expected. What would you pay for all of it?\nAll of Louisiana. Not the small state you know. A giant piece of land, from the Mississippi River to the Rocky Mountains.\nWhy would Napoleon sell it? Because his plan had just died on an island.\nIn Saint-Domingue, today's Haiti, enslaved people had risen up and won their freedom. Napoleon sent an army to take it back. The fighters held on, and yellow fever killed the French by the thousands. Even the general died, and he was Napoleon's brother-in-law.\nWithout that rich island, Louisiana was useless to him. And with war coming, Britain could simply take it.\nSo he sold. Fifteen million dollars. About three cents an acre.\nHis own brothers were furious. One says they argued while Napoleon was in his bath, and he soaked them with the water.\nAmerica doubled in size without a battle.\nBut there was one problem. Native nations already lived on that land. And nobody had asked them.",
+   "words": 202,
+   "seconds_at_165wpm": 73,
    "map": "United States in 1803 doubling in size",
    "related_long_video": "c754iQ5WFuE"
   },
@@ -37,8 +47,8 @@
    "n": 4,
    "title": "The Fake Robot That Beat Napoleon",
    "first_frame_text": "IT CAUGHT HIM CHEATING",
-   "narration": "In 1809, a robot played chess against Napoleon. And the robot caught him cheating.\nIt was called the Turk. A wooden man in a turban, sitting behind a cabinet full of gears. For forty years it had beaten people all over Europe, and nobody could explain how.\nNow it sits in a palace in Vienna, facing the most powerful man in Europe.\nThe story goes that Napoleon decides to test it. He makes an illegal move.\nThe machine puts his piece back.\nHe cheats again. The machine takes the piece away.\nHe cheats a third time. The wooden arm sweeps across the board and knocks everything to the floor.\nNapoleon is said to have loved it. Then he played properly. And lost.\nSo how did a machine from the 1700s play chess?\nIt didn't. The doors opened to show gears, but behind them was a hidden seat. Inside sat a real chess master, working the arm by candlelight.\nThe secret lasted for decades.\nAnd today, when people secretly do the work of a computer, there's a name for it. Amazon called its service... Mechanical Turk.",
-   "words": 185,
+   "narration": "In 1809, a robot played chess against Napoleon. And the robot caught him cheating.\nIt was called the Turk. A wooden man in a turban, sitting behind a cabinet full of gears. For forty years it had beaten people all over Europe, and nobody could explain how.\nNow it sits in a palace in Vienna, facing the most powerful man in Europe.\nBy most accounts, Napoleon decides to test it. He makes an illegal move.\nThe machine puts his piece back.\nHe cheats again. The machine takes the piece away.\nHe cheats a third time. The wooden arm sweeps across the board and knocks everything to the floor.\nNapoleon is said to have loved it. Then he played properly. And lost.\nSo how did a machine from the 1700s play chess?\nIt didn't. The doors opened to show gears, but behind them was a hidden seat. Inside sat a real chess master, working the arm by candlelight.\nThe secret lasted for decades.\nAnd today, when people secretly do the work of a computer, there's a name for it. Amazon called its service... Mechanical Turk.",
+   "words": 184,
    "seconds_at_165wpm": 67,
    "map": "none",
    "related_long_video": "c754iQ5WFuE"
@@ -57,9 +67,9 @@
    "n": 6,
    "title": "He Captured Moscow and Lost His Army",
    "first_frame_text": "422,000 IN. 10,000 OUT.",
-   "narration": "Napoleon captured Moscow. It was the worst thing that ever happened to him.\nJune 1812. He marches into Russia with the biggest army Europe has ever seen.\nHis plan is one quick battle. But the Russians won't stop and fight. They pull back, and burn what they leave behind.\nNo food. Dirty water. Then disease spreads through the ranks. He loses a huge part of his army in the summer, before the snow.\nIn September, he finally reaches Moscow. The gates are open. The streets are empty.\nThat night, the city starts to burn.\nNapoleon waits for the Tsar to surrender. One week. Two weeks. Five weeks. No answer ever comes.\nSo he turns around. In late October. In Russia.\nNow the cold arrives. Horses fall. Men burn wagons to stay warm. Behind them, the Russians never stop attacking.\nA famous map shows the main army as a line. Going in, it's thick: 422,000 men. Coming out, it's a thread: 10,000.\nHe won the battles. He took the city. And Russia beat him by refusing to answer.",
-   "words": 177,
-   "seconds_at_165wpm": 64,
+   "narration": "Moscow is on fire. And Napoleon is standing in the middle of it, waiting for a letter that will never come.\nJune 1812. He marches into Russia with the biggest army Europe has ever seen.\nHis plan is one quick battle. But the Russians won't stop and fight. They pull back, and burn what they leave behind.\nNo food. Dirty water. Then disease spreads through the ranks. He loses a huge part of his army in the summer, before the snow.\nIn September, he finally reaches Moscow. The gates are open. The streets are empty.\nThat night, the city starts to burn.\nNapoleon waits for the Tsar to surrender. One week. Two weeks. Five weeks. No answer ever comes.\nSo he turns around. In late October. In Russia.\nNow the cold arrives. Horses fall. Men burn wagons to stay warm. Behind them, the Russians never stop attacking.\nA famous map shows the main army as a line. Going in, it's thick: 422,000 men. Coming out, it's a thread: 10,000.\nHe won the battles. He took the city. And Russia beat him by refusing to answer.",
+   "words": 185,
+   "seconds_at_165wpm": 67,
    "map": "Minard style line thinning to Moscow and back",
    "related_long_video": "c754iQ5WFuE"
   },
