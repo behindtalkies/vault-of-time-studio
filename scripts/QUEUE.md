@@ -3,9 +3,9 @@ All videos are made on the GPU server. Target under Rs 200 a video plus voice.
 
 1. Dimeline - Rajendra Chola (Hindi, 23 min): being made in its own chat.
 2. Vault of Time - What If We're NOT the First Civilization? (77 min): script, voice, picture plan ready. Paint when 1 is finished.
-3. Crore Story - Tata vs Mahindra (Hindi, 15-18 min): plan approved 25 Dec, script not written yet.
-4. Dimeline - History of India: Ice Age to 2027 (Hindi, about 62 min): script ready; last facts to check, then voice (owner's yes needed).
-5. Crore Story - Nykaa vs Tira (Hindi): queued by the owner 25 Dec, angle not approved yet.
+3. Crore Story - Nykaa vs Tira (Hindi): moved up by the owner 25 Dec; facts for the Ambani angle being checked.
+4. Crore Story - Tata vs Mahindra (Hindi, 15-18 min): plan approved 25 Dec, script not written yet.
+5. Dimeline - History of India: Ice Age to 2027 (Hindi, about 62 min): script ready; last facts to check, then voice (owner's yes needed).
 
 ## Tata vs Mahindra - approved plan
 - Told as the story of two families, NOT a comparison of cars (recent "VS" titles did badly, Mahindra origin stories do well).
