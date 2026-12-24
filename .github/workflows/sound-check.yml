@@ -1,0 +1,27 @@
+name: Sound check
+on:
+  workflow_dispatch:
+    inputs:
+      branch: {description: "Temporary branch that holds the audio", required: true}
+      audio: {description: "Path of the mp3 on that branch", required: true}
+      script: {description: "Repo path of the script on main (optional)", required: false}
+permissions:
+  contents: read
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      USAGE_FILE: ${{ github.workspace }}/usage.jsonl
+      GEMINI_BUDGET_INR: "100"
+      AUDIO_IN: ${{ inputs.audio }}
+      SCRIPT_IN: ${{ inputs.script }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: "${{ inputs.branch }}", path: snd}
+      - working-directory: pipeline
+        run: |
+          if [ -n "$SCRIPT_IN" ]; then python3 sound_check.py "../snd/$AUDIO_IN" "../$SCRIPT_IN"; else python3 sound_check.py "../snd/$AUDIO_IN"; fi
