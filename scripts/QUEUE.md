@@ -51,3 +51,4 @@ NOT IN HIS VIDEO (our value):
 CHECK IN PRIMARY PAPERS BEFORE VOICE: Rs 913 cr, Dunzo write-off (sources differ: 1,645 / 1,979 cr), store count (313 in Mar 2026; AniMoney says 338 in 111 cities in Sep), Tira own makeup line 10 Dec 2026.
 
 - 25 Dec: Napoleon episode 1 script ready: scripts/fullarc-napoleon-ep01.json (about 36 min, review 8/10, fixes applied). Next: character sheets + 90-second pilot when the GPU is free, then voice.
+- 25 Dec: Napoleon episode 2 script ready: scripts/fullarc-napoleon-ep02.json (about 35 min, review 8/10, fixes applied; a short list of facts to confirm before voice is in the ep02 research file).
