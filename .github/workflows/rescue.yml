@@ -3,8 +3,6 @@ name: Rescue missing videos
 # 03:30 India time: if tonight's Hindi or English video is not READY in Drive,
 # run it again with the same id so it resumes from the last finished step.
 on:
-  schedule:
-    - cron: "0 22 * * *"
   workflow_dispatch:
 
 permissions:
@@ -30,7 +28,7 @@ jobs:
         run: python3 check_ready.py
   hindi:
     needs: check
-    if: needs.check.outputs.dimeline == 'true'
+    if: false   # paused 24 Dec 2026 with the daily schedule: it made an unplanned video (was: outputs.dimeline == 'true')
     uses: ./.github/workflows/episode.yml
     with:
       channel: dimeline
@@ -39,7 +37,7 @@ jobs:
     secrets: inherit
   english:
     needs: check
-    if: needs.check.outputs.vault == 'true'
+    if: false   # paused 24 Dec 2026 with the daily schedule: it made an unplanned video (was: outputs.vault == 'true')
     uses: ./.github/workflows/episode.yml
     with:
       channel: vault
@@ -48,7 +46,7 @@ jobs:
     secrets: inherit
   fullarc:
     needs: check
-    if: needs.check.outputs.fullarc == 'true'
+    if: false   # paused 24 Dec 2026 with the daily schedule: it made an unplanned video (was: outputs.fullarc == 'true')
     uses: ./.github/workflows/episode.yml
     with:
       channel: fullarc
@@ -57,7 +55,7 @@ jobs:
     secrets: inherit
   kundli:
     needs: check
-    if: needs.check.outputs.kundli == 'true'
+    if: false   # paused 24 Dec 2026 with the daily schedule: it made an unplanned video (was: outputs.kundli == 'true')
     uses: ./.github/workflows/episode.yml
     with:
       channel: kundli
