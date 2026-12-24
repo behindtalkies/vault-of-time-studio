@@ -1,0 +1,45 @@
+name: Voice only
+# Narration, captions and upload text for an approved script, delivered to Drive. No pictures, no video.
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: "vault, fullarc, dimeline or kundli", required: true, default: vault}
+      script: {description: "Repo path of the approved script", required: true}
+permissions:
+  contents: read
+concurrency:
+  group: voice-${{ inputs.script }}
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ABHIBOTS_API_KEY: ${{ secrets.ABHIBOTS_API_KEY }}
+      GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+      GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+      GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+      HINDI_VOICE_ID: ${{ vars.HINDI_VOICE_ID }}
+      FULLARC_VOICE_ID: ${{ vars.FULLARC_VOICE_ID }}
+      KUNDLI_VOICE_ID: ${{ vars.KUNDLI_VOICE_ID }}
+      USAGE_FILE: ${{ github.workspace }}/work/usage.jsonl
+      PYTHONUNBUFFERED: "1"
+      CH_IN: ${{ inputs.channel }}
+      SCRIPT_IN: ${{ inputs.script }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+      - uses: actions/cache/restore@v4
+        with:
+          path: work/a
+          key: voice-${{ hashFiles(inputs.script) }}-${{ github.run_id }}
+          restore-keys: voice-${{ hashFiles(inputs.script) }}-
+      - working-directory: pipeline
+        run: mkdir -p ../work && python3 voice_only.py "$CH_IN" "../$SCRIPT_IN" ../work
+      - if: failure()
+        run: rm -f work/a/*.wav
+      - if: failure()
+        uses: actions/cache/save@v4
+        with:
+          path: work/a
+          key: voice-${{ hashFiles(inputs.script) }}-${{ github.run_id }}
