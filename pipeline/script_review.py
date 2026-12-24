@@ -1,15 +1,16 @@
 """A second pair of eyes on a finished script: facts, language, dull places. usage: script_review.py script.json"""
-import json, sys
+import datetime, json, sys
 import lib
 lib.PRICES["pro"] = (4.0, 20.0)
 s = json.load(open(sys.argv[1]))
 text = "OPENING\n" + s["hook"] + "".join(f"\n\n### {i + 1}. {c['title']}\n{c['text']}" for i, c in enumerate(s["chapters"]))
-SYS = """You are a demanding reviewer: a professional historian of South Asia and also the head writer of a top Hindi YouTube documentary channel.
+SYS = """You are a demanding reviewer: a fact-checker who knows Indian history and business, and also the head writer of a top Hindi YouTube documentary channel.
+Today is {today}. Your own knowledge stops earlier, so events and figures up to today can be real even if you have never heard of them: never call a date before today 'future' or 'fictional', and mark such items unsure.
 You did not write this script. Find what is WRONG or WEAK. Do not praise. Report only real problems, each with the exact phrase copied from the script.
 Check: (1) factual errors, wrong dates, numbers, names, claims stated as fact that scholars dispute, legends told as history without saying so,
 anything unfair to a religion, caste or region; (2) Hindi that sounds translated, wrong grammar or gender, words a North Indian viewer would not use in speech,
 spellings a text-to-speech voice would read wrongly; (3) dull stretches where viewers leave, promises made in the opening and not kept, repeated phrases or devices;
-(4) the most important things missing from a history of India of one hour, at most five."""
+(4) the most important things missing for the promise the title makes, at most three.""".replace("{today}", datetime.date.today().isoformat())
 p = f"""TITLE: {s['title']}
 
 {text}
