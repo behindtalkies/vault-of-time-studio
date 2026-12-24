@@ -38,3 +38,13 @@ DO NOT USE:
 - "Ambani crushed everyone with Jio": Airtel survived.
 ESTIMATE ONLY: Tira online sales US$69m in 2025 (ECDB).
 STILL TO CHECK: brand/exclusive deals, Reliance's other slow fights, store count today.
+
+### Nykaa vs Tira - deep research, 25 Dec (plan v2, NOT approved yet)
+AniMoney (22:42, 19 lakh views) ALREADY COVERS: Falguni's life, father's office, CTOs leaving, packing boxes, IPO, bonus shares, 72% crash, mass exits, Tira launch, Sephora bought by Reliance, stores, House of Nykaa, Nykaa Now, Superstore, Deepika moving to Nykaa (deal only "in talks"), LoveEtc, Pink Friday. Do not retell these; at most 60-90 seconds in total.
+NOT IN HIS VIDEO (our value):
+1. Rs 100 breakdown FY26 (capitalvia, from Nykaa investor papers): goods 54.90, fulfilment 9.60, marketing/selling 15.30, staff/tech/overheads 12.70, final profit about Rs 2.
+2. Brands paid Nykaa Rs 913 cr for ads in FY26; whole net profit Rs 204 cr. Inference: remove the ad money, all else equal, and it is a loss.
+3. Deepika's 82E: exclusive shop deal with Tira ended; turnover 23.66 -> 15.16 -> 5.67 cr (FY24-26); Nykaa board approved 55% for up to Rs 40.4 cr on 15 Dec 2026, closing due by 31 Jan 2027. Do NOT say Tira caused the fall.
+4. Reliance's app record: JioMart Express shut early 2023; Dunzo (about $200m from Reliance) closed Jan 2025; Ajio behind its aim (Inc42).
+5. Quick commerce 9% -> 18% of online beauty.
+CHECK IN PRIMARY PAPERS BEFORE VOICE: Rs 913 cr, Dunzo write-off (sources differ: 1,645 / 1,979 cr), store count (313 in Mar 2026; AniMoney says 338 in 111 cities in Sep), Tira own makeup line 10 Dec 2026.
