@@ -1,5 +1,5 @@
 # The Full Arc - Napoleon, the complete history (owner's direction, 25 Dec 2026)
-Long episodes, 15-20 min, 16:9, English. Every war in detail. Each episode is complete alone and ends with the lead into the next.
+Long episodes, 30-45 min each (owner's decision 25 Dec), 16:9, English. Every war in detail. Each episode is complete alone and ends with the lead into the next.
 Titles never say "Part 3"; small "NAPOLEON 3/17" on screen. One playlist in time order. At the end: "Napoleon: The Complete History (All Parts)".
 The 10 Shorts (fullarc-napoleon-shorts.json) are trailers; each links to its episode.
 Fixed shape of an episode: danger first -> why this war started -> both sides and their plans -> the battle hour by hour on a moving map -> the price -> what it caused next.
@@ -21,4 +21,12 @@ Fixed shape of an episode: danger first -> why this war started -> both sides an
 15. 1815 The Emperor Who Came Back (escape, Laffrey, Paris) -> armies gather in Belgium. Shorts: escape, ordered to shoot
 16. 1815 Waterloo, Hour by Hour (Ligny, Quatre Bras, Waterloo) -> where do you put him now?
 17. 1815-1821 The Last Island (St Helena, death, legend) -> end
-Status: plan waiting for the owner's yes. Write and make episodes 1-2 first.
+Look (owner's decision): cinematic 3D painted style, same characters in every episode.
+Character sheets before any episode: Napoleon in 4 ages (1793 thin, long hair; 1800 First Consul; 1805-12 Emperor, short hair, grey coat; 1815-21 heavier, tired), plus Josephine, Murat, Ney, Lannes, Davout, Tsar Alexander, Wellington, Blucher. Every scene is painted from the sheet. TEST FIRST: 10 scenes, same face; if it fails, fix the method before painting an episode.
+Estimate per 35-40 min episode: about 300 pictures, about 100 moving shots, 8-9 hours of GPU.
+
+Episode 1 plan (waiting for the owner's yes): "The Nobody Who Became Napoleon"
+Hook: Toulon, night of 17 Dec 1793, storm, 24-year-old unknown officer climbs a hill full of British guns; horse shot under him, bayonet in the thigh.
+Chapters: storm at Toulon (hook) / the boy from Corsica / the boy they laughed at / France explodes / why Toulon mattered / the plan nobody believed / the night attack / arrested / broke in Paris / cannon in the streets, Oct 1795 / the army nobody wanted (lead to Italy)
+Thumbnail: young thin Napoleon in the rain, burning ships behind; text "24. BROKE. UNKNOWN."
+
