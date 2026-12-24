@@ -6,7 +6,7 @@ All videos are made on the GPU server. Target under Rs 200 a video plus voice.
 3. Crore Story - Nykaa vs Tira (Hindi): plan v2 approved 25 Dec; script ready and reviewed (scripts/kundli-nykaa-ambani.json, about 15 min). Next: voice (owner's yes needed). Before voice, re-check whether the 82E deal has closed.
 4. Crore Story - Tata vs Mahindra (Hindi, 15-18 min): plan approved 25 Dec, script not written yet.
 5. Dimeline - History of India: Ice Age to 2027 (Hindi, about 62 min): script ready; last facts to check, then voice (owner's yes needed).
-6. The Full Arc - 10 Napoleon Shorts (English, about 65-75 s each): asked for by the owner 25 Dec. Scripts in scripts/fullarc-napoleon-shorts.json. Painted style with moving maps, NOT the cartoon character. Link each to the long Napoleon video.
+6. The Full Arc - 10 Napoleon Shorts (English, about 65-75 s each): asked for by the owner 25 Dec. Scripts in scripts/fullarc-napoleon-shorts.json. Painted style with moving maps, NOT the cartoon character. Link each to the long Napoleon video. Owner wants a part-by-part series like Epic History: story order 1803-1815 in one playlist, later an 'All Parts' long video from the same pictures.
 
 ## Tata vs Mahindra - approved plan
 - Told as the story of two families, NOT a comparison of cars (recent "VS" titles did badly, Mahindra origin stories do well).
