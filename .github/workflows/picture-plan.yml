@@ -6,7 +6,8 @@ on:
       script: {description: "Repo path of the approved script", required: true}
       timing: {description: "Repo path of its timing.json", required: true}
       seconds: {description: "Length of the narration in seconds", required: true}
-      cap: {description: "Stop at this many rupees", required: true, default: "300"}
+      cap: {description: "Stop at this many rupees", required: true, default: "100"}
+      model: {description: "Gemini model (flash is the cheap one)", required: true, default: "gemini-flash-latest"}
       resume: {description: "Run number whose plan to continue (optional)", required: false, default: ""}
 permissions:
   contents: read
@@ -19,6 +20,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       USAGE_FILE: ${{ github.workspace }}/usage.jsonl
       GEMINI_BUDGET_INR: ${{ inputs.cap }}
+      TEXT_MODEL: ${{ inputs.model }}
       PLAN_CAP_INR: ${{ inputs.cap }}
       TOTAL_SECONDS: ${{ inputs.seconds }}
       SCRIPT_IN: ${{ inputs.script }}
