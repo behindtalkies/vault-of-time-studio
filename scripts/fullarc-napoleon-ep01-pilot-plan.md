@@ -39,3 +39,19 @@
 ## To confirm before voice
 - The fort's formal name (Fort Mulgrave) is not used on screen; only the nickname in the script is shown.
 - "An English blade": the script's wording is kept; the picture shows a bayonet point only.
+
+---
+## Gemini review of this plan (25 Dec 2026, read 6:25 pm IST)
+Scores: hook 8, shot variety 7, emotional build 7.5, sound design 8.5, historical care 6.5.
+Changes asked:
+- Shot 6: no musket flashes (contradicts shot 2: rain stops muskets). Soldiers slide down the mud; one orange cannon blast on the ridge, bayonet silhouettes.
+- Shot 11: boots do not fit the accent line. Two older officers exchange a dismissive smirk, the young Corsican apart in the background.
+- Shot 12: rearing grey warhorse in cannon smoke, rider's gloved hand on wet reins.
+- Shot 13: a British soldier in a red coat lunging with a bayonet over the stakes (must read as British red). No "steel ring" sound: low percussive hit, drum cuts dead.
+- Shot 17: no lightning in the eyes: orange glow of distant artillery fire flickering in the pupils.
+- Missing: French artillery (cannon and gunners) somewhere; he is an artillery officer.
+- Lightning is overused (shots 5, 9, 13, 17).
+- Shot 4: 1793 army was a ragged mix (blue volunteers, white ex-royal line coats, mixed greatcoats), not uniform dark blue.
+- Shot 9: bare-headed in a December storm is a liberty; a bicorne is more accurate.
+- Real movement for shots 2, 6, 10, 12, 14, 17; slow camera plus rain/mist layers for the rest.
+- Keep 18 shots; keep on-screen 1796.
