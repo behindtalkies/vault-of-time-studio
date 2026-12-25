@@ -275,7 +275,7 @@ def scene(t):
         put(c,'WHAT YOU PICTURE',100,W/2,240,t,29.8,31.35,WH);put(c,'A STRAIGHT WALL',98,W/2,240,t,31.44,33.98,(255,90,80));return f,c
     if t<41.05:return map_(t)
     if t<45.55:
-        u=S(t,41.05,45.5);f,c,v=view(KS_(7.5-7.5*math.cos((t-41.05)/3.05*math.pi*3) if t<44.1 else 15+(t-44.1)*25),mix(512,440,u),mix(800,720,u),mix(1.0,1.10,u));put(c,'1978',230,W/2,265,t,41.12,43.4,YE);put(c,'"POINT TO RENO"',112,W/2,260,t,44.5,45.55,WH);put(c,'SAN DIEGO',140,W/2,260,t,43.55,44.48,YE);return f,c
+        u=S(t,41.05,45.5);f,c,v=view(KS_(7.5-7.5*math.cos((t-41.05)/3.05*math.pi*3) if t<44.1 else 15+(t-44.1)*25),mix(512,584,u),mix(800,720,u),mix(1.0,1.10,u));put(c,'1978',230,W/2,265,t,41.12,43.4,YE);put(c,'"POINT TO RENO"',112,W/2,260,t,44.5,45.55,WH);put(c,'SAN DIEGO',140,W/2,260,t,43.55,44.48,YE);return f,c
     return map_(t)
 ##SUBS##
 CUT=[4.08,5.80,7.54,9.62,10.12,12.6,22.3,29.32,33.98,41.05,45.55,48.35,53.32]
