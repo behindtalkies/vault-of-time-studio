@@ -205,7 +205,7 @@ def map_(t):
         for n in('Idaho','Montana','Wyoming'):edge(c,v,n,WH,4,.6,False)
         edge(c,v,'park',WH,7,1);dim(c,v,'p_Idaho',.34)
         put(c,'SO...',120,W/2,240,t,42.5,44.15,WH,BK);put(c,'WALK FREE?',160,W/2,375,t,43.36,44.15,YE,BK);put(c,'MAYBE',220,W/2,300,t,44.22,45.0,YE,BK);put(c,'NO KNOWN CASES',106,W/2,280,t,45.05,46.62,WH,BK)
-        f,c=fin(f,c,v,t,1.5,R1(t));block(f,c,v,t,'p_Idaho',mix(60,130,S(t,44.1,45.6))*pop(t,44.2,.45)+4);return f,c
+        f,c=fin(f,c,v,t,1.5,R1(t));block(f,c,v,t,'p_Idaho',mix(34,62,S(t,44.1,45.6))*pop(t,44.2,.45)+4);return f,c
     if t<51.4:
         for n in('Idaho','Montana','Wyoming'):edge(c,v,n,WH,4,.6,False)
         edge(c,v,'park',WH,7,1);strip(c,v,t,.55);z=S(t,49.98,50.3);fill(c,v,'p_Montana',(255,140,30),.80*z);edge(c,v,'p_Montana',WH,7,z)
@@ -213,7 +213,7 @@ def map_(t):
         return fin(f,c,v,t,.7,ROT(t,[(48.8,5),(51.4,-5)]))
     for n in('Idaho','Montana','Wyoming'):edge(c,v,n,WH,4,.6,False)
     edge(c,v,'park',WH,7,1);dim(c,v,'p_Idaho',.30);put(c,'NEVER RULED ON',108,W/2,270,t,55.75,57.5,YE,BK)
-    f,c=fin(f,c,v,t,1.5,R2(t));block(f,c,v,t,'p_Idaho',mix(60,190,S(t,55,57.2)));return f,c
+    f,c=fin(f,c,v,t,1.5,R2(t));block(f,c,v,t,'p_Idaho',mix(34,74,S(t,55,57.2)));return f,c
 # ---------- painted scenes ----------
 P_={n:pic4(n) for n in('empty','forest','desk','capitol','gavel','parch','doors','elk','file')}
 class Clip:
@@ -236,6 +236,10 @@ def tailf(x):           # quiet empty chairs, geyser still running: back and for
     n=KE.n;u=x%(2*n);return KE(u if u<=n else 2*n-u)
 def rr(c,x,y,w,h,r):
     c.new_sub_path();c.arc(x+w-r,y+r,r,-math.pi/2,0);c.arc(x+w-r,y+h-r,r,0,math.pi/2);c.arc(x+r,y+h-r,r,math.pi/2,math.pi);c.arc(x+r,y+r,r,math.pi,1.5*math.pi);c.close_path()
+def band(c,al=.42):     # pale pictures only: the picture gets darker behind the caption, the caption stays as in Short 01
+    g=C.LinearGradient(0,1060,0,1690)
+    for p,a in((0,0),(.35,1),(.65,1),(1,0)):g.add_color_stop_rgba(p,.05,.03,.01,al*a)
+    c.set_source(g);c.rectangle(0,1060,W,630);c.fill()
 def dust(c,t,n,col=(1,.85,.55),al=.5,seed=5):
     g=np.random.default_rng(seed)
     for i in range(n):
@@ -267,7 +271,7 @@ def gavel(t,hit,z0=1.0):
 GH=21
 def scene(t):
     if t<9.86:
-        x=np.interp(t,[0,3.7,4.9,8.75,9.86],[0,104,122,224,262]);k=1-(1-R(t,0,2.3))**3;q=S(t,4.4,8.7);z0=mix(1.72,.850,k)+.045*R(t,2.3,4.4);f,c,v=clipv(KO(x),512+(1-k)*30,mix(mix(690,890,k),812,q),mix(z0,.985,q));shk_=max(0,1-(t-8.72)/.3) if t>8.72 else 0
+        x=np.interp(t,[0,3.7,4.9,8.75,9.86],[0,104,122,224,262]);k=1-(1-R(t,0,2.3))**3;q=S(t,4.4,8.7);z0=mix(1.72,.850,k)+.10*S(t,1.7,4.6);f,c,v=clipv(KO(x),512+(1-k)*30,mix(mix(690,890,k),812,q),mix(z0,.985,q));shk_=max(0,1-(t-8.72)/.3) if t>8.72 else 0
         if shk_:f=cv2.warpAffine(f,np.float32([[1,0,14*shk_*math.sin(t*80)],[0,1,14*shk_*math.cos(t*71)]]),(W,H),borderMode=cv2.BORDER_REPLICATE);f[...,3]=255;c=ctx(f)
         put(c,'50 SQUARE MILES',104,W/2,205,t,-.3,2.5,WH,BK);put(c,'OF YELLOWSTONE',88,W/2,315,t,1.70,2.5,YE,BK);put(c,'NO TRIAL?',178,W/2,265,t,2.72,4.5,YE,BK)
         T0,T1=5.0,8.72;n=max(1,12-int((t-T0)/(T1-T0)*12)) if t<T1 else 0;put(c,'JURORS',104,W/2,215,t,4.62,9.8,WH,BK)
@@ -277,7 +281,7 @@ def scene(t):
     if t<22.66:return map_(t)
     if t<28.18:
         if t<25.5:
-            k=R(t,22.66,25.5);f,c,v=pic('parch',512,mix(700,640,k),mix(1.02,1.16,k),6*math.sin(t*.8),0);grade(c,(.12,.05,0),.18);dust(c,t,22,al=.35);k_=v.k/1.25;ink(c,'The',110,*v(512,470),R(t,22.8,22.95),k=k_);ink(c,'Constitution',158,*v(512,620),R(t,22.96,23.6),k=k_);put(c,'YOUR JURY',150,W/2,300,t,24.08,25.45,YE,BK);return f,c
+            k=R(t,22.66,25.5);f,c,v=pic('parch',512,mix(700,640,k),mix(1.02,1.16,k),6*math.sin(t*.8),0);grade(c,(.12,.05,0),.18);dust(c,t,22,al=.35);band(c);k_=v.k/1.25;ink(c,'The',110,*v(512,470),R(t,22.8,22.95),k=k_);ink(c,'Constitution',158,*v(512,620),R(t,22.96,23.6),k=k_);put(c,'YOUR JURY',150,W/2,300,t,24.08,25.45,YE,BK);return f,c
         v=View(300,-40+30*(t-25.5),1900-60*(t-25.5));f=base(v);f=cv2.resize(cv2.GaussianBlur(cv2.resize(f,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),4),(W,H));f[...,3]=255;c=ctx(f);grade(c,(.01,.03,.08),.55)
         for s1,s2,col,y,a in(('SAME','STATE',ID,560,25.6),('SAME','DISTRICT',(84,146,255),960,26.4)):
             p=pop(t,a,.28)
@@ -288,7 +292,7 @@ def scene(t):
     if t<34.8:
         k=R(t,33.66,34.8);f,c,v=clipv(KF((t-33.66)*24),512,768,1.02+.05*k) if KF else pic('forest',512,mix(760,800,k),mix(1.02,1.22,k));put(c,'POPULATION',108,W/2,235,t,33.84,34.75,WH,BK);put(c,'0',330,W/2,440,t,34.13,34.75,RD,BK);return f,c
     if t<39.15:
-        k=S(t,34.8,37.3);z=S(t,37.35,38.15);f,c,v=pic('desk',512,mix(mix(740,720,k),700,z),mix(mix(1.16,1.26,k),1.36,z));grade(c,(1,.6,.2),.02+.02*math.sin(t*7));dust(c,t,18,al=.4);k_=v.k/1.25;X=lambda y:v(512,y);a1=1-R(t,37.4,37.75)
+        k=S(t,34.8,37.3);z=S(t,37.35,38.15);f,c,v=pic('desk',512,mix(mix(740,720,k),700,z),mix(mix(1.16,1.26,k),1.36,z));band(c,.40);dust(c,t,18,al=.4);k_=v.k/1.25;X=lambda y:v(512,y);a1=1-R(t,37.4,37.75)
         ink(c,'Georgetown Law Journal',54,*X(448),1,k=k_)
         if a1>0:                                       # the park drawn in ink on the page, then the red pen finds the gap
             r=G_['park'][0];s_=.215;mx=lambda p:v(512+(p[0]-430)*s_*1.0,680+(p[1]+290)*s_*1.0);u=RP.cut(clip(.15+R(t,34.8,35.9)));c.set_line_join(C.LINE_JOIN_ROUND);c.set_source_rgba(.13,.09,.05,.9*a1);c.set_line_width(6*k_);c.move_to(*mx(u[0]));[c.line_to(*mx(p)) for p in u[1:]];c.stroke();h=R(t,35.7,36.1)
@@ -305,14 +309,14 @@ def scene(t):
     if t<42.42:
         k=S(t,39.15,42.4);f,c,v=pic('capitol',512,mix(840,700,k),mix(1.02,1.24,k));rain(c,t);put(c,'"CLOSE THE GAP"',100,W/2,250,t,40.1,41.55,WH,BK);put(c,'NEVER DID',170,W/2,275,t,41.7,42.4,RD,BK);return f,c
     if t<44.16:
-        k=S(t,42.42,44.2);f,c,v=pic('doors',512,mix(760,690,k),mix(1.02,1.42,k));dust(c,t,46,al=.7);grade(c,(1,.9,.7),.05+.10*R(t,43.4,44.16));put(c,'WALK FREE?',160,W/2,265,t,43.3,44.12,YE,BK);return f,c
+        k=S(t,42.42,44.2);f,c,v=pic('doors',512,mix(760,690,k),mix(1.02,1.42,k));dust(c,t,46,al=.7);f[:]=cv2.multiply(f,(.50,.76,.93,1));band(c,.36);put(c,'WALK FREE?',160,W/2,265,t,43.3,44.12,YE,BK);return f,c
     if t<46.62:return map_(t)
     if t<48.62:f,c,v=gavel(t,47.47);dust(c,t,26);put(c,'THROWN OUT',132,W/2,255,t,47.5,48.8,RD,BK);return f,c
     if t<49.98:
         k=S(t,48.62,50.0);f,c,v=pic('elk',512,mix(800,760,k),mix(1.04,1.26,k));dust(c,t,70,col=(1,1,1),al=.8,seed=9);put(c,'POACHING CASE',112,W/2,250,t,49.2,49.95,WH,BK);return f,c
     if t<51.3:return map_(t)
     if t<54.98:
-        k=S(t,51.3,54.9);d=t-53.92;sh=16*math.exp(-d*9) if d>0 else 0;f,c,v=pic('file',512,mix(740,700,k),mix(1.02,1.20,k),sh*math.sin(d*80),sh*math.cos(d*67));put(c,'OTHER CHARGES',118,W/2,255,t,52.72,54.9,WH,BK);stamp(c,'CONSPIRACY',118,*v(512,700),t,53.90,rot=-.14);return f,c
+        k=S(t,51.3,54.9);d=t-53.92;sh=16*math.exp(-d*9) if d>0 else 0;f,c,v=pic('file',512,mix(740,700,k),mix(1.02,1.20,k),sh*math.sin(d*80),sh*math.cos(d*67));band(c);put(c,'OTHER CHARGES',118,W/2,255,t,52.72,54.9,WH,BK);stamp(c,'CONSPIRACY',118,*v(512,700),t,53.90,rot=-.14);return f,c
     if t<57.5:return map_(t)
     k=S(t,57.5,61.0);f,c,v=clipv(tailf((t-57.5)*26+20),512,mix(850,905,k),mix(.995,.846,k));put(c,'STILL EMPTY',150,W/2,250,t,59.82,61.3,YE,BK);return f,c
 def rain(c,t):
