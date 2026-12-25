@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 10 The Loneliest Place On Earth",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "Float here, and the closest humans to you might not even be on Earth.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "This is Point Nemo, in the South Pacific. The spot in the ocean that's farthest from any land.\nGo north: one thousand, six hundred and seventy miles to a tiny island with nobody on it. Go northeast: same distance. Go south: same again.\nThat's like standing in New York, when the nearest dry land is Denver.\nBut look up. The space station passes about two hundred and sixty miles overhead.\nMore than six times closer.\nAnd space doesn't just pass overhead. This empty ocean is where spaceships go to die.\nSince the nineteen seventies, almost three hundred old spacecraft have been brought down in this part of the Pacific.\nThe reason is simple. The water is two and a half miles deep, and there's nobody to hit.\nAnd one day, the biggest of them all will join them. The space station itself.\nIt's about as long as a football field. After the last crew comes home, NASA plans to bring it down somewhere in this remote stretch of the Pacific.\nIt will sink into the dark with almost three hundred others,\nat the loneliest place on Earth."
+  }
+ ],
+ "note": "Map Short 10. Production script and sources: zoomedmap/short10-point-nemo-script.md"
+}

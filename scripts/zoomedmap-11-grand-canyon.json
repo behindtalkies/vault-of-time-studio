@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 11 Ten Miles Apart Five Hours By Road",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "These two villages are ten miles apart. Driving between them takes almost five hours.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "Because the Grand Canyon sits right between them. You can see one side from the other. But no road goes across.\nSo you drive east. Then north. Then west. Then south again. Two hundred and twelve miles, to end up ten miles from where you started.\nWhy not just build a bridge? Because here, the gap is ten miles wide, and a mile deep.\nSo you follow the river upstream, and wait for the walls to close in.\nTen miles becomes one. And then, at last, eight hundred feet.\nThis is Navajo Bridge. Before it was built, the only way over here was a ferry.\nThen, in nineteen twenty-eight, with the bridge half finished, the ferry sank.\nSuddenly, there was no way across here at all. For months, drivers had one option: go around.\nThe other side was just eight hundred feet away. So how long was the way around?\nEight hundred miles.\nThe bridge opened the next year. And almost a century later, it's still the nearest place a car can cross,\nturning ten miles into five hours."
+  }
+ ],
+ "note": "Map Short 11. Production script and sources: zoomedmap/short11-grand-canyon-drive-script.md"
+}
