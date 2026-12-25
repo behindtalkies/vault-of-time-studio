@@ -62,7 +62,7 @@
  "say": {
   "Toulon": "too-LOHN",
   "Buonaparte": "bwoh-nah-PAR-tay",
-  "Paoli": "pah-OH-lee",
+  "Paoli": "PAH-oh-lee",
   "Ajaccio": "ah-YAH-choh",
   "Brienne": "bree-EN",
   "Bourrienne": "boo-ree-EN",
@@ -78,7 +78,9 @@
   "Saint-Roch": "san ROCK",
   "Robespierre": "ROHBS-pee-air",
   "Antibes": "ahn-TEEB",
-  "Lucien": "loo-SYAN"
+  "Lucien": "loo-SYAN",
+  "Pasquale": "pah-SKWAH-lay"
  },
- "note": "Episode 1 of 17. Review 1: 7/10, review 2: 8/10; all fixes from both applied. Open: Junot sand story and Dugommier letter are told as 'said to'; Turkey same-day detail credited to Bourrienne."
+ "note": "Episode 1 of 17. Review 1: 7/10, review 2: 8/10; all fixes from both applied. Open: Junot sand story and Dugommier letter are told as 'said to'; Turkey same-day detail credited to Bourrienne.",
+ "voice_tempo": 0.95
 }
