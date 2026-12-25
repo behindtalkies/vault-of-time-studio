@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.242,
+   "text": "Float here, and the closest humans to you might not even be on Earth.",
+   "spoken": "Float here, and the closest humans to you might not even be on Earth."
+  },
+  {
+   "chapter": 1,
+   "start": 4.742,
+   "end": 31.024,
+   "text": "This is Point Nemo, in the South Pacific. The spot in the ocean that's farthest from any land.\n\nGo north: one thousand, six hundred and seventy miles to a tiny island with nobody on it. Go northeast: same distance. Go south: same again.\n\nThat's like standing in New York, when the nearest dry land is Denver.\n\nBut look up. The space station passes about two hundred and sixty miles overhead.\n\nMore than six times closer.",
+   "spoken": "This is Point Nemo, in the South Pacific. The spot in the ocean that's farthest from any land.\n\nGo north: one thousand, six hundred and seventy miles to a tiny island with nobody on it. Go northeast: same distance. Go south: same again.\n\nThat's like standing in New York, when the nearest dry land is Denver.\n\nBut look up. The space station passes about two hundred and sixty miles overhead.\n\nMore than six times closer."
+  },
+  {
+   "chapter": 1,
+   "start": 31.474,
+   "end": 51.698,
+   "text": "And space doesn't just pass overhead. This empty ocean is where spaceships go to die.\n\nSince the nineteen seventies, almost three hundred old spacecraft have been brought down in this part of the Pacific.\n\nThe reason is simple. The water is two and a half miles deep, and there's nobody to hit.\n\nAnd one day, the biggest of them all will join them. The space station itself.",
+   "spoken": "And space doesn't just pass overhead. This empty ocean is where spaceships go to die.\n\nSince the nineteen seventies, almost three hundred old spacecraft have been brought down in this part of the Pacific.\n\nThe reason is simple. The water is two and a half miles deep, and there's nobody to hit.\n\nAnd one day, the biggest of them all will join them. The space station itself."
+  },
+  {
+   "chapter": 1,
+   "start": 52.148,
+   "end": 65.514,
+   "text": "It's about as long as a football field. After the last crew comes home, NASA plans to bring it down somewhere in this remote stretch of the Pacific.\n\nIt will sink into the dark with almost three hundred others,\n\nat the loneliest place on Earth.",
+   "spoken": "It's about as long as a football field. After the last crew comes home, NASA plans to bring it down somewhere in this remote stretch of the Pacific.\n\nIt will sink into the dark with almost three hundred others,\n\nat the loneliest place on Earth."
+  }
+ ]
+}
