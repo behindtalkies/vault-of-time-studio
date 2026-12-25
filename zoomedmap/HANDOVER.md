@@ -74,3 +74,13 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 - Number counters must finish before the voice says the number, or a still frame shows a wrong figure.
 - A route that includes a ferry: dashed blue for the water, solid yellow only where the road starts.
 - Result: Gemini Neon 7 on the first cut, 8.2 and GO after one fix round; thumbnail 8.5 and title 9, both approved.
+
+## Notes from Short 06 (26 Dec 2026)
+- Clear satellite day: let the page in the owner's Chrome fetch a tiny NASA snapshot for every summer day and rank them by black and white pixels (300 days in a minute). Best for Yellowstone: HLS_S30, 2022-07-21. Layers and method in `prep_yellowstone_map.py`.
+- Long rivers come from Natural Earth (`ne_10m_rivers_lake_centerlines`, on GitHub). Join the Missouri and Mississippi pieces in a fixed order; joining by nearest end goes up the wrong river (`geo_two_oceans.py`).
+- When a river line is seen close up, trace it on the satellite picture, or it runs beside the real river.
+- Kling clips are 1176 px wide, the stills 1024: scale by 1176/1024 before drawing on a clip.
+- A trout pasted flat on a map was called cheap by Gemini; the same trout in a round badge with a white ring passed.
+- Move an object ourselves (the leaf) over a clip of water only, so it stops exactly on the voice. Remove it from the still first with `image_to_image` (2 credits).
+- Counters start near the target (1,000 to 1,353), never at 0.
+- Result: Gemini Neon 7 on the first cut, 7.5 and GO after the fix round; thumbnail 8, title 7.5 (8.5 in the first review), both approved.
