@@ -34,7 +34,7 @@ SAY = {k: str(v).lower() for k, v in (a.get("say") or {}).items()}  # names resp
 SETTAG = ""  # a script may ask for a more expressive read: "voice_stability" (lower = more varied), "voice_style" (higher = more acted)
 if a.get("voice_stability") is not None or a.get("voice_style") is not None:
     os.environ["ABHI_STABILITY"] = str(a.get("voice_stability", 0.5)); os.environ["ABHI_STYLE"] = str(a.get("voice_style", 0.15))
-    SETTAG = f' |{os.environ["ABHI_STABILITY"]}|{os.environ["ABHI_STYLE"]}'
+    SETTAG = f' |{os.environ["ABHI_STABILITY"]}|{os.environ["ABHI_STYLE"]}|{a.get("voice_take", 1)}'
 
 
 def spoken(t):
@@ -94,7 +94,7 @@ def run(engine):
         if not (os.path.exists(path) and os.path.getsize(path) > 1000):
             tmp = path + ".part"
             if engine == "abhi":
-                lib.abhi_tts(sp, vid, tmp)
+                lib.abhi_tts(sp + ("\n\n" if SETTAG else ""), vid, tmp)  # the service returns an earlier take for identical text, whatever the settings
             else:
                 open(tmp, "wb").write(lib.tts(sp, vid, language=CH["lang_code"])[0])
             os.replace(tmp, path)
