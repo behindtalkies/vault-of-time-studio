@@ -6,7 +6,8 @@ Owner's rules: 60-90 seconds; quality first; plan approved before making; full p
 ## Files in this folder
 - `render_louisiana.py`: the whole renderer for Short 01 (camera spline, map-space labels, props, cut-away, subtitles with the spoken word in yellow, camera tilt, time-warp table that fits the picture to the voice).
 - `sound_louisiana.py`: sound mix (music bed made by code, real Adobe effects, voice ducking, low-pass and dead-stop on the twist).
-- `short02-us-russia-bridge-script.md`: draft production script for Short 02.
+- `short02-...` to `short11-...-script.md`: final production scripts for the next 10 Shorts (Gemini Neon: all GO, 7.5 to 9.0). Record order: 05, 08, 04, then the rest.
+- Voice JSONs: `scripts/zoomedmap-NN-*.json`.
 
 ## What is NOT in the repo (public repo: no media) and how to get it again
 - Sharp map: NASA Blue Marble 21600x10800 (August, topography + bathymetry) from science.nasa.gov, downloaded through the owner's Chrome to H:\Downloads\bluemarble-21600-zoomedmap.jpg, staged from there; cropped to lon -140..40, lat 85..-15 and brightened into map_hi.jpg.

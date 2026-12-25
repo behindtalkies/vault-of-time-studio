@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 04 Which Is Farther West LA or Reno",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "Which city is farther west: Los Angeles, or Reno, Nevada?",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "One is on the Pacific Ocean. The other is in the desert. So, Los Angeles. Right?\nWrong.\nIt's Reno. By more than eighty miles.\nBet you'll miss this one too. Leave Los Angeles, and go straight north. Which big city do you hit first: San Francisco, Portland, or Seattle?\nNone of them. You cross into Nevada. Then eastern Oregon. Then eastern Washington. You miss the whole West Coast.\nHere's why. Picture California. You probably see a tall, straight wall down the left side of the map.\nNow look at the real one. It leans. From its top corner to San Diego, the coast slides about four hundred miles east.\nIn nineteen seventy-eight, psychologists asked people in San Diego to point toward Reno. Most pointed northeast. It's northwest.\nWe don't remember where cities are. We remember which state is next to which, and guess the rest.\nSo, last one. How many state capitals are farther west than Los Angeles?\nSix. And one of them is in Nevada."
+  }
+ ],
+ "note": "Map Short 04. Production script and sources: zoomedmap/short04-reno-west-of-la-script.md"
+}

@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 08 The 50 Square Miles With No Possible Jury",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "In this fifty-square-mile strip of Yellowstone, a murder trial might be impossible.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "Because a jury needs people. And the number of people who can sit on this one is\nzero.\nWhen Congress created Yellowstone in eighteen seventy-two, it crossed three territories. Today, those are three states. And this strip is in Idaho.\nTo keep things simple, Congress gave the whole park to one federal court: Wyoming's.\nBut the Constitution says your jury must come from the state, and the district, where the crime happened.\nHere, the state is Idaho. The district is Wyoming. The only place that's both is this strip. And nobody lives in it.\nIn two thousand five, a law professor spotted it. He called his paper The Perfect Crime, and asked Congress to close the gap. Congress never did.\nSo could someone really walk free?\nMaybe. No one is known to have tried it here. But a judge did throw out a similar argument, from a poacher on the Montana side. And prosecutors could still bring other charges, like conspiracy.\nBut no judge has ever ruled on this strip itself. And until one does,\nthe jury box stays empty."
+  }
+ ],
+ "note": "Map Short 08. Production script and sources: zoomedmap/short08-yellowstone-no-jury-script.md"
+}

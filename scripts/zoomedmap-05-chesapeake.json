@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 05 The Bridge That Dives Underwater Twice",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "On this American bridge, a warship can sail right over your car.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "Because in the middle, the road dives under the sea. And a few miles later, it does it again.\nThis is the Chesapeake Bay Bridge-Tunnel, in Virginia. Seventeen point six miles, shore to shore.\nThe reason starts here: Naval Station Norfolk, the biggest navy base in the world. To reach the ocean, its ships have to cross this road.\nAnd the Navy had one fear. If a bridge here collapsed, by accident or by sabotage, the wreck could trap the fleet inside.\nSo the engineers gave them something you can't knock down.\nA gap.\nThey built an island in open water, sank the road for a mile, and brought it back up on a second island.\nBut a second shipping lane crosses here too, the one to Baltimore. So one gap wasn't enough. The road had to vanish twice.\nThat took four islands, built from nothing in open water, each about the size of four football fields.\nIt opened in nineteen sixty-four. And now, millions of cars a year drive into the sea, twice,\nso the ships never have to stop."
+  }
+ ],
+ "note": "Map Short 05. Production script and sources: zoomedmap/short05-chesapeake-bridge-tunnel-script.md"
+}
