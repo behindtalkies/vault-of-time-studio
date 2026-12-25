@@ -84,3 +84,13 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 - Move an object ourselves (the leaf) over a clip of water only, so it stops exactly on the voice. Remove it from the still first with `image_to_image` (2 credits).
 - Counters start near the target (1,000 to 1,353), never at 0.
 - Result: Gemini Neon 7 on the first cut, 7.5 and GO after the fix round; thumbnail 8, title 7.5 (8.5 in the first review), both approved.
+
+## Notes from Short 07 (26 Dec 2026)
+- True border shape: US Census 500k state outlines (GitHub loganpowell/census-geojson), latitude minus 49.000 turned into feet (`prep_border_map.py`). Good for the shape, not for exact feet. Label every enlarged map "BENDS ENLARGED".
+- Hook that works: bend a real picture with `cv2.remap`, with a springy overshoot, on the exact word. The straight dashed line stays as the "before".
+- Real border markers are about 5 feet tall. AI draws them as giant obelisks: put a person beside one, and shrink the far one.
+- Drawing a line on the ground of a locked-camera clip: median of all frames = empty ground; the difference to it = the walker; draw the line, then put the walker back on top. Trigger the crossing on the voice.
+- `big()` now shrinks any headline to fit 985 px. Use it from here on.
+- Scale reference for US viewers: a football field drawn at the true scale (360 ft with end zones).
+- Gemini said the 49th line crossed Vancouver Island; a zoom on the frame showed it stops at the coast. Check its map claims before changing anything.
+- Result: Gemini Neon 8 on the first cut, 7.8 for the new cut, which it picked over the first; thumbnail 8, title 8.5, both approved. After that review only the arrow timing, "2+ FIELDS" and a 0.3 s shorter ending changed.
