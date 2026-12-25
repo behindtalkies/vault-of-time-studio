@@ -31,6 +31,12 @@ for si, (_, t) in enumerate(secs):
 SAY = {k: str(v).lower() for k, v in (a.get("say") or {}).items()}  # names respelled for the voice only; captions keep the real spelling
 
 
+SETTAG = ""  # a script may ask for a more expressive read: "voice_stability" (lower = more varied), "voice_style" (higher = more acted)
+if a.get("voice_stability") is not None or a.get("voice_style") is not None:
+    os.environ["ABHI_STABILITY"] = str(a.get("voice_stability", 0.5)); os.environ["ABHI_STYLE"] = str(a.get("voice_style", 0.15))
+    SETTAG = f' |{os.environ["ABHI_STABILITY"]}|{os.environ["ABHI_STYLE"]}'
+
+
 def spoken(t):
     for k in sorted(SAY, key=len, reverse=True):
         t = re.sub(r"(?<![A-Za-z])" + re.escape(k) + r"(?![A-Za-z])", SAY[k], t)
@@ -70,7 +76,7 @@ if os.environ.get("REUSE", "yes") == "yes" and fetch("timing.json", f"{work}/old
     tempo_old = j.get("tempo", 1) if isinstance(j, dict) else 1
     if tempo_old == 1:
         old = {r["text"]: r for r in rows}
-hit = sum(len(u[1]) for u in units if u[1] in old and old[u[1]].get("spoken", u[1]) == spoken(u[1]))
+hit = sum(len(u[1]) for u in units if u[1] in old and old[u[1]].get("spoken", u[1]) == spoken(u[1]) + SETTAG)
 print(f"already recorded: {hit} characters; to record now: {sum(len(u[1]) for u in units) - hit}", flush=True)
 if os.environ.get("DRY") == "yes":
     sys.exit(0)
@@ -79,12 +85,12 @@ if os.environ.get("DRY") == "yes":
 def run(engine):
     def one(i):
         sp = spoken(units[i][1])
-        if units[i][1] in old and old[units[i][1]].get("spoken", units[i][1]) == sp:
+        if units[i][1] in old and old[units[i][1]].get("spoken", units[i][1]) == sp + SETTAG:
             r, path = old[units[i][1]], f"{work}/a/old_{i:04d}.wav"
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(r["start"]), "-to", str(r["end"] + 0.12), "-i",
                             f"{work}/old.mp3", "-ar", "44100", "-ac", "1", path], check=True)
             return path
-        path = f"{work}/a/{engine}_{i:04d}_{hashlib.md5(sp.encode()).hexdigest()[:8]}.mp3"
+        path = f"{work}/a/{engine}_{i:04d}_{hashlib.md5((sp + SETTAG).encode()).hexdigest()[:8]}.mp3"
         if not (os.path.exists(path) and os.path.getsize(path) > 1000):
             tmp = path + ".part"
             if engine == "abhi":
@@ -141,7 +147,7 @@ for i, p in enumerate(files):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", p, "-af", f"{AF},apad=pad_dur={gap}", w], check=True)
     d = dur(w) - gap
     starts.setdefault(si, t)
-    timing.append({"chapter": si, "start": round(t, 3), "end": round(t + d, 3), "text": text, "spoken": spoken(text)})
+    timing.append({"chapter": si, "start": round(t, 3), "end": round(t + d, 3), "text": text, "spoken": spoken(text) + SETTAG})
     sents = [s for s in re.split(r"(?<=[.!?])\s+", text) if s]
     pieces = []
     for s in sents:

@@ -797,7 +797,8 @@ def abhi_tts(text, voice_id, path, model=None):
     """Writes an mp3 for one line of narration. Raises HttpError on 401/402/429."""
     model = model or os.environ.get("ABHI_MODEL", "eleven_multilingual_v2")
     body = {"text": text, "voiceId": voice_id, "provider": "eleven",
-            "voice_settings": {"model_id": model, "stability": 0.5, "similarity": 0.8, "style": 0.15,
+            "voice_settings": {"model_id": model, "stability": float(os.environ.get("ABHI_STABILITY", 0.5)), "similarity": 0.8,
+                               "style": float(os.environ.get("ABHI_STYLE", 0.15)),
                                "speaker_boost": True}}
     data = json.dumps(body).encode()
     for attempt in range(5):
