@@ -66,3 +66,11 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 - Reveal trick: start on the upper part of a painting, then tilt down to the point (tundra, then the broken road).
 - Kling: two clips (ice on the pier, car at the shore), 135 credits, both right first time. Locked camera, say what must stay still.
 - ChatGPT: Enter sometimes does not send in an old chat. Check, then click the arrow (1216,731).
+
+## Notes from Short 03 (26 Dec 2026)
+- Pictures without ChatGPT: the Kling connector's `text_to_image` (`kling-image-v4_0`, 2k, 2:3) costs 2 credits a picture and downloads directly. For real places ask for "documentary drone photograph, overcast natural light, muted colors, not glossy"; the first glossy cliff picture was called fake by Gemini, the muted one passed.
+- Browser captures stopped saving to the workspace on 26 Dec about 02:00; use the route above if that happens again.
+- Comparing areas when a shape does not fit inside another: slide the shape in, then pour its area into the outline (Rhode Island fills 70% of the Juneau Icefield outline).
+- Number counters must finish before the voice says the number, or a still frame shows a wrong figure.
+- A route that includes a ferry: dashed blue for the water, solid yellow only where the road starts.
+- Result: Gemini Neon 7 on the first cut, 8.2 and GO after one fix round; thumbnail 8.5 and title 9, both approved.
