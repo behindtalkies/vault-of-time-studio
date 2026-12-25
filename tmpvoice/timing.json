@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 4.525,
+   "text": "These two villages are ten miles apart. Driving between them takes almost five hours.",
+   "spoken": "These two villages are ten miles apart. Driving between them takes almost five hours."
+  },
+  {
+   "chapter": 1,
+   "start": 6.025,
+   "end": 29.649,
+   "text": "Because the Grand Canyon sits right between them. You can see one side from the other. But no road goes across.\n\nSo you drive east. Then north. Then west. Then south again. Two hundred and twelve miles, to end up ten miles from where you started.\n\nWhy not just build a bridge? Because here, the gap is ten miles wide, and a mile deep.\n\nSo you follow the river upstream, and wait for the walls to close in.",
+   "spoken": "Because the Grand Canyon sits right between them. You can see one side from the other. But no road goes across.\n\nSo you drive east. Then north. Then west. Then south again. Two hundred and twelve miles, to end up ten miles from where you started.\n\nWhy not just build a bridge? Because here, the gap is ten miles wide, and a mile deep.\n\nSo you follow the river upstream, and wait for the walls to close in."
+  },
+  {
+   "chapter": 1,
+   "start": 30.099,
+   "end": 56.778,
+   "text": "Ten miles becomes one. And then, at last, eight hundred feet.\n\nThis is Navajo Bridge. Before it was built, the only way over here was a ferry.\n\nThen, in nineteen twenty-eight, with the bridge half finished, the ferry sank.\n\nSuddenly, there was no way across here at all. For months, drivers had one option: go around.\n\nThe other side was just eight hundred feet away. So how long was the way around?\n\nEight hundred miles.",
+   "spoken": "Ten miles becomes one. And then, at last, eight hundred feet.\n\nThis is Navajo Bridge. Before it was built, the only way over here was a ferry.\n\nThen, in nineteen twenty-eight, with the bridge half finished, the ferry sank.\n\nSuddenly, there was no way across here at all. For months, drivers had one option: go around.\n\nThe other side was just eight hundred feet away. So how long was the way around?\n\nEight hundred miles."
+  },
+  {
+   "chapter": 1,
+   "start": 57.228,
+   "end": 65.328,
+   "text": "The bridge opened the next year. And almost a century later, it's still the nearest place a car can cross,\n\nturning ten miles into five hours.",
+   "spoken": "The bridge opened the next year. And almost a century later, it's still the nearest place a car can cross,\n\nturning ten miles into five hours."
+  }
+ ]
+}
