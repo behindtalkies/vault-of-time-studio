@@ -51,3 +51,11 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 ## Faster build order (used for Short 08)
 1. Make all pictures first in one style. 2. Storyboard contact sheet to Gemini Neon (it caught a wrong district shape before any render). 3. One full build. 4. One review, one fix round. 5. Head-to-head, old = video-A, new = video-B, in one fresh chat, both files under 1.9 MB (two 3.6 MB files made Gemini fail).
 `scenes_yellowstone.py` holds the scenes; `build_yellowstone.py` joins them to the Short 05 engine and the caption style. `aim()` and `block()` there draw the 3D standing strip.
+
+## Notes from Short 04 (26 Dec 2026)
+- US-wide map that matches Short 01: NASA Worldview snapshot, layer BlueMarble_ShadedRelief_Bathymetry, opened in the owner's Chrome (3072x3840 for 14 x 17.5 degrees), captured in 10 tiles of 1536x768. `prep_reno_map.py` stitches it, brightens it and turns it into Mercator. At most 4 tiles per browser call (16 MB limit).
+- Shape morphs: match polygons corner by corner (`seg`, `poly`, `hinge` in `scenes_reno.py`), then blend. Used for the straight California that leans into the real one.
+- Drawing hand: ChatGPT hand on flat green, keyed in code, pencil tip follows the line.
+- Kling: check where an arm will end up before asking for a pointing gesture. Use the empty side of the picture and tell the second person never to look at the camera.
+- Gemini Neon fails on videos over about 2 MB. Send 450x800 at about 200 kbit/s.
+- Show Gemini the thumbnail and title in their FINAL form and ask for APPROVED or NOT APPROVED.
