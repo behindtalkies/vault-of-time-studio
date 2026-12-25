@@ -59,3 +59,10 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 - Kling: check where an arm will end up before asking for a pointing gesture. Use the empty side of the picture and tell the second person never to look at the camera.
 - Gemini Neon fails on videos over about 2 MB. Send 450x800 at about 200 kbit/s.
 - Show Gemini the thumbnail and title in their FINAL form and ask for APPROVED or NOT APPROVED.
+
+## Notes from Short 02 (26 Dec 2026)
+- Real islands: NASA Worldview layer HLS_L30_Nadir_BRDF_Adjusted_Reflectance, 2017-06-06 (clear day). `prep_bering_islands.py` cuts the islands out and puts them in the map's own sea colour, so the zoom from photo to map shows no seam.
+- One idea = one picture. Gemini marked the storyboard down to 4/10 on visuals for repeating the bridge shot six times. Plan about 9 paintings per Short and never use one twice.
+- Reveal trick: start on the upper part of a painting, then tilt down to the point (tundra, then the broken road).
+- Kling: two clips (ice on the pier, car at the shore), 135 credits, both right first time. Locked camera, say what must stay still.
+- ChatGPT: Enter sometimes does not send in an old chat. Check, then click the arrow (1216,731).
