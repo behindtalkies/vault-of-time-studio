@@ -1,0 +1,29 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.459,
+   "text": "On this American bridge, a warship can sail right over your car."
+  },
+  {
+   "chapter": 1,
+   "start": 4.959,
+   "end": 25.006,
+   "text": "Because in the middle, the road dives under the sea. And a few miles later, it does it again.\n\nThis is the Chesapeake Bay Bridge-Tunnel, in Virginia. Seventeen point six miles, shore to shore.\n\nThe reason starts here: Naval Station Norfolk, the biggest navy base in the world. To reach the ocean, its ships have to cross this road."
+  },
+  {
+   "chapter": 1,
+   "start": 25.456,
+   "end": 49.923,
+   "text": "And the Navy had one fear. If a bridge here collapsed, by accident or by sabotage, the wreck could trap the fleet inside.\n\nSo the engineers gave them something you can't knock down.\n\nA gap.\n\nThey built an island in open water, sank the road for a mile, and brought it back up on a second island.\n\nBut a second shipping lane crosses here too, the one to Baltimore. So one gap wasn't enough. The road had to vanish twice."
+  },
+  {
+   "chapter": 1,
+   "start": 50.373,
+   "end": 64.619,
+   "text": "That took four islands, built from nothing in open water, each about the size of four football fields.\n\nIt opened in nineteen sixty-four. And now, millions of cars a year drive into the sea, twice,\n\nso the ships never have to stop."
+  }
+ ]
+}
