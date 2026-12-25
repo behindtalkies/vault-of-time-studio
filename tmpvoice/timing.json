@@ -1,0 +1,29 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.942,
+   "text": "Which city is farther west: Los Angeles, or Reno, Nevada?"
+  },
+  {
+   "chapter": 1,
+   "start": 5.442,
+   "end": 30.664,
+   "text": "One is on the Pacific Ocean. The other is in the desert. So, Los Angeles. Right?\n\nWrong.\n\nIt's Reno. By more than eighty miles.\n\nBet you'll miss this one too. Leave Los Angeles, and go straight north. Which big city do you hit first: San Francisco, Portland, or Seattle?\n\nNone of them. You cross into Nevada. Then eastern Oregon. Then eastern Washington. You miss the whole West Coast."
+  },
+  {
+   "chapter": 1,
+   "start": 31.114,
+   "end": 51.252,
+   "text": "Here's why. Picture California. You probably see a tall, straight wall down the left side of the map.\n\nNow look at the real one. It leans. From its top corner to San Diego, the coast slides about four hundred miles east.\n\nIn nineteen seventy-eight, psychologists asked people in San Diego to point toward Reno. Most pointed northeast. It's northwest."
+  },
+  {
+   "chapter": 1,
+   "start": 51.702,
+   "end": 64.274,
+   "text": "We don't remember where cities are. We remember which state is next to which, and guess the rest.\n\nSo, last one. How many state capitals are farther west than Los Angeles?\n\nSix. And one of them is in Nevada."
+  }
+ ]
+}
