@@ -25,3 +25,13 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 
 ## Next 10 topics (ranked)
 1 No bridge US-Russia. 2 The state capital you cannot drive to (Juneau). 3 Reno is west of Los Angeles. 4 The bridge that disappears underwater twice (Chesapeake Bay Bridge-Tunnel). 5 The creek that feeds two oceans (Wyoming). 6 The US-Canada border is not straight. 7 Yellowstone's 50 square miles with no possible jury. 8 Why the government owns 80% of Nevada. 9 Point Nemo: astronauts are the nearest people. 10 Grand Canyon: 10 miles apart, 5 hours by car.
+
+## How Short 05 was made (25 Dec 2026): use this method for the rest
+- Files: `render_chesapeake.py` (picture), `live.py` (makes painted stills move), `sound_chesapeake.py` (music + effects), `prep_chesapeake_tunnel.py` (cuts the tunnel painting into layers). Pictures, voice and Adobe sounds are not in the repo.
+- Map: NASA HLS satellite snapshots through the owner's Chrome, stitched. Paintings: ChatGPT in Chrome (the GPU painting setup was not found and the workspace cannot reach Kling).
+- Opening: one tall cinematic cutaway painting (1024x1536), full frame first, then a push to the subject. The same picture returns at the end, pulling back.
+- Every painted shot must move: `live.py` flows water, streams the tunnel past the car, drifts the ship.
+- Mechanism scene: one wide painting, camera follows the subject along it, parts light up as the voice names them. No flat vector tubes or cars.
+- Never label an AI picture with a real year. For history, turn the real map sepia, draw the route, then bring the colour back.
+- Render in short pieces and join; after a change render only the pieces it touches.
+- Review: Gemini Neon scores out of 10 for one video swing by about 1 point between chats (it looks at about one frame a second and calls slow motion "frozen"). Trust a head-to-head instead: upload the old and new copies as video-A and video-B and ask for a winner per beat. Short 05: new version won 5 of 7 beats with 1 tie, 8.2 against 6.8.
