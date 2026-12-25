@@ -349,19 +349,30 @@ def caust(c,v,x0,x1,y0,y1,t,al=.20):
     for i in range(16):
         y=v(0,mix(y0,y1,(i*.618)%1))[1];xa=v(mix(x0,x1,(i*.377+.02*math.sin(t+i))%1),0)[0];c.set_source_rgba(1,.96,.75,al*(.5+.5*math.sin(t*2.3+i*1.7)));c.move_to(xa,y);[c.line_to(xa+j*16,y+3.5*math.sin(j*.9+t*3+i)) for j in range(1,8)];c.stroke()
 WL=np.clip(255*((np.arange(256)/255.)**.74)*1.10,0,255).astype(np.uint8)
+KN=120;KS=1176/1024
+class _K:                                          # Kling clip, blended between its own frames so it stays smooth at any speed
+    def __init__(s,d='f2',n=120):s.c={};s.d=d;s.n=n
+    def g(s,i):
+        if i not in s.c:
+            if len(s.c)>4:s.c.clear()
+            s.c[i]=cv2.cvtColor(cv2.imread('kl/%s/%%03d.jpg'%s.d%i),cv2.COLOR_BGR2BGRA)
+        return s.c[i]
+    def __call__(s,x):
+        x=clip(x,0,s.n);return s.g(int(round(x)))
+KC=_K();KW=_K('f_wreck',297);KI=_K('f_island',177);KD=_K('f_chase',72)
 def scene(t):
     if t<3.42:
-        k=S(t,1.35,3.42);v=PV(HK(t,ship=-74+43*t,car=1+.10*t),mix(512,500,k),mix(768,1130,k),mix(1.0,1.62,k)+.012*t);f=v.base();c=ctx(f)
+        k=S(t,1.7,3.42);v=PV(KC(6+t/3.42*107),KS*mix(512,400,k),KS*mix(768,1120,k),mix(1.0,1.42,k)/KS);f=v.base();c=ctx(f)
         put(c,'THIS ROAD',118,W/2,905,t,-.3,2.0,WH,BK);put(c,'IS REAL',150,W/2,1022,t,-.3,2.0,YE,BK)
         return f,c
     if t<6.0:
-        k=S(t,3.42,6.05);f,c,v=island(t,mix(500,535,k),mix(860,905,k),mix(1.02,2.0,k));put(c,'UNDER THE SEA',104,W/2,300,t,5.0,6.0,YE,BK);return f,c
+        k=S(t,3.42,6.05);v=PV(KI((t-3.42)/2.6*177),KS*mix(500,535,k),KS*mix(860,905,k),mix(1.02,1.75,k)/KS);f=v.base();c=ctx(f);put(c,'UNDER THE SEA',104,W/2,300,t,5.0,6.0,YE,BK);return f,c
     if t<24.42:return m1(t)
     if t<28.92:
-        d=t-24.42;sh=16*math.exp(-d*4.5);k=.45*R(t,24.42,28.9)+.55*S(t,24.5,27.0);gx,gy=live.grow(548,500,150,190,.24*R(t,24.42,28.9));v=PV(LW(t,gx,gy+2.5*np.sin(t*2.4)*np.exp(-(((live.X-548)/120)**2+((live.Y-490)/170)**2)**2)),mix(520,512,k),mix(720,560,k),mix(1.75,1.06,k)-.03*R(t,27.7,28.9),dx=sh*math.sin(d*61),dy=sh*math.cos(d*47));f=v.base();fl=max(0,1-abs(t-26.9)/.09)+.7*max(0,1-abs(t-27.12)/.10);f=cv2.convertScaleAbs(f,alpha=1+.55*fl,beta=14*fl) if fl>0 else f;f[...,3]=255;c=ctx(f);blobs(c,t,12,(.75,.78,.80),.30*math.exp(-d*.5)+.07,v(0,560)[1],v(0,860)[1],60,250)
+        d=t-24.42;sh=16*math.exp(-d*4.5);k=.45*R(t,24.42,28.9)+.55*S(t,24.5,27.0);v=PV(KW(d/4.5*297),KS*mix(520,512,k),KS*mix(720,560,k),(mix(1.70,1.06,k)-.03*R(t,27.7,28.9))/KS,dx=sh*math.sin(d*61),dy=sh*math.cos(d*47));f=v.base();fl=max(0,1-abs(t-26.9)/.09)+.7*max(0,1-abs(t-27.12)/.10);f=cv2.convertScaleAbs(f,alpha=1+.55*fl,beta=14*fl) if fl>0 else f;f[...,3]=255;c=ctx(f);blobs(c,t,12,(.75,.78,.80),.30*math.exp(-d*.5)+.07,v(0,KS*560)[1],v(0,KS*860)[1],60,250)
         p_=S(t,26.3,27.5)                                # the blocked channel lights up red, left to right
         if p_>0:
-            pu=.75+.25*math.sin(t*13);x0,y0=v(-20,700);x1,_=v(mix(-20,1044,p_),700);h_=95*v.k;g=C.LinearGradient(0,y0-h_,0,y0+h_);g.add_color_stop_rgba(0,1,.12,.08,0);g.add_color_stop_rgba(.5,1,.12,.08,.50*pu);g.add_color_stop_rgba(1,1,.12,.08,0);c.set_source(g);c.rectangle(x0,y0-h_,x1-x0,2*h_);c.fill()
+            pu=.75+.25*math.sin(t*13);x0,y0=v(-20*KS,712*KS);x1,_=v(KS*mix(-20,1044,p_),700);h_=95*v.k*KS;g=C.LinearGradient(0,y0-h_,0,y0+h_);g.add_color_stop_rgba(0,1,.12,.08,0);g.add_color_stop_rgba(.5,1,.12,.08,.50*pu);g.add_color_stop_rgba(1,1,.12,.08,0);c.set_source(g);c.rectangle(x0,y0-h_,x1-x0,2*h_);c.fill()
         g=np.random.default_rng(1);c.set_line_width(1.6);c.set_source_rgba(.85,.92,1,.20)
         for i in range(120):
             x=g.uniform(-80,W+80);y=(g.uniform(0,H)+t*1900*g.uniform(.8,1.2))%(H+100)-50;c.move_to(x,y);c.line_to(x-7,y+44)
@@ -383,8 +394,8 @@ def scene(t):
     if t<56.32:
         f,c,k=pov(t,55.45,56.36,1.12,3.6);grade(c,(0,0,0),.6*R(t,56.1,56.32));put(c,'DIVE 1',170,W/2,300,t,55.27,56.4,YE,BK);return f,c
     if t<57.45:
-        k=R(t,56.32,57.5);v=PV(LCH(t),512+2*math.sin(t*9),mix(860,900,k)+1.5*math.sin(t*23),1.02*(2.15/1.02)**(k**1.15));f=v.base();c=ctx(f);grade(c,(0,0,0),.45*R(t,57.25,57.45));put(c,'DIVE 2',170,W/2,300,t,56.14,57.5,YE,BK);return f,c
-    d=t-57.45;k=S(t,57.45,59.6);v=PV(HK(t,ship=-66+43*d,car=1.32-.095*d),mix(500,512,k),mix(1130,768,k),mix(1.62,1.0,k));f=v.base();c=ctx(f);return f,c
+        k=R(t,56.32,57.5);v=PV(KD(6+k*60),KS*mix(520,512,k),KS*mix(860,900,k),1.04*(1.95/1.04)**(k**1.15)/KS);f=v.base();c=ctx(f);grade(c,(0,0,0),.45*R(t,57.25,57.45));put(c,'DIVE 2',170,W/2,300,t,56.14,57.5,YE,BK);return f,c
+    d=t-57.45;k=S(t,57.45,60.5);v=PV(KC(6+d/3.05*107),KS*512,KS*mix(790,768,k),mix(1.07,1.0,k)/KS);f=v.base();c=ctx(f);return f,c
 # ---------- subtitles ----------
 J=json.load(open('w.json'));WD=[w for w in J['words']]
 SC=open('/home/claude/vault-of-time-studio/zoomedmap/short05-chesapeake-bridge-tunnel-script.md').read().split('## 1. Narration')[1].split('## 2.')[0]

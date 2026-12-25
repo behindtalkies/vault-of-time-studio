@@ -35,3 +35,12 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 - Never label an AI picture with a real year. For history, turn the real map sepia, draw the route, then bring the colour back.
 - Render in short pieces and join; after a change render only the pieces it touches.
 - Review: Gemini Neon scores out of 10 for one video swing by about 1 point between chats (it looks at about one frame a second and calls slow motion "frozen"). Trust a head-to-head instead: upload the old and new copies as video-A and video-B and ask for a winner per beat. Short 05: new version won 5 of 7 beats with 1 tie, 8.2 against 6.8.
+
+## Kling motion (added 25 Dec 2026, used in Short 05)
+- Finished clips download fine (`*.klingai.com` is allowed). Uploading to `kling.ai` from the workspace is blocked: put pictures in through kling.ai in the owner's Chrome (Generate page, hidden file input), then read the picture address from the grid and pass it to the connector.
+- Model `kling-video-v4_0`, 1080p, about 15 credits a second. Always take the file without the watermark. 2:3 pictures come back 1176x1764, 24 fps.
+- Two moving subjects need a START and an END picture (make the end picture as a ChatGPT edit of the start picture, then check that the still parts line up). One picture alone gave a car that stalled and then lunged (Gemini 4/10); start plus end gave 8.5/10 and "use it".
+- With a locked camera, do not ask the walls or lights to stream past. Leave the ship or car room to move into.
+- Never angle a vehicle in the picture: Kling drives it the way it points. US traffic keeps right, so a car coming toward us is on the LEFT of the picture, with a double yellow line in two-way tunnels.
+- Play a 5 second clip about 1.4 times faster, trim the soft start and stop, and do the camera push in the renderer. For slow shots, first smooth the clip to 60 fps with ffmpeg minterpolate.
+- Thumbnail: two huge words tied to two things in the picture (WARSHIP / YOUR CAR), no arrow, clear space at the top.
