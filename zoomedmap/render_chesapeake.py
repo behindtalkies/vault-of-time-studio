@@ -3,7 +3,7 @@ from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1)
 W,H,FPS,DUR=1080,1920,30,60.5
 IN='/usr/share/fonts/opentype/inter/Inter-';BK,XB,SB=IN+'Black.otf',IN+'ExtraBold.otf',IN+'SemiBold.otf'
-WH,YE,RD,OR=(255,255,255),(255,214,20),(255,70,60),(255,150,40)
+WH,YE,RD,OR=(255,255,255),(255,217,40),(255,70,60),(255,150,40)
 clip=lambda x,a=0.,b=1.:max(a,min(b,x));R=lambda t,a,b:clip((t-a)/(b-a));E=lambda u:u*u*u*(u*(6*u-15)+10);S=lambda t,a,b:E(R(t,a,b));mix=lambda a,b,u:a+(b-a)*u
 def pop(t,a,d=.26):
     u=(t-a)/d
@@ -26,12 +26,12 @@ def car(c,n,x,y,w,al=1,flip=False,beam=True):
         d=-1 if flip else 1;x0=x+d*w*.46;y0=y-w*.17;g=C.LinearGradient(x0,y0,x0+d*w*1.1,y0);g.add_color_stop_rgba(0,1,.93,.6,.5*al);g.add_color_stop_rgba(1,1,.93,.6,0);c.set_source(g);c.move_to(x0,y0-w*.02);c.line_to(x0+d*w*1.1,y0-w*.10);c.line_to(x0+d*w*1.1,y+w*.02);c.line_to(x0,y0+w*.04);c.close_path();c.fill()
     spr(c,SP[n],*SZ[n],x,y,w,al,flip)
 _t={}
-def text(s,px,col=WH,font=XB):
-    k=(s,px,col,font)
+def text(s,px,col=WH,font=XB):                 # Short 01 look: clean letters, soft shadow, no outline
+    font=XB if font==BK else font;k=(s,px,col,font)
     if k not in _t:
-        f=ImageFont.truetype(font,px);l,t,r,b=f.getbbox(s);p=36;st=max(2,px//22);im=Image.new('RGBA',(r-l+2*p,b-t+2*p),(0,0,0,0));sh=Image.new('L',im.size,0);ImageDraw.Draw(sh).text((p-l,p-t+px//24),s,font=f,fill=255,stroke_width=st,stroke_fill=255)
-        ImageDraw.Draw(im).text((p-l,p-t),s,font=f,fill=col+(255,));a=np.array(im).astype(np.float32);sa=np.minimum(255,cv2.GaussianBlur(np.array(sh).astype(np.float32),(0,0),max(3,px/13))*1.35);ta=a[...,3];tot=ta+sa*(1-ta/255);o=np.dstack([a[...,2],a[...,1],a[...,0]])*(ta/np.maximum(tot,1))[...,None];_t[k]=(surf(np.dstack([o,tot])),im.size[0],im.size[1])
-    return _t[k]
+        f=ImageFont.truetype(font,px);l,t,r,b=f.getbbox(s);p=max(36,px//3);im=Image.new('RGBA',(r-l+2*p,b-t+2*p),(0,0,0,0));sh=Image.new('L',im.size,0);ImageDraw.Draw(sh).text((p-l,p-t+max(2,px//22)),s,font=f,fill=255)
+        ImageDraw.Draw(im).text((p-l,p-t),s,font=f,fill=col+(255,));a=np.array(im).astype(np.float32);sa=np.minimum(255,cv2.GaussianBlur(np.array(sh),(0,0),max(3,px/10)).astype(np.float32)*1.25);ta=a[...,3];tot=ta+sa*(1-ta/255);o=np.dstack([a[...,2],a[...,1],a[...,0]])*(ta/np.maximum(tot,1))[...,None];_t[k]=(surf(np.dstack([o,tot])),im.size[0],im.size[1],p)
+    return _t[k][:3]
 QT=[]
 def put(c,*a,**k):QT.append((a,k))
 def put_(c,s,px,x,y,t,a,b,col=WH,font=XB,wipe=False,rot=0,sc=1,out=.18):
@@ -412,12 +412,12 @@ for j,(k,s) in enumerate(ST):
         for a,b in J['gaps']:
             if nx and abs(b-nx[1])<.03:e=min(nx[1],a+.42)
         CAP.append((cur[0][1],e,cur));cur=[]
-def subs(c,t):
+def subs(c,t):                                 # Short 01 subtitles: Inter SemiBold 58, spoken word in lemon, 97% opacity
     for a,b,L in CAP:
         if a-.03<=t<b:
-            j=max([i for i,(k,s) in enumerate(L) if t>=s-.03] or [0]);px=68;ims=[text(k,px,YE if i==j else WH,XB) for i,(k,_) in enumerate(L)];ws=[w-72 for _,w,_ in ims];tot=sum(ws)+20*(len(L)-1);z=min(1,960/tot);x=W/2-tot*z/2;b0=ImageFont.truetype(XB,px).getbbox('Hg')
-            for i,((s,w,h),(k,_)) in enumerate(zip(ims,L)):
-                l,tp,r,bt=ImageFont.truetype(XB,px).getbbox(k);sc=z*(1.05 if i==j else 1)*(.94+.06*pop(t,a-.03,.12));c.save();c.translate(x+ws[i]*z/2,1368+((tp+bt)/2-(b0[1]+b0[3])/2)*z);c.scale(sc,sc);c.set_source_surface(s,-w/2,-h/2);c.paint();c.restore();x+=(ws[i]+20)*z
+            j=max([i for i,(k,s) in enumerate(L) if t>=s-.03] or [0]);px=58;F=ImageFont.truetype(SB,px);adv=[F.getlength(k) for k,_ in L];tot=sum(adv)+17*(len(L)-1);x=W/2-tot/2;b0=F.getbbox('Hg')
+            for i,(k,_) in enumerate(L):
+                s,w,h=text(k,px,YE if i==j else WH,SB);l,tp,r,bt=F.getbbox(k);sc=(1.06 if i==j else 1)*(.92+.08*pop(t,a-.03,.10));c.save();c.translate(x+adv[i]/2,1375+((tp+bt)/2-(b0[1]+b0[3])/2));c.scale(sc,sc);c.set_source_surface(s,-w/2,-h/2);c.paint_with_alpha(.97);c.restore();x+=adv[i]+17
             return
 CUT=[3.42,6.0,24.42,28.92,33.44,38.95,49.2,51.84,53.45,55.45,56.32,57.45]
 def frame(t):

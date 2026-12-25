@@ -44,3 +44,10 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 - Never angle a vehicle in the picture: Kling drives it the way it points. US traffic keeps right, so a car coming toward us is on the LEFT of the picture, with a double yellow line in two-way tunnels.
 - Play a 5 second clip about 1.4 times faster, trim the soft start and stop, and do the camera push in the renderer. For slow shots, first smooth the clip to 60 fps with ffmpeg minterpolate.
 - Thumbnail: two huge words tied to two things in the picture (WARSHIP / YOUR CAR), no arrow, clear space at the top.
+
+## Caption rule for every Short (owner's rule, 26 Dec 2026): copy Short 01 exactly
+`caption_style.py` holds it; every renderer must use it. Measured from Short 01 on YouTube: Inter SemiBold 58 px, centre line y=1375, word gap 17 px, 97% opacity, spoken word x1.06 in golden yellow (255,217,40), others white, soft shadow only, no outline. Titles Inter ExtraBold, same yellow. Compare colours in the same browser on the same screen, never from a screenshot against a decoded file.
+
+## Faster build order (used for Short 08)
+1. Make all pictures first in one style. 2. Storyboard contact sheet to Gemini Neon (it caught a wrong district shape before any render). 3. One full build. 4. One review, one fix round. 5. Head-to-head, old = video-A, new = video-B, in one fresh chat, both files under 1.9 MB (two 3.6 MB files made Gemini fail).
+`scenes_yellowstone.py` holds the scenes; `build_yellowstone.py` joins them to the Short 05 engine and the caption style. `aim()` and `block()` there draw the 3D standing strip.
