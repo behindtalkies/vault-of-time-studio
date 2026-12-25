@@ -1,0 +1,33 @@
+{
+ "tempo": 1.0,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 4.356,
+   "text": "Drop a leaf in this Wyoming creek, and it could end up in either ocean.",
+   "spoken": "Drop a leaf in this Wyoming creek, and it could end up in either ocean."
+  },
+  {
+   "chapter": 1,
+   "start": 5.856,
+   "end": 32.324,
+   "text": "Right here, in an ordinary patch of forest, North Two Ocean Creek splits in two.\n\nThis side runs to the Pacific, more than a thousand miles away. That side runs to the Atlantic, more than three thousand.\n\nAnd that shouldn't be possible. Because this is the Continental Divide, the ridge that's supposed to keep the two sides apart.\n\nBut here, the ridge flattens into a soggy meadow. And something got across.\n\nFish.",
+   "spoken": "Right here, in an ordinary patch of forest, North Two Ocean Creek splits in two.\n\nThis side runs to the Pacific, more than a thousand miles away. That side runs to the Atlantic, more than three thousand.\n\nAnd that shouldn't be possible. Because this is the Continental Divide, the ridge that's supposed to keep the two sides apart.\n\nBut here, the ridge flattens into a soggy meadow. And something got across.\n\nFish."
+  },
+  {
+   "chapter": 1,
+   "start": 32.774,
+   "end": 48.37,
+   "text": "This is Yellowstone Lake. Its water flows to the Atlantic. But its native trout came from the Pacific side.\n\nHow?\n\nThe lake's own river has a waterfall more than three hundred feet high. No fish is swimming up that.\n\nSo scientists think they took a shortcut: straight over the ridge.",
+   "spoken": "This is Yellowstone Lake. Its water flows to the Atlantic. But its native trout came from the Pacific side.\n\nHow?\n\nThe lake's own river has a waterfall more than three hundred feet high. No fish is swimming up that.\n\nSo scientists think they took a shortcut: straight over the ridge."
+  },
+  {
+   "chapter": 1,
+   "start": 48.82,
+   "end": 63.348,
+   "text": "Thousands of years ago, after the ice melted, trout swam up from the Pacific side. In a wet spring, when the meadow flooded, they crossed the Divide, and swam down the other side.\n\nFish crossed the spine of a continent,\n\nwithout ever leaving the water.",
+   "spoken": "Thousands of years ago, after the ice melted, trout swam up from the Pacific side. In a wet spring, when the meadow flooded, they crossed the Divide, and swam down the other side.\n\nFish crossed the spine of a continent,\n\nwithout ever leaving the water."
+  }
+ ]
+}
