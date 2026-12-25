@@ -1,0 +1,27 @@
+name: Voice fetch
+# Puts a small copy of a finished narration on a temporary branch so the map-Short builder can read it. The branch is deleted right after use.
+on:
+  workflow_dispatch:
+    inputs:
+      channel: {description: "vault, fullarc, dimeline or kundli", required: true, default: fullarc}
+      name: {description: "Drive folder name (VOICE READY - ...)", required: true}
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+      GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+      GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+      CH_IN: ${{ inputs.channel }}
+      NAME_IN: ${{ inputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+      - working-directory: pipeline
+        run: python3 voice_fetch.py "$CH_IN" "$NAME_IN" ../tmpvoice
+      - run: |
+          git config user.name "voice-fetch" && git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan "tmp/voice-${{ github.run_id }}" && git rm -rq --cached . && git add -f tmpvoice && git commit -qm "temporary voice copy" && git push -q origin "tmp/voice-${{ github.run_id }}"
