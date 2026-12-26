@@ -243,3 +243,13 @@ Posting: one a day until 14 finished Shorts are in stock and about 10 days of nu
 ## Next 10 topics (proposed 26 Dec 2026, waiting for the owner)
 22 Why This Lake Vanished Down a Hole (Lake Peigneur). 23 Why This Whole Town Lives in One Building (Whittier; say "almost"). 24 Why These Kids Cross the Border Four Times a Day (Point Roberts). 25 California's Biggest Lake Was an Accident (Salton Sea; ancient lakes filled the basin before). 26 Why This Town Has Been Burning for 60 Years (Centralia). 27 There Are Roads Under Detroit (salt mine). 28 Colorado Isn't a Rectangle. 29 Why the Colorado River Never Reaches the Sea. 30 Alaska Is Also the Easternmost State. 31 Why This Line Splits America in Two (100th meridian).
 Facts looked up for 22, 23, 24, 25, 27, 28. Still to check: 26, 29, 30, 31.
+
+## Notes from Short 22 (26 Dec 2026): a real lake that drains
+- `lake3d.c` + `lake()` in `scenes_vanished_lake.py`: takes the real aerial photo and a lake mask, and builds water level, whirlpool, hole, mud, collapsing shore and incoming stream for every frame, then `terrain3d.c` draws it in 3D (about 0.15 s a frame). Build with `gcc -O3 -march=native -ffast-math -shared -fPIC lake3d.c -o lake.so -lm`. Reuse it for any lake, flood or sinkhole story (Salton Sea is next in line).
+- Maps: USGS tiles z16 for the lake (3x4 pieces), z13 for the region (2x4 pieces). The lake mask comes from the water color; separate the canal from the lake with a small box, not a straight cut across the whole picture (that cut off the lake's south end).
+- Camera: the hole must sit above the captions. Put the horizon high (`hor` near 0 to 150) so the subject lands at y 900 to 1200.
+- New drawings: `cuta()` (cutaway of lake, ground, salt and mine, with rig, drill, growing hole, flooding, elevator), `ten()` (depth against a basketball hoop), `fall()` (side view waterfall), `box3()`/`boat()` (simple 3D boats), `deep()` (depth ruler).
+- Fact traps: the federal MSHA report could not settle the cause, so never say "the drill hit the mine" as proven. Neon said only one rig sank; the report says two. The popular 11 barges and 164-foot waterfall are not in the report, so they are not used.
+- Few free photos exist of the event. The tunnel photo is from a salt site in New Mexico and is labelled so.
+- Result: Gemini Neon script 8 NO-GO then 9 GO, storyboard 9 GO (3 fixes made), final 9 GO, hook 9, thumbnail 9, title 9. Nothing changed after that review.
+- The owner said "next" on 26 Dec 2026 after seeing the 10 topics, so the list stands. Next: 23 Whittier, Alaska.
