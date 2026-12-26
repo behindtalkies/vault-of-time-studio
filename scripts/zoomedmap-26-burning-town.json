@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 26 Why This Town Has Been Burning for 60 Years",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "This town has been on fire for more than sixty years.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "This is Centralia, Pennsylvania. And the fire isn't in the houses. It's under the ground.\nThe town was built on top of coal mines. Miles of dark, empty tunnels.\nIn 1962, a trash fire at the town dump most likely slipped through a hole, and lit the coal.\nCrews tried again and again to put it out. But the fire kept finding more coal.\nThe ground got so warm that people grew tomatoes in winter, and never had to shovel snow.\nThen, in 1981, the ground opened up under a twelve-year-old boy. He grabbed a tree root, and his cousin pulled him out. The hole was about a hundred and fifty feet deep.\nSo the government paid almost everyone to leave. A thousand people moved out, and their homes were torn down.\nEven the ZIP code was taken away.\nBut a few people refused to go. In 2020, five of them were still there.\nAnd beneath those empty streets, there may be enough coal to keep the fire burning for another two hundred and fifty years."
+  }
+ ],
+ "note": "Map Short 26. Production script and sources: zoomedmap/short26-burning-town-script.md."
+}
