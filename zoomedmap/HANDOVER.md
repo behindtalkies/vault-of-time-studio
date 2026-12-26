@@ -253,3 +253,11 @@ Facts looked up for 22, 23, 24, 25, 27, 28. Still to check: 26, 29, 30, 31.
 - Few free photos exist of the event. The tunnel photo is from a salt site in New Mexico and is labelled so.
 - Result: Gemini Neon script 8 NO-GO then 9 GO, storyboard 9 GO (3 fixes made), final 9 GO, hook 9, thumbnail 9, title 9. Nothing changed after that review.
 - The owner said "next" on 26 Dec 2026 after seeing the 10 topics, so the list stands. Next: 23 Whittier, Alaska.
+
+## Notes from Short 23 (26 Dec 2026): town inside one building
+- Owner's rule from now on: "just keep going, dont wait for my command". Work down the topic list without asking, full Neon review each time, deliver each Short when done.
+- Terrain: `terrain_unwrap.py` (`solve()`) repairs the 256 m steps. The height source itself is wrong over sea and lakes: trace the shoreline by hand from the aerial photo, set the water flat, and ramp the land up from the shore.
+- Two 3D models: wide (z12 heights, z13 photo) and town (4 times finer, z16 photo blended in). `tower()` builds the real building as a 3D box with windows, `doll()` opens it like a doll house.
+- Bug fixed: a label that starts at size zero on an exact frame crashed the drawing library. `pill()` now skips sizes under 0.01. `go.sh` joins whatever pieces exist, so always check for 1650 frames.
+- Browser: several big captures in one batch can pass 16 MB and fail. Take 2 or 3 at a time.
+- Result: Gemini Neon script 8.5 GO, storyboard 8.5 GO (3 fixes made), first cut 9 GO, hook 9, thumbnail 9, title 8.5 (its choice "Why Almost Everyone Here Lives in One Building"). After that review: cars and train no longer in the tunnel together, "1 FEET" fixed.
