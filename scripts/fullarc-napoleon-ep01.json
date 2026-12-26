@@ -61,11 +61,11 @@
  "words": 5441,
  "say": {
   "Buonaparte": "bwoh-nah-PAR-teh",
-  "Ajaccio": "ah-YAH-cho",
+  "Ajaccio": "Ah-zhaksio",
   "Saliceti": "sah-lee-CHET-ee",
-  "Muiron": "mwee-ron",
+  "Muiron": "Mwee-rohn",
   "Murat": "mew-rah",
-  "Désirée Clary": "dezzy-ray clary",
+  "Désirée Clary": "Deh-zee-ray Klah-ree",
   "Saint-Roch": "san ROCK",
   "Pasquale": "pas-KWAH-leh",
   "1769": "seventeen sixty-nine",
@@ -76,9 +76,11 @@
   "1793": "seventeen ninety-three",
   "1794": "seventeen ninety-four",
   "1796": "seventeen ninety-six",
-  "Joachim": "zho-ah-KEEM"
+  "Joachim": "Zho-ah-shan",
+  "Paoli": "Pah-oh-lee",
+  "Beauharnais": "Bo-ar-nay"
  },
- "note": "Episode 1 of 17. Review 1: 7/10, review 2: 8/10; all fixes from both applied. Open: Junot sand story and Dugommier letter are told as 'said to'; Turkey same-day detail credited to Bourrienne. | Name spellings tested by ear in Clyde's voice 26 Dec 2026 (Gemini, two listens). Still weak: Joachim, Désirée Clary, Robespierre.",
+ "note": "Episode 1 of 17. Review 1: 7/10, review 2: 8/10; all fixes from both applied. Open: Junot sand story and Dugommier letter are told as 'said to'; Turkey same-day detail credited to Bourrienne. | Name spellings tested by ear in Clyde's voice 26 Dec 2026 (Gemini, two listens). Round 2 fixed Joachim, Paoli, Beauharnais, Ajaccio, Muiron. Still weak: Désirée Clary.",
  "voice_tempo": 0.95,
  "voice_stability": 0.38,
  "voice_style": 0.35,
