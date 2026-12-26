@@ -12,29 +12,40 @@ jobs:
         env:
           ABHIBOTS_API_KEY: ${{ secrets.ABHIBOTS_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          FULLARC_VOICE_ID: ${{ vars.FULLARC_VOICE_ID }}
         run: |
           mkdir -p /tmp/out
           python3 - <<'PY'
-          import lib, subprocess, json, urllib.parse
-          h = {"xi-api-key": __import__("os").environ["ELEVENLABS_API_KEY"]}
-          cands = []
-          for v in lib.http("GET", f"{lib.XI}/voices", h).get("voices", []):
-              lab = json.dumps(v.get("labels", {})).lower() + v.get("name", "").lower()
-              if "hindi" in lab or '"hi"' in lab or "viraj" in lab or "dimeline" in lab:
-                  cands.append(("own:" + v["name"], v["voice_id"]))
-          q = urllib.parse.urlencode({"language": "hi", "gender": "male", "page_size": 5, "sort": "cloned_by_count", "category": "professional"})
-          for v in lib.http("GET", f"{lib.XI}/shared-voices?{q}", h).get("voices", [])[:3]:
-              cands.append(("library:" + v.get("name", ""), v["voice_id"]))
-          hi = "साल 1025 में, दक्षिण भारत के एक राजा ने समुद्र पार करके एक पूरा साम्राज्य हिला दिया। लेकिन सवाल यह है — उसने यह किया कैसे?"
-          en = "In 1925, a twenty-six year old from Brooklyn took over the most dangerous city in America. Within five years, he was making a hundred million dollars a year."
-          tests = [("english_brian", "nPczCjzI2devNBz1zQrb", en)] + [("hindi_" + n.split(":")[0] + "_" + n.split(":")[1].split()[0].lower(), vid, hi) for n, vid in cands[:4]]
-          for name, vid, text in tests:
+          # Blind test for The Full Arc narrator: the same passage in the current voice and in British documentary voices.
+          import lib, subprocess, json, urllib.parse, os, random
+          h = {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}
+          cur = os.environ.get("FULLARC_VOICE_ID") or "nPczCjzI2devNBz1zQrb"
+          cands = [("current", cur), ("premade:George", "JBFqnCBsd6RMkjVDRZzb"), ("premade:Daniel", "onwK4e9ZLuTAKqWW03F9")]
+          for uc in ("narrative_story", "informative_educational"):
+              q = urllib.parse.urlencode({"language": "en", "accent": "british", "gender": "male", "age": "middle_aged", "use_cases": uc, "page_size": 6, "sort": "cloned_by_count", "category": "professional"})
               try:
-                  p = lib.abhi_tts(text, vid, f"/tmp/out/{name}.mp3")
-                  d = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",p],capture_output=True,text=True).stdout.strip()
-                  print("RESULT", name, vid, "OK", d, "s")
+                  for v in lib.http("GET", f"{lib.XI}/shared-voices?{q}", h).get("voices", [])[:3]:
+                      cands.append(("library:" + v.get("name", "") + " | " + (v.get("description") or "")[:80], v["voice_id"]))
               except Exception as e:
-                  print("RESULT", name, vid, "FAILED", str(e)[:200])
+                  print("LIBRARY_ERR", str(e)[:200])
+          seen, uniq = set(), []
+          for n, vid in cands:
+              if vid not in seen: seen.add(vid); uniq.append((n, vid))
+          text = ("He asked one question first. Where are the guns? The answer was bad. The cannon were at a camp outside the city, about two miles away, with only a few men guarding them. And the rebels knew it too. "
+                  "He turned to a tall cavalry officer standing nearby, a twenty-eight-year-old innkeeper's son with a loud voice and no fear at all. His name was Joachim Murat. The order was simple: take your horsemen, ride to that camp, and bring back every gun, right now. "
+                  "Murat rode through the night. He took forty cannon and had them back in the center of Paris before morning. Napoleon placed those guns himself, covering every street that led to the government's palace. Then he waited. "
+                  "All morning on October fifth, it rained. In the afternoon, the rebels came on. Around a church called Saint-Roch, on a narrow street, they ran straight into the cannon. It was over in about two hours. Around three hundred people lay dead. The rest ran. The government was saved.")
+          os.environ["ABHI_STABILITY"] = "0.38"; os.environ["ABHI_STYLE"] = "0.35"
+          tests = [(n, vid, None) for n, vid in uniq[:8]] + [("current on eleven_v3", cur, "eleven_v3")]
+          random.Random(7).shuffle(tests)
+          for k, (name, vid, model) in enumerate(tests):
+              try:
+                  p = lib.abhi_tts(text, vid, f"/tmp/raw{k}.mp3", model=model)
+                  subprocess.run(["ffmpeg","-v","error","-y","-i",p,"-ac","1","-b:a","64k",f"/tmp/out/voice_{chr(65+k)}.mp3"],check=True)
+                  d = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",p],capture_output=True,text=True).stdout.strip()
+                  print("RESULT", chr(65+k), "|", name, "|", vid, "| OK", d, "s")
+              except Exception as e:
+                  print("RESULT", chr(65+k), "|", name, "|", vid, "| FAILED", str(e)[:200])
           PY
       - name: Samples for review (temporary branch)
         run: |
