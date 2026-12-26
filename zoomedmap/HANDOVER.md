@@ -182,3 +182,13 @@ Posting: one a day until 14 finished Shorts are in stock and about 10 days of nu
 - Browser window size differs between days: check `innerWidth` first and capture tiles at the size of the picture (1254x627 this time).
 - Kling: 1 picture. About 0.6 credits left: no more pictures until the owner tops up.
 - Result: Gemini Neon script 8.5, storyboard 8.5 GO, first cut 9 and GO, thumbnail 9, title 9.5. After that review: last car direction and a light tint on the state outlines.
+
+## Notes from Short 16 (26 Dec 2026)
+- No Kling at all: only aerial maps, real photos and drawings. Best score so far, so AI pictures are not needed.
+- `ghost()` in `scenes_cairo_illinois.py`: an imagined glass city standing on the real map, rising in the first second and sinking at the end. Gemini: "scroll-stopper", hook 9. Also there: `wall()` (levee ring), `rail()`, `wagon()`, `ferry()`, `pool_()`, `stores()` (shops going dark one by one), `folk()` (1 figure = 100 people).
+- Voice speed is not constant: this one came out at 64 s for 179 words. Fix: `atempo=1.15` on the tight file, then new word times. Aim for 55 s.
+- Place names: spell the local sound in the voice JSON (Care-oh), then listen to EVERY time it is said. One of three was wrong. Fix without a new voice: copy the good word from the same recording over the bad one (same length, 12 ms fades). Gemini heard no cut.
+- Hard history (segregation, violence): say plainly who did what, no pictures of violence, darker map, no jokes, no "ghost town" words. Say that stores refused to hire Black workers before saying that people stopped shopping there.
+- Sources differ on the pool year (1962 or 1963), so the voice says "in the sixties".
+- Gemini's title "Why 9 Out of 10 People Left This City" not used: the number is a population drop, not people who left.
+- Result: Gemini Neon script 8 (fixed), storyboard 8.5 (NO-GO on a text overlap, fixed), first cut 9 (one wrong name), final 9.5 and GO; thumbnail 9, title 9. Nothing changed after that review.
