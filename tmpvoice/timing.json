@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.06,
+   "text": "You can't drive to this part of Kentucky without leaving Kentucky.",
+   "spoken": "You can't drive to this part of Kentucky without leaving Kentucky."
+  },
+  {
+   "chapter": 1,
+   "start": 4.56,
+   "end": 26.098,
+   "text": "It's called the Kentucky Bend. The Mississippi River wraps around three sides. And the fourth side is Tennessee.\n\nIt started in eighteen nineteen, when surveyors were marking the border between Kentucky and Tennessee. One straight line, going west, all the way to the Mississippi.\n\nBut here, the river makes a giant loop. So the line hit the river, and then hit it again.",
+   "spoken": "It's called the Kentucky Bend. The Mississippi River wraps around three sides. And the fourth side is Tennessee.\n\nIt started in eighteen nineteen, when surveyors were marking the border between Kentucky and Tennessee. One straight line, going west, all the way to the Mississippi.\n\nBut here, the river makes a giant loop. So the line hit the river, and then hit it again."
+  },
+  {
+   "chapter": 1,
+   "start": 26.548,
+   "end": 49.153,
+   "text": "Everything below the line went to Tennessee. And this little piece above it went to Kentucky, cut off from the rest of the state.\n\nTennessee fought for it for decades, and then gave up.\n\nLater, the rich soil brought in cotton, and more than three hundred people lived here.\n\nToday, the only road in comes from Tennessee. The mail comes through Tennessee. And to vote in person, it's a forty mile drive, through Tennessee.",
+   "spoken": "Everything below the line went to Tennessee. And this little piece above it went to Kentucky, cut off from the rest of the state.\n\nTennessee fought for it for decades, and then gave up.\n\nLater, the rich soil brought in cotton, and more than three hundred people lived here.\n\nToday, the only road in comes from Tennessee. The mail comes through Tennessee. And to vote in person, it's a forty mile drive, through Tennessee."
+  },
+  {
+   "chapter": 1,
+   "start": 49.603,
+   "end": 56.819,
+   "text": "So how many people still live here? At the last census, just nine. And every one of them has to leave Kentucky, to get to Kentucky.",
+   "spoken": "So how many people still live here? At the last census, just nine. And every one of them has to leave Kentucky, to get to Kentucky."
+  }
+ ]
+}
