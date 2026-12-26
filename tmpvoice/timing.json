@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 2.706,
+   "text": "There are a hundred miles of roads hidden under Detroit.",
+   "spoken": "There are a hundred miles of roads hidden under Detroit."
+  },
+  {
+   "chapter": 1,
+   "start": 4.206,
+   "end": 22.959,
+   "text": "And almost nobody is allowed to see them.\n\nThey're more than eleven hundred feet down. That's deep enough to bury the Eiffel Tower standing up.\n\nSo who built roads down there? Salt miners.\n\nAbout four hundred million years ago, a shallow sea covered Michigan. The water dried up, and left behind thick layers of salt.",
+   "spoken": "And almost nobody is allowed to see them.\n\nThey're more than eleven hundred feet down. That's deep enough to bury the Eiffel Tower standing up.\n\nSo who built roads down there? Salt miners.\n\nAbout four hundred million years ago, a shallow sea covered Michigan. The water dried up, and left behind thick layers of salt."
+  },
+  {
+   "chapter": 1,
+   "start": 23.409,
+   "end": 49.819,
+   "text": "In 1910, miners finally reached it. Today, the mine stretches fifteen hundred acres, under Detroit, Dearborn, and nearby suburbs. That's more than a thousand football fields.\n\nBut the only way in is a narrow shaft. So every truck is taken apart, lowered down in pieces, and put back together at the bottom.\n\nAnd most of them never come back up.\n\nSo where does all that salt go? Onto icy roads.",
+   "spoken": "In 1910, miners finally reached it. Today, the mine stretches fifteen hundred acres, under Detroit, Dearborn, and nearby suburbs. That's more than a thousand football fields.\n\nBut the only way in is a narrow shaft. So every truck is taken apart, lowered down in pieces, and put back together at the bottom.\n\nAnd most of them never come back up.\n\nSo where does all that salt go? Onto icy roads."
+  },
+  {
+   "chapter": 1,
+   "start": 50.269,
+   "end": 54.922,
+   "text": "Every winter, the streets of Detroit are covered in salt from the secret streets below.",
+   "spoken": "Every winter, the streets of Detroit are covered in salt from the secret streets below."
+  }
+ ]
+}
