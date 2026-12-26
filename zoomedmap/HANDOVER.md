@@ -119,3 +119,18 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 - Check on upload day: Congress voted on 18 Dec 2026 to extend the space station to 2032. The voice gives no date.
 - Kling: 10 pictures (2 credits each) and one 3 second clip (45). The clip opens and closes the Short. It took about 3 minutes this time.
 - Result: Gemini Neon 8 on the first cut, 8.2 and GO after the fix round; thumbnail and title (A) approved. After that review: headline "MAYBE IN SPACE", fireball fade, station silhouette before the reveal.
+
+## Notes from Short 11 (26 Dec 2026)
+- Real photos beat AI pictures for history. Replacing four AI pictures with archive photos moved Gemini from 6.5 to 8.2 (side by side). Search Wikimedia Commons in the owner's Chrome (API, namespace 6), take only public domain files, HAER sets are excellent. Ask the API for `iiurlwidth=1920`. Show them as a white-bordered print (`photo()`) with the label "REAL PHOTO: <date>", and label drawn scenes "ILLUSTRATION".
+- Real 3D terrain: heights from the USGS 3DEP server (elevation.nationalmap.gov, exportImage, F32 tiff, decoded in the page and written as colors into a canvas, then captured), aerial pictures from basemap.nationalmap.gov (USGSImageryOnly). `terrain_flight.c` renders it: gcc -O3 -march=native -ffast-math -shared -fPIC. About 2 to 3 seconds a frame per core. Render 3D ranges in the background, they pass the 10 minute limit.
+- Elevation picture code: R and G = (meters-700)*20, B = rough check. The first request can fail, retry.
+- The browser sometimes refuses to return large results: three captures per batch at most.
+- USGS imagery has a blank military area in Nevada: filled from the NASA picture, and every photo block color-matched by itself (`fuse`).
+- Road routes: router.project-osrm.org. The canyon route came out at 212.8 miles and 4.96 hours, the same as the park's figure. Credit OpenStreetMap contributors in the description.
+- For a year in the past, take today's things out of the aerial (bridge removed, asphalt turned to dirt).
+- The road to the North Rim closes in winter: said in the description, not in the voice.
+- Kling: 10 pictures (2 credits each) and one clip (45).
+- Result: Gemini Neon 7.4 on the first cut, 8.2 and GO after the fix round; thumbnail and title approved. After that review: depth arrow earlier, "ILLUSTRATION" labels.
+
+## State on 26 Dec 2026
+All 10 Shorts (02 to 11) are finished. 02 to 08 are scheduled until 1 January (owner's word). 09, 10 and 11 are for 2, 3 and 4 January.
