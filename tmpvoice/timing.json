@@ -1,0 +1,26 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 1.857,
+   "text": "This is a test of one river name.",
+   "spoken": "This is a test of one river name."
+  },
+  {
+   "chapter": 1,
+   "start": 3.357,
+   "end": 31.233,
+   "text": "Number one. The Atchafalaya River gets there in about half the distance.\n\nNumber two. The Uh-CHAF-uh-LYE-uh River gets there in about half the distance.\n\nNumber three. The A chaffa lie a River gets there in about half the distance.\n\nNumber four. The Uh chaffa-lya River gets there in about half the distance.\n\nNumber five. The Achafa-laia River gets there in about half the distance.",
+   "spoken": "Number one. The Atchafalaya River gets there in about half the distance.\n\nNumber two. The Uh-CHAF-uh-LYE-uh River gets there in about half the distance.\n\nNumber three. The A chaffa lie a River gets there in about half the distance.\n\nNumber four. The Uh chaffa-lya River gets there in about half the distance.\n\nNumber five. The Achafa-laia River gets there in about half the distance."
+  },
+  {
+   "chapter": 1,
+   "start": 31.683,
+   "end": 36.596,
+   "text": "Number six. The Atchaffa-lya River gets there in about half the distance.",
+   "spoken": "Number six. The Atchaffa-lya River gets there in about half the distance."
+  }
+ ]
+}
