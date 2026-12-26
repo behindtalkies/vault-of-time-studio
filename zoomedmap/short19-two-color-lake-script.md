@@ -1,5 +1,5 @@
 # The Zoomed Map: Short 19
-## Why This Lake Is Two Colors
+## Why Half of This Lake Turned Pink (planned title: Why This Lake Is Two Colors)
 Status: Final (version 2). Gemini Neon, 26 Dec 2026: 8.5/10, hook 9, ending 7, GO. After that: its new line 9 and its ending were used. Owner approved the plan.
 Thumbnail: real NASA photo, half teal and half purple, "ONE LAKE?"
 

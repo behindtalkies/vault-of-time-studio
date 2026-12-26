@@ -1,0 +1,36 @@
+q=open('../v2/snd2.py').read()
+def z(a,b,n=1):
+    global q
+    assert q.count(a)==n,(q.count(a),a);q=q.replace(a,b)
+z('"D=64.4"','"D=54.9"');z("t<61.6","t<48.2");z("64.2)","54.1)");z("61.7<tt","48.4<tt")
+z("STOP,GO,END=30.42,30.97,60.1","STOP,GO,END=36.34,36.51,54.16");z("16.6<t<23.4","18.5<t<23.1");z("hot=GO<=t","hot=0<=t<2.6 or 13<t<18.4 or 26<t<28.8 or 33.4<t<35.4 or 36.5<t")
+a=q.index("ly=np.interp(x,");b=q.index("MUS*=(g*ly)");q=q[:a]+"ly=np.interp(x,[0,.6,1.05,1.6,2.1,2.7,3.0,4.0,4.7,5.65,6.5,7.8,9.4,10.0,11.2,12.4,13.1,13.45,14.3,16.0,16.8,17.2,18.4,20.1,21.8,23.1,24.6,25.3,26.2,26.95,28.0,29.0,29.4,31.0,32.0,32.9,33.6,34.5,35.5,36.3,36.52,37.4,38.6,39.2,40.1,41.2,42.4,43.2,44.8,45.1,46.2,47.1,48.8,50.0,50.8,51.5,53.1,53.9,54.2,54.9],[1.4,1.5,1.3,1.6,1.5,1.1,1.4,1.4,1.1,1.4,1.0,1.2,1.3,1.0,1.2,1.3,1.1,1.6,1.3,1.6,1.2,1.6,1.1,1.2,1.4,1.0,1.2,1.4,1.2,1.6,1.4,1.3,1.6,1.3,1.1,1.5,1.2,1.7,1.4,.95,1.8,1.4,1.1,1.5,1.2,1.5,1.2,1.4,1.1,1.6,1.2,1.5,1.4,1.4,1.1,1.5,1.3,1.6,1.7,1.2]);g*=np.clip(np.maximum((36.35-x)/.05,(x-36.51)/.05),0,1);"+q[b:]
+z("int(16.6*SR),int(23.4*SR)","int(13.04*SR),int(18.4*SR)");z("int(62.9*SR)","int(54.14*SR)")
+i=q.index("impact(0,.60)");j=q.index("# ---- mix")
+W='"Water Splash Hands Big Splash 05.wav"'
+fx='''
+put(0,THUD,.88,trim=1.0);impact(0,.9);put(0,WTR,.34,trim=2.0);swell(.05,1.0,.44,90,900);put(1.05,TAP,.26);put(1.55,POP,.32);tk(1.55,.22,494);put(1.62,THUD,.92,trim=1.0);impact(1.62,.8);put(2.0,POP,.32);tk(2.0,.22,659)
+put(2.3,WC,.32,peak_at=2.62);put(2.86,THUD,.80,trim=.9);impact(2.86,.5);put(3.0,POP,.34);swell(3.2,1.4,.56,140,1500);put(3.96,THUD,.80,trim=.9);chime(3.98,.24)
+put(4.4,WS,.28,peak_at=4.66);put(4.74,SWISH,.32);put(5.64,THUD,.84,trim=.9);impact(5.64,.5);rumble(5.3,1.3,.7);[put(5.35+i*.13,TAP,.14) for i in range(9)]
+put(6.2,WD,.28,peak_at=6.5);put(6.52,G_+"Paper Unroll 01.wav",.24,trim=.8);wind(6.5,3.4,.30,200,1200);rumble(6.6,3.2,.6);[put(6.7+i*.19,TAP,.12) for i in range(17)];put(7.84,TAP,.24);put(9.42,THUD,.82,trim=.9);tk(9.42,.22,440)
+put(9.7,WC,.28,peak_at=9.98);put(10.02,TAP,.24);put(10.05,WTR,.50,trim=2.6);rumble(10.0,3.0,.5);put(11.14,THUD,.62,trim=.9);put(11.74,TAP,.24);put(12.34,THUD,.80,trim=.9);chime(12.36,.24)
+put(12.8,WS,.28,peak_at=13.04);put(13.44,THUD,1.0,trim=1.2);impact(13.44,1.0);[put(14.35+i*.125,G_+"Telephone Book Set Down 01.wav",.30,trim=.18) for i in range(15)];[put(14.3+i*.24,G_+"Stone Scrape Single .wav",.26,trim=.3) for i in range(8)];put(14.35,WTR,.40,trim=2.0);rumble(14.1,2.4,1.1);put(14.92,TAP,.24);put(16.0,THUD,.98,trim=1.1);impact(16.0,.9)
+put(16.5,WC,.30,peak_at=16.78);put(16.86,SWISH,.36);[tk(16.88+i*.07,.14,440+40*i) for i in range(13)];put(17.16,THUD,.92,trim=1.0);impact(17.16,.7);put(17.7,POP,.36)
+put(18.15,WD,.28,peak_at=18.42);put(18.58,THUD,.66,trim=.9);put(18.5,WTR,.48,trim=2.6)
+for a_,f in((18.71,440),(19.0,494),(19.27,554)):put(a_,POP,.30);tk(a_,.22,f)
+put(20.1,THUD,.82,trim=.9);impact(20.1,.4);put(20.97,SWISH,.30);put(21.02,TAP,.24);put(21.78,THUD,.92,trim=1.0);impact(21.78,.7)
+put(22.85,WS,.28,peak_at=23.12);swell(23.1,1.6,.44,500,2400);put(23.18,TAP,.24);put(23.7,THUD,.62,trim=.9);[tk(24.55+i*.075,.12,1250+90*(i%4)) for i in range(18)];put(24.6,THUD,.76,trim=.9);put(25.22,THUD,.84,trim=.9);impact(25.22,.5)
+put(25.85,WC,.28,peak_at=26.12);put(26.2,TAP,.24);put(26.37,POP,.40);tk(26.37,.26,523);put(26.90,THUD,1.0,trim=1.1);impact(26.90,.9);[(put(26.97+i*.075,POP,.22),tk(26.97+i*.075,.20,523+52*i)) for i in range(10)];put(28.02,TAP,.26)
+put(28.6,WD,.30,peak_at=28.86);put(28.92,THUD,.84,trim=.9);impact(28.92,.5);put(28.9,WTR,.30,trim=1.6);put(29.42,THUD,1.0,trim=1.1);impact(29.42,.9);put(31.06,TAP,.26)
+put(31.7,WC,.30,peak_at=31.95);[put(31.98+i*.09,POP,.15) for i in range(13)];put(32.9,THUD,.92,trim=1.0);impact(32.9,.7);chime(32.92,.28)
+put(33.2,WS,.26,peak_at=33.46);swell(33.6,1.3,.62,120,1700);put(33.54,TAP,.22);put(34.50,THUD,1.0,trim=1.1);impact(34.50,.9);chime(34.52,.32)
+put(35.2,WD,.28,peak_at=35.46);put(35.58,THUD,.90,trim=1.0);impact(35.58,.7);put(36.53,THUD,1.0,trim=1.2);impact(36.53,1.0);chime(36.56,.34);swell(36.5,1.0,.40,120,900);put(37.32,THUD,.76,trim=.9)
+put(38.25,WC,.28,peak_at=38.52);put(38.62,TAP,.24);swell(38.8,1.0,.50,500,120);put(39.14,THUD,.92,trim=1.0);impact(39.14,.7)
+put(39.6,WS,.26,peak_at=39.85);put(40.0,POP,.32);put(40.04,TAP,.24);[tk(40.1+i*.1,.11,1500-40*i) for i in range(18)];put(41.14,THUD,.94,trim=1.0);impact(41.14,.8)
+put(41.98,WD,.28,peak_at=42.25);wind(42.2,2.6,.46,400,2200);[put(42.3+i*.16,SWISH,.13) for i in range(14)];put(42.66,THUD,.84,trim=.9);impact(42.66,.5);put(43.14,THUD,.62,trim=.9)
+put(44.42,WC,.28,peak_at=44.68);swell(44.6,1.4,.52,100,1300);put(45.02,POP,.32);put(45.08,THUD,.98,trim=1.1);impact(45.08,.9)
+put(45.85,WS,.30,peak_at=46.12);put(46.18,TAP,.24);put(46.2,WTR,.40,trim=2.4);[put(46.65+i*.12,G_+"Telephone Book Set Down 01.wav",.32,trim=.18) for i in range(10)];[put(46.7+i*.25,G_+"Stone Scrape Single .wav",.28,trim=.3) for i in range(5)];rumble(46.5,1.5,1.0);put(47.06,THUD,.94,trim=1.0);impact(47.06,.7)
+put(48.90,THUD,.92,trim=1.0);impact(48.90,.7);tk(48.9,.24,523);[tk(49.1+i*.17,.12,1200) for i in range(6)];put(49.94,THUD,.80,trim=.9)
+put(50.5,WD,.30,peak_at=50.76);put(50.82,TAP,.24);put(50.8,WTR,.32,trim=2.2);put(51.46,THUD,.88,trim=1.0);impact(51.46,.6);put(53.06,THUD,.66,trim=.9);swell(53.0,1.1,.48,140,1500);put(53.86,THUD,.80,trim=.9);put(54.02,POP,.34);put(54.16,THUD,.98,trim=.8);impact(54.16,.8);chime(54.16,.42)
+'''.replace('WTR',W)
+open('snd19.py','w').write(q[:i]+fx+q[j:])

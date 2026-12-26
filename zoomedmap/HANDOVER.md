@@ -214,3 +214,12 @@ Posting: one a day until 14 finished Shorts are in stock and about 10 days of nu
 - Never show half a headline ("NOT", "LINES UP WITH") for more than a moment: Gemini called it a glitch.
 - Last line must be complete when played once: "point to Maine", not "someone asks you,".
 - Result: Gemini Neon script 9 GO, storyboard 8.8 (NO-GO, 3 fixes made), first cut 9.2 and GO, thumbnail 9.2, title 9. Nothing changed after that review.
+
+## Notes from Short 19 (26 Dec 2026)
+- No Kling. Hook, ending and thumbnail are one real NASA astronaut photo (ISS059-E-99095, public domain, from Commons), turned 146.8 degrees so north is up and matches the map. Best source for real lake colors. NASA HLS satellite snapshots distort water colors: do not use them for water.
+- USGS lake pictures have flight stripes. `prep_two_color_lake.py` finds the water, evens it out and repaints it in the photo's colors, and makes a second map with all blue water, so the color can change on screen.
+- New drawings in `scenes_two_color_lake.py`: `sect()` side view of a lake, `trestle()`, `rocks()` (stones fall and build a wall), `train()` and `mtrain()` (side and map trains), `warr()` water arrows, `crystal()` salt, `microbes()`, `birds()`, `gap()` (barrier rises and holds the salt), `nasa()` (slow turn on a photo).
+- Browser captures: `cursor:none` is not enough. Move the mouse to a corner outside the captured part first.
+- The upper water in the gap still flows north; only the salty bottom water is held back. Keep that in the drawing.
+- Voice: 69 s raw for 193 words, tight 59.3 s, `atempo=1.08` gives 54.9 s.
+- Result: Gemini Neon script 8.5 GO (its line 9 and ending used), storyboard 8.5 GO (fixes made), final 9 and GO, thumbnail 8.5, title 9 ("Why Half of This Lake Turned Pink", better than the planned "Two Colors", 8.5). Nothing changed after that review.
