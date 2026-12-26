@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.619,
+   "text": "This town is in Iowa. But it's on the wrong side of the river.",
+   "spoken": "This town is in Iowa. But it's on the wrong side of the river."
+  },
+  {
+   "chapter": 1,
+   "start": 5.119,
+   "end": 28.483,
+   "text": "It's called Carter Lake. The rest of Iowa is over here, across the Missouri. On the other three sides, it's Omaha, Nebraska.\n\nBut the river used to loop around it, so this land was on Iowa's side.\n\nThen, in eighteen seventy-seven, huge chunks of ice jammed the river. The water took a shortcut, and cut a brand new path, more than a mile away.",
+   "spoken": "It's called Carter Lake. The rest of Iowa is over here, across the Missouri. On the other three sides, it's Omaha, Nebraska.\n\nBut the river used to loop around it, so this land was on Iowa's side.\n\nThen, in eighteen seventy-seven, huge chunks of ice jammed the river. The water took a shortcut, and cut a brand new path, more than a mile away."
+  },
+  {
+   "chapter": 1,
+   "start": 28.933,
+   "end": 59.195,
+   "text": "Nebraska said, it's ours. Iowa said, no, it's not. And it went all the way to the Supreme Court.\n\nIowa won. If a river moves slowly, the border moves with it. But if a river jumps, the border stays.\n\nBut its own city, back across the river, kept collecting taxes, and sent almost nothing in return. So in the twenties, the people here broke away, and asked to join Omaha.\n\nOmaha said no.",
+   "spoken": "Nebraska said, it's ours. Iowa said, no, it's not. And it went all the way to the Supreme Court.\n\nIowa won. If a river moves slowly, the border moves with it. But if a river jumps, the border stays.\n\nBut its own city, back across the river, kept collecting taxes, and sent almost nothing in return. So in the twenties, the people here broke away, and asked to join Omaha.\n\nOmaha said no."
+  },
+  {
+   "chapter": 1,
+   "start": 59.645,
+   "end": 71.015,
+   "text": "So today, if you drive from downtown Omaha to the Omaha airport, you leave Nebraska, enter Iowa, and then enter Nebraska again. And you never cross the river.",
+   "spoken": "So today, if you drive from downtown Omaha to the Omaha airport, you leave Nebraska, enter Iowa, and then enter Nebraska again. And you never cross the river."
+  }
+ ]
+}
