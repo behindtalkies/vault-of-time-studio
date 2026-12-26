@@ -117,5 +117,5 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 - Keep a thing dark (a silhouette) until the voice names it.
 - The sky picture had a glow like city lights at the horizon, which would mean land. Removed in `prep_nemo_station_usa.py`.
 - Check on upload day: Congress voted on 18 Dec 2026 to extend the space station to 2032. The voice gives no date.
-- Kling: 11 pictures (2 credits each) and one 3 second clip (45). The clip opens and closes the Short. It took about 3 minutes this time.
+- Kling: 10 pictures (2 credits each) and one 3 second clip (45). The clip opens and closes the Short. It took about 3 minutes this time.
 - Result: Gemini Neon 8 on the first cut, 8.2 and GO after the fix round; thumbnail and title (A) approved. After that review: headline "MAYBE IN SPACE", fireball fade, station silhouette before the reveal.
