@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.143,
+   "text": "This is one lake. So why is half of it pink?",
+   "spoken": "This is one lake. So why is half of it pink?"
+  },
+  {
+   "chapter": 1,
+   "start": 4.643,
+   "end": 29.461,
+   "text": "It's the Great Salt Lake, in Utah. And that straight line is a railroad.\n\nA century ago, trains crossed here on a wooden bridge. Water flowed freely underneath, so the whole lake could mix.\n\nBut in nineteen fifty-nine, the railroad replaced it with a wall of rock, almost twenty miles long.\n\nAnd all three big rivers flow into the south side. So the north gets almost no fresh water.",
+   "spoken": "It's the Great Salt Lake, in Utah. And that straight line is a railroad.\n\nA century ago, trains crossed here on a wooden bridge. Water flowed freely underneath, so the whole lake could mix.\n\nBut in nineteen fifty-nine, the railroad replaced it with a wall of rock, almost twenty miles long.\n\nAnd all three big rivers flow into the south side. So the north gets almost no fresh water."
+  },
+  {
+   "chapter": 1,
+   "start": 29.911,
+   "end": 49.337,
+   "text": "Its water evaporates, and the salt stays behind. The north can get ten times saltier than the ocean.\n\nThat's too salty even for the lake's famous brine shrimp. But some microbes love it. And they're packed with pink pigment.\n\nBut here's the twist. That wall is now helping to save the lake.",
+   "spoken": "Its water evaporates, and the salt stays behind. The north can get ten times saltier than the ocean.\n\nThat's too salty even for the lake's famous brine shrimp. But some microbes love it. And they're packed with pink pigment.\n\nBut here's the twist. That wall is now helping to save the lake."
+  },
+  {
+   "chapter": 1,
+   "start": 49.787,
+   "end": 67.927,
+   "text": "The lake is shrinking, and the blue side was getting too salty for the shrimp, and the millions of birds that depend on it. So in twenty twenty-two, Utah raised a barrier inside a gap in the wall, to trap salt on the pink side.\n\nSo the wall that split this lake in two, is now keeping half of it alive.",
+   "spoken": "The lake is shrinking, and the blue side was getting too salty for the shrimp, and the millions of birds that depend on it. So in twenty twenty-two, Utah raised a barrier inside a gap in the wall, to trap salt on the pink side.\n\nSo the wall that split this lake in two, is now keeping half of it alive."
+  }
+ ]
+}
