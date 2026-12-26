@@ -161,3 +161,13 @@ Posting: one a day until 14 finished Shorts are in stock and about 10 days of nu
 - Never check a video file before rend.log ends with the "audio" line, or the old file gets checked.
 - Kling: 9 pictures (2 credits each), no clip. About 9 credits left: top up before Short 14.
 - Result: Gemini Neon script 9, storyboard 7 (NO-GO, fixed), first cut 8, final 8.5 and GO; thumbnail 9, title 8.5, both approved. After that review: island placed lower so the boat clears the headline, canal photo label.
+
+## Notes from Short 14 (26 Dec 2026)
+- City-scale maps: USGS The National Map aerial photos (public domain), basemap.nationalmap.gov `USGSImageryOnly/MapServer/export` with bbox in 3857. Blocked from the workspace, so open the MapServer page in the owner's Chrome and capture 1536x768 tiles. 3 m a pixel for downtown, 28 m a pixel for a whole region. Lake tiles have white holes and seams: `prep_chicago_river.py` repaints them.
+- `flow()` in `scenes_chicago_river.py`: moving belt of arrows along a river, with `rev=True` to turn it. `plume()`: dirty water spreading only on water. `cutaway()`: side view of the ground with a trench that is dug and then fills. Gemini called the cutaway and the tower counter the best moments.
+- River points were traced on the aerial tiles (`geo14.json` is made by the prep script).
+- City grids are bright: darken the city picture to 80% and use the soft dark band (`capd`) behind the captions. Caption style itself stays as Short 01.
+- A headline is needed in every beat. Do not hold one still picture longer than about 2.5 seconds: a night map was put in front of the men at the dam.
+- Fact trap: January 2, 1900 only broke the dam at the river end. The Lockport gates opened January 17. Do not use the 1885 epidemic story.
+- Kling: 3 pictures. About 2.6 credits left, one more picture.
+- Result: Gemini Neon script 8.5, storyboard 8.5 GO, first cut 8.8 and GO, thumbnail 9, title 9. After that review only small labels and one headline time changed.
