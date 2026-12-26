@@ -302,3 +302,10 @@ No big title on top. Clean map frame (`cf.py N t`, no labels), one bright subjec
 
 ## Schedule plan
 One Short a day at 10:30 PM IST: 02 Dec 27, 03 Dec 28, 04 Dec 29 (set by the user), then 06 Dec 30, 07 Dec 31, 08 Jan 1, 10 Jan 2 ... in number order to 26 Jan 18. The user drags the video files into Studio (browser tool limit 3.8 MB); then fill title, description, thumbnail, playlist, settings, date. Files: `H:\Downloads\Zoomed Map ready`.
+
+## Short 27, roads under Detroit (27 Dec 2026): final Neon 9 GO, all five parts 9
+- `short27/cut.c` + `eng27.py`: two new picture engines, 0.2 to 0.9 s a frame. `city()` = real aerial ground with a pit cut into it at true scale, or see-through ground with the mine roads glowing below, or a side view of the rock layers (`sec=1`). `mine()` = room-and-pillar mine or daylight yard/snowy road with solid objects (truck that comes apart, people, cage).
+- `r27.py` is one self-contained file (no mk.py/build.py): `glow()` key words, `lay()` place names, `year()` timeline, `note()` small notes.
+- Maps: USGS aerial 12, 3 and 1 m a pixel (4 captures of 1254x627 each). Michigan = USGS 500 m pictures with NASA Blue Marble in the lakes and outside the state.
+- Mine outline (1,500 acres) is approximate, start point is the real salt pile at 12841 Sanders St. No Kling.
+- Old look fixes: "REAL LAKE" and "NO ..." were caught by the label rules in new_look.py; fixed.
