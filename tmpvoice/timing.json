@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.989,
+   "text": "Which US state is closest to Africa? It's not Florida.",
+   "spoken": "Which US state is closest to Africa? It's not Florida."
+  },
+  {
+   "chapter": 1,
+   "start": 5.489,
+   "end": 31.233,
+   "text": "It's Maine. Way up here, next to Canada.\n\nFrom the lighthouse at its eastern tip, it's about thirty-two hundred miles to Africa. From Florida, it's almost four thousand.\n\nSo why does that sound so wrong? First, the East Coast tilts. Maine is more than six hundred miles farther east than Florida.\n\nSecond, Africa is way farther north than you think. Its top lines up with Virginia.",
+   "spoken": "It's Maine. Way up here, next to Canada.\n\nFrom the lighthouse at its eastern tip, it's about thirty-two hundred miles to Africa. From Florida, it's almost four thousand.\n\nSo why does that sound so wrong? First, the East Coast tilts. Maine is more than six hundred miles farther east than Florida.\n\nSecond, Africa is way farther north than you think. Its top lines up with Virginia."
+  },
+  {
+   "chapter": 1,
+   "start": 31.683,
+   "end": 59.423,
+   "text": "And third, your map is lying. On a flat map, both lines look almost equal. But put them on a globe, and Maine is nearly eight hundred miles closer.\n\nThe shortest path even cuts across a piece of Canada, before it curves down to Morocco.\n\nAnd Florida? It's not even in the top fifteen.\n\nNew York is closer. Vermont is closer, and it doesn't even touch the ocean. Even Ohio is closer to Africa than Florida.",
+   "spoken": "And third, your map is lying. On a flat map, both lines look almost equal. But put them on a globe, and Maine is nearly eight hundred miles closer.\n\nThe shortest path even cuts across a piece of Canada, before it curves down to Morocco.\n\nAnd Florida? It's not even in the top fifteen.\n\nNew York is closer. Vermont is closer, and it doesn't even touch the ocean. Even Ohio is closer to Africa than Florida."
+  },
+  {
+   "chapter": 1,
+   "start": 59.873,
+   "end": 63.141,
+   "text": "So next time someone points at Florida, point to Maine.",
+   "spoken": "So next time someone points at Florida, point to Maine."
+  }
+ ]
+}
