@@ -148,3 +148,16 @@ Posting: one a day until 14 finished Shorts are in stock and about 10 days of nu
 - Gemini suggested the title "Why Michigan Owns a Piece of Wisconsin". Not used: that land was never Wisconsin's. Check its titles for truth too.
 - Kling: 4 pictures (2 credits each), no clip.
 - Result: Gemini Neon storyboard 8, first cut 8, final 8.5 and GO; thumbnail 9, title 8.5, both approved. After that review only the "ALREADY MICHIGAN'S" label was enlarged.
+
+## Notes from Short 13 (26 Dec 2026)
+- `isle()` in `scenes_island.py`: turns everything outside a shape into moving ocean and lifts the shape with its real satellite picture on top. Strongest map moment so far. About 0.9 s a frame, so render those ranges in the background.
+- Lines on raised land: a route drawn at sea level crosses the land in the north. `scl()` lifts it to the edge there.
+- `geo_island.py`: joins river pieces from both Natural Earth files (centerlines and north_america) and finds the shortest way along named rivers. The Erie Canal is only in the second file.
+- Script: Gemini said viewers leave after the payoff. Put numbers and records BEFORE the twist and end on the twist.
+- Hook: show the thumbnail's claim in the first second ("THIS IS AN ISLAND?"), not at the midpoint. End on the first picture for a clean loop.
+- Real photos: public domain, CC0 and CC BY (credit in the description) are fine. Do not use CC BY-SA.
+- Do not label a photo "today" when its date is unknown.
+- Gemini suggested the title "Half of America Is an Island". Not used: the island is about 697,000 square miles, far from half.
+- Never check a video file before rend.log ends with the "audio" line, or the old file gets checked.
+- Kling: 9 pictures (2 credits each), no clip. About 9 credits left: top up before Short 14.
+- Result: Gemini Neon script 9, storyboard 7 (NO-GO, fixed), first cut 8, final 8.5 and GO; thumbnail 9, title 8.5, both approved. After that review: island placed lower so the boat clears the headline, canal photo label.
