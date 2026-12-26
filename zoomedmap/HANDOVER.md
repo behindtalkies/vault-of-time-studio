@@ -278,3 +278,9 @@ Facts looked up for 22, 23, 24, 25, 27, 28. Still to check: 26, 29, 30, 31.
 - Voice: the first take was 1.137x too fast, so the Sinatra and Beach Boys lines were cut from the voice.
 - Fact traps: old natural lakes (Lake Cahuilla) filled this bowl before; the yacht club was restored; people still live there. All in the description.
 - Result: Gemini Neon script 9 GO, storyboard 8 NO-GO (three unfinished headlines, fixed), final 9 GO, hook 9, thumbnail 9, title 9. After that review: the year counter now reaches 1904 before the lake is dry.
+
+## NEW LOOK, owner's rule from 27 Dec 2026 (replaces the old caption rule)
+- **No subtitles at all**, from Short 26 on. The rule "captions must copy Short 01" is over.
+- **The headline on top must be small and calm**: 84 px instead of about 180 px, years 128 px, soft fade in, no bounce, lighter dark band behind it. The owner found the big text disturbing.
+- Photos may now fill down to y 1730, because there is no caption band.
+- Code: the block at the end of `build_burning_town.py`. Shorts 01 to 25 keep the old look unless the owner asks.
