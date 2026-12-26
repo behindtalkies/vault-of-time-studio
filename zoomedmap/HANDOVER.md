@@ -261,3 +261,11 @@ Facts looked up for 22, 23, 24, 25, 27, 28. Still to check: 26, 29, 30, 31.
 - Bug fixed: a label that starts at size zero on an exact frame crashed the drawing library. `pill()` now skips sizes under 0.01. `go.sh` joins whatever pieces exist, so always check for 1650 frames.
 - Browser: several big captures in one batch can pass 16 MB and fail. Take 2 or 3 at a time.
 - Result: Gemini Neon script 8.5 GO, storyboard 8.5 GO (3 fixes made), first cut 9 GO, hook 9, thumbnail 9, title 8.5 (its choice "Why Almost Everyone Here Lives in One Building"). After that review: cars and train no longer in the tunnel together, "1 FEET" fixed.
+
+## Notes from Short 24 (27 Dec 2026): school bus across the border
+- Maps outside the US: USGS stops at the border. Use Sentinel-2 cloudless 2016, `tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{row}/{col}.jpg` (z13), licence CC BY 4.0 with the credit line in the upload text. The 2018 to 2025 layers are non-commercial: never use them.
+- Flat map in 3D: `cg()` and `cv_()` place the camera by the point it looks at, distance, side step, height and screen height. Look-point at screen y 780 to 860. Much easier than raw camera numbers.
+- New drawings: `bus()` (3D school bus), `wall()` (border wall on the 49th parallel), `busat()` / `shuttle()` (drives a real route there and back, numbers each crossing), `shop()` with check or cross.
+- Voice: 194 words came out too fast (1.165x). Keep scripts at about 160 to 180 words. Cutting one sentence in the raw voice works if the cut is between two silences.
+- Headlines over a new shot must start about 0.2 s before the cut, or the first frames look grey or empty.
+- Result: Gemini Neon script 8.5 GO, storyboard 8.5 GO (3 fixes made), first cut 9 GO, hook 9, thumbnail 8.5, title 9. After that review: the bus stops at Blaine so the 2 can be read, badges further apart, USA and CANADA on the thumbnail.
