@@ -1,0 +1,42 @@
+name: Name pronunciation test
+# Records each hard name in several spellings with the channel narrator, for a listening check. Samples go to a temporary branch.
+on:
+  workflow_dispatch:
+    inputs:
+      file: {description: "Repo path of the name test list", required: true, default: scripts/nametest-fullarc.json}
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null
+      - working-directory: pipeline
+        env:
+          ABHIBOTS_API_KEY: ${{ secrets.ABHIBOTS_API_KEY }}
+          FILE_IN: ${{ inputs.file }}
+        run: |
+          mkdir -p /tmp/out
+          python3 - <<'PY'
+          import lib, subprocess, json, os
+          a = json.load(open("../" + os.environ["FILE_IN"]))
+          os.environ["ABHI_STABILITY"] = "0.45"; os.environ["ABHI_STYLE"] = "0.2"
+          index = {}
+          for i, (name, variants) in enumerate(a["names"].items()):
+              for j, sp in enumerate(variants):
+                  key = f"n{i:02d}_{j}"
+                  try:
+                      p = lib.abhi_tts(f"That evening, {sp} was the only name anyone spoke. {sp}.", a["voice"], f"/tmp/{key}.mp3")
+                      subprocess.run(["ffmpeg","-v","error","-y","-i",p,"-ac","1","-b:a","48k",f"/tmp/out/{key}.mp3"],check=True)
+                      index[key] = {"name": name, "spoken": sp}; print("RESULT", key, name, "|", sp, "OK")
+                  except Exception as e:
+                      print("RESULT", key, name, "|", sp, "FAILED", str(e)[:160])
+          json.dump(index, open("/tmp/out/index.json", "w"), ensure_ascii=False, indent=1)
+          PY
+      - name: Samples for review (temporary branch)
+        run: |
+          git config user.name pipeline && git config user.email pipeline@users.noreply.github.com
+          git checkout --orphan preview/nametest && git rm -rqf . && mkdir p && cp /tmp/out/* p/ 2>/dev/null || true
+          git add p && git commit -qm samples && git push -fq origin preview/nametest
