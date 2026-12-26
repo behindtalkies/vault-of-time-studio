@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.141,
+   "text": "Almost everyone in this town lives in this one building.",
+   "spoken": "Almost everyone in this town lives in this one building."
+  },
+  {
+   "chapter": 1,
+   "start": 4.641,
+   "end": 24.906,
+   "text": "It's Whittier, Alaska. About two hundred and seventy people, and one giant tower, fourteen floors high.\n\nInside, there's a post office, a grocery store, even a church.\n\nAnd kids can get to school without ever stepping outside. They just walk through a tunnel.\n\nSo why doesn't anybody build a house?",
+   "spoken": "It's Whittier, Alaska. About two hundred and seventy people, and one giant tower, fourteen floors high.\n\nInside, there's a post office, a grocery store, even a church.\n\nAnd kids can get to school without ever stepping outside. They just walk through a tunnel.\n\nSo why doesn't anybody build a house?"
+  },
+  {
+   "chapter": 1,
+   "start": 25.356,
+   "end": 46.726,
+   "text": "First, the weather is brutal. More than twenty feet of snow falls here every year, and winter winds can hit sixty miles an hour.\n\nBut the bigger reason is the land. Most of it belongs to the railroad. So there's almost nowhere to build.\n\nThe Army built this tower for its military port. When the soldiers left, people moved in.",
+   "spoken": "First, the weather is brutal. More than twenty feet of snow falls here every year, and winter winds can hit sixty miles an hour.\n\nBut the bigger reason is the land. Most of it belongs to the railroad. So there's almost nowhere to build.\n\nThe Army built this tower for its military port. When the soldiers left, people moved in."
+  },
+  {
+   "chapter": 1,
+   "start": 47.176,
+   "end": 63.459,
+   "text": "And there's only one road into town. A single lane, straight through a mountain, that cars share with trains.\n\nIt's two and a half miles long. And every night, it closes.\n\nSo if you miss the last opening, you're stuck outside until morning.",
+   "spoken": "And there's only one road into town. A single lane, straight through a mountain, that cars share with trains.\n\nIt's two and a half miles long. And every night, it closes.\n\nSo if you miss the last opening, you're stuck outside until morning."
+  }
+ ]
+}
