@@ -1,6 +1,6 @@
 # The Zoomed Map: Short 25
 ## California's Biggest Lake Was an Accident
-Status: Final (version 3). Gemini Neon, 27 Dec 2026: version 1 8.5 NO-GO (Beach Boys were not around in the fifties, right), version 2 9/10, hook 9, ending 9, GO (line 9 smoothed).
+Status: Final (version 3). Gemini Neon, 27 Dec 2026: version 1 8.5 NO-GO (Beach Boys were not around in the fifties, right), version 2 9/10, hook 9, ending 9, GO (line 9 smoothed; celebrity names cut from the voice to keep a natural pace).
 Thumbnail: the desert bowl filling with blue water, "OOPS" and "BIGGEST LAKE"
 
 ## 1. Narration
@@ -10,7 +10,7 @@ Thumbnail: the desert bowl filling with blue water, "OOPS" and "BIGGEST LAKE"
 4. Then, to water new farms, a company cut a canal from the Colorado River.
 5. But in 1905, the river flooded. It broke through the canal, and most of the river came pouring into the desert.
 6. It took nearly two years to stop it. By then, a town was underwater, and California had a new lake.
-7. By the sixties, it was a beach resort. Frank Sinatra came. So did the Beach Boys. It even drew more visitors than Yosemite.
+7. By the sixties, it was a beach resort. It even drew more visitors than Yosemite.
 8. But no river carries this water back out. So the water evaporates, and the salt stays behind.
 9. Today, it's about twice as salty as the ocean. Most of the fish are dead, and the old resorts are abandoned.
 10. The lake is shrinking, and the wind blows toxic dust into nearby towns.
