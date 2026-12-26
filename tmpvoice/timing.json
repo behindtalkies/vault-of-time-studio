@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 2.441,
+   "text": "This should have been one of the biggest cities in America.",
+   "spoken": "This should have been one of the biggest cities in America."
+  },
+  {
+   "chapter": 1,
+   "start": 3.941,
+   "end": 27.257,
+   "text": "It's Care-oh, Illinois, right where two giant rivers meet: the Ohio, and the Mississippi.\n\nPeople said it would pass Saint Louis. And because the land floods, they built a wall around the whole city.\n\nAnd for a while, it was booming. Trains couldn't cross the rivers here, so ferries carried them. Hundreds of thousands of railroad cars, every year.",
+   "spoken": "It's Care-oh, Illinois, right where two giant rivers meet: the Ohio, and the Mississippi.\n\nPeople said it would pass Saint Louis. And because the land floods, they built a wall around the whole city.\n\nAnd for a while, it was booming. Trains couldn't cross the rivers here, so ferries carried them. Hundreds of thousands of railroad cars, every year."
+  },
+  {
+   "chapter": 1,
+   "start": 27.707,
+   "end": 50.665,
+   "text": "Then, bridges replaced the ferries. First for trains, then for cars. And suddenly, nobody had to stop in Care-oh.\n\nBut the bridges didn't do this alone. Care-oh was deeply segregated, with a long history of racial violence.\n\nIn the sixties, the city closed its public pool, rather than let Black children swim in it.",
+   "spoken": "Then, bridges replaced the ferries. First for trains, then for cars. And suddenly, nobody had to stop in Care-oh.\n\nBut the bridges didn't do this alone. Care-oh was deeply segregated, with a long history of racial violence.\n\nIn the sixties, the city closed its public pool, rather than let Black children swim in it."
+  },
+  {
+   "chapter": 1,
+   "start": 51.115,
+   "end": 73.98,
+   "text": "And when downtown stores refused to hire Black workers, Black residents stopped shopping there, for years. One by one, the stores shut down.\n\nAt its peak, fifteen thousand people lived here. Today, it's about fifteen hundred.\n\nOn the map, it still looks like the perfect spot. But nine out of every ten people are gone.",
+   "spoken": "And when downtown stores refused to hire Black workers, Black residents stopped shopping there, for years. One by one, the stores shut down.\n\nAt its peak, fifteen thousand people lived here. Today, it's about fifteen hundred.\n\nOn the map, it still looks like the perfect spot. But nine out of every ten people are gone."
+  }
+ ]
+}
