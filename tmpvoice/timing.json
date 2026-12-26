@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 6.334,
+   "text": "This is the highest point in the lower forty-eight. And the lowest point in North America is practically its neighbor.",
+   "spoken": "This is the highest point in the lower forty-eight. And the lowest point in North America is practically its neighbor."
+  },
+  {
+   "chapter": 1,
+   "start": 7.834,
+   "end": 34.829,
+   "text": "The top is Mount Whitney, in California. Fourteen thousand, five hundred and five feet high.\n\nThe bottom is Badwater Basin, in Death Valley. Two hundred and eighty-two feet below sea level.\n\nAnd they're only eighty-five miles apart.\n\nSo why are they so close? Because the land here is being pulled apart. As it stretches, it cracks into giant blocks. Some rise into mountains. Others drop into valleys.",
+   "spoken": "The top is Mount Whitney, in California. Fourteen thousand, five hundred and five feet high.\n\nThe bottom is Badwater Basin, in Death Valley. Two hundred and eighty-two feet below sea level.\n\nAnd they're only eighty-five miles apart.\n\nSo why are they so close? Because the land here is being pulled apart. As it stretches, it cracks into giant blocks. Some rise into mountains. Others drop into valleys."
+  },
+  {
+   "chapter": 1,
+   "start": 35.279,
+   "end": 55.897,
+   "text": "And the mountains make the valley even more extreme. They block the rain coming in from the Pacific.\n\nThat helps make Death Valley one of the hottest and driest places on Earth. But after a rare big storm, a lost ice age lake comes back to life.\n\nAnd every July, people run from the bottom toward the top. One hundred and thirty-five miles, in that heat.",
+   "spoken": "And the mountains make the valley even more extreme. They block the rain coming in from the Pacific.\n\nThat helps make Death Valley one of the hottest and driest places on Earth. But after a rare big storm, a lost ice age lake comes back to life.\n\nAnd every July, people run from the bottom toward the top. One hundred and thirty-five miles, in that heat."
+  },
+  {
+   "chapter": 1,
+   "start": 56.347,
+   "end": 64.223,
+   "text": "But the land isn't finished. Little by little, the mountains are still rising, and the valley is still sinking.",
+   "spoken": "But the land isn't finished. Little by little, the mountains are still rising, and the valley is still sinking."
+  }
+ ]
+}
