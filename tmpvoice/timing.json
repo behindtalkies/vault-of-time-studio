@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.771,
+   "text": "You can take a boat in a full circle around the eastern United States.",
+   "spoken": "You can take a boat in a full circle around the eastern United States."
+  },
+  {
+   "chapter": 1,
+   "start": 5.271,
+   "end": 30.173,
+   "text": "Start in Chicago. Ride the rivers down to the Gulf. Round Florida. Up the coast to New York. Then cut back through the Great Lakes, and you're back in Chicago.\n\nSix thousand miles, and you never leave the water. Most take a year. The record? Under twelve days.\n\nAnd each year, fewer people finish it than reach the top of Everest.\n\nSo technically, all of this is an island. But nature didn't make it one. People did.",
+   "spoken": "Start in Chicago. Ride the rivers down to the Gulf. Round Florida. Up the coast to New York. Then cut back through the Great Lakes, and you're back in Chicago.\n\nSix thousand miles, and you never leave the water. Most take a year. The record? Under twelve days.\n\nAnd each year, fewer people finish it than reach the top of Everest.\n\nSo technically, all of this is an island. But nature didn't make it one. People did."
+  },
+  {
+   "chapter": 1,
+   "start": 30.623,
+   "end": 56.907,
+   "text": "There were two gaps. The first was here, between the Hudson River and the Great Lakes. Three hundred and sixty-three miles of forest, rock and swamp. In eighteen twenty-five, the Erie Canal cut right through it, dug mostly by hand.\n\nThat left one last strip of land, near Chicago. Just ninety-six miles. It took twelve years to dig.\n\nThen, in the spring of eighteen forty-eight, the last gap opened.",
+   "spoken": "There were two gaps. The first was here, between the Hudson River and the Great Lakes. Three hundred and sixty-three miles of forest, rock and swamp. In eighteen twenty-five, the Erie Canal cut right through it, dug mostly by hand.\n\nThat left one last strip of land, near Chicago. Just ninety-six miles. It took twelve years to dig.\n\nThen, in the spring of eighteen forty-eight, the last gap opened."
+  },
+  {
+   "chapter": 1,
+   "start": 57.357,
+   "end": 59.581,
+   "text": "And the eastern United States became an island.",
+   "spoken": "And the eastern United States became an island."
+  }
+ ]
+}
