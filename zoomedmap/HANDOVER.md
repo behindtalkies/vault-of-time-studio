@@ -223,3 +223,11 @@ Posting: one a day until 14 finished Shorts are in stock and about 10 days of nu
 - The upper water in the gap still flows north; only the salty bottom water is held back. Keep that in the drawing.
 - Voice: 69 s raw for 193 words, tight 59.3 s, `atempo=1.08` gives 54.9 s.
 - Result: Gemini Neon script 8.5 GO (its line 9 and ending used), storyboard 8.5 GO (fixes made), final 9 and GO, thumbnail 8.5, title 9 ("Why Half of This Lake Turned Pink", better than the planned "Two Colors", 8.5). Nothing changed after that review.
+
+## Notes from Short 20 (26 Dec 2026)
+- USGS map pictures: the `export` address was down. The ready tiles work: `/MapServer/tile/{z}/{row}/{col}` drawn as 256 px images in the page (z8 wide, z11 region, z14 close). Holes in the sea are filled from the z8 map.
+- River lines: USGS NHD service (`hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer`, layer 4, query by `gnis_name`), drawn in colors on a black canvas, captured, then traced by `prep_mississippi_switch.py`. Exact, public domain. Do not trace rivers from photo colors or Natural Earth.
+- Local names: test several spellings in one clip and let Neon score them. "Atchafalaya" in plain spelling was best (9/10); phonetic spellings were worse (2 to 5).
+- New drawings in `scenes_mississippi_switch.py`: `riv()`, `gate()`, `slope()` (two slopes racing), `cut()` (cutaway with a growing hole, repair and a second gate), `brk()` (gates burst), `salt()` (salt water creeping up), `drop()`.
+- Script: Neon's "becomes a saltwater bay" was not used, the sources only say salt water estuary.
+- Result: Gemini Neon script 8.5 GO, storyboard 9 GO (3 fixes made), first cut 9.2 and GO, thumbnail 9, title 9.5. After that review: backup gates shown earlier with a label, and a small zoom.
