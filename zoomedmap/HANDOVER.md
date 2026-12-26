@@ -94,3 +94,15 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 - Scale reference for US viewers: a football field drawn at the true scale (360 ft with end zones).
 - Gemini said the 49th line crossed Vancouver Island; a zoom on the frame showed it stops at the coast. Check its map claims before changing anything.
 - Result: Gemini Neon 8 on the first cut, 7.8 for the new cut, which it picked over the first; thumbnail 8, title 8.5, both approved. After that review only the arrow timing, "2+ FIELDS" and a 0.3 s shorter ending changed.
+
+## Notes from Short 09 (26 Dec 2026)
+- Federal land comes from the BLM Surface Management map tiles, turned into masks (`prep_vegas_map.py`). Check the printed share against the official figure (0.861 against 88% for Clark County, 0.838 against 80% for Nevada). Never close holes in the state mask, it inflates the share.
+- `Fed.draw(..., rad=(x,y,r,inside))` pours a color in from the edges or out from a point. Best map moment of this Short.
+- Write real words on blank AI paper: warp the text onto the page (`prep_vegas_page.py`, font Pinyon Script from npm @fontsource), then highlight the key words with a multiply layer. Only quote text that is public domain and checked.
+- Picture sizes: `view()` works in the picture's own pixels, so points measured at 1024 wide need scaling when the file is larger.
+- No unfinished headlines ("TO THE", "SURROUNDED BY"): Gemini marks them down every time.
+- Night-light layer covers only the county: keep the camera width under about 1.45 degrees or its edge shows.
+- Thumbnail: the real map (glowing city, yellow land, red fence) beat the AI city picture, which was called a mobile game ad.
+- Kling was slow today: the 3 second clip took about 24 minutes. Order the clip first and review with the still. Its 73 frames play one to one at 30 fps for a 2.3 second shot. Cost: 14 pictures (2 credits each) and one clip (45).
+- Gemini said the 70,000 acre square was too big; measured, it is 1.35% of the county and correct.
+- Result: Gemini Neon 7.5 on the first cut, 8.5 and GO after the fix round; thumbnail and title approved. After that review: the drone clip replaced the opening still, the padlock closes on "keep", the night map starts closer, darker red on the thumbnail.
