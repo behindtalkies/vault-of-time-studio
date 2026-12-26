@@ -279,9 +279,20 @@ Facts looked up for 22, 23, 24, 25, 27, 28. Still to check: 26, 29, 30, 31.
 - Fact traps: old natural lakes (Lake Cahuilla) filled this bowl before; the yacht club was restored; people still live there. All in the description.
 - Result: Gemini Neon script 9 GO, storyboard 8 NO-GO (three unfinished headlines, fixed), final 9 GO, hook 9, thumbnail 9, title 9. After that review: the year counter now reaches 1904 before the lake is dry.
 
-## NEW LOOK, owner's rule from 27 Dec 2026 (replaces the old caption rule)
-- **No subtitles at all**, from Short 26 on. The rule "captions must copy Short 01" is over.
-- **The headline on top must be small and calm**: 84 px instead of about 180 px, years 128 px, soft fade in, no bounce, lighter dark band behind it. The owner found the big text disturbing.
-- **The top text is not a caption.** It must never follow the narration. Show it only when needed: a place name, a year, a key number, a short name for something the picture cannot say (about 6 to 9 times in a whole Short). List them in `KEEP`.
-- Photos may now fill down to y 1730, because there is no caption band.
-- Code: `look2.py` (`apply(source, keep)`). Shorts 01 to 25 keep the old look unless the owner asks.
+## NEW LOOK, owner's rule from 27 Dec 2026 (replaces the old caption and headline rules)
+Studied frame by frame from GeoGlobeTales "Why the USA Is So Huge" (yNKTjkGzEZA), captions ignored as the owner asked.
+- **No subtitles. No headline at the top. No text boxes.** Text is not a caption and never follows the voice. Many scenes have no text.
+- **Place names lie on the land**, tilted, slightly see-through (`land`).
+- **Years**: a thin line with a dot slides in, the year above it, over empty space (`year`).
+- **One key number or name glows**, once or twice in a Short (`glow`).
+- Rivers, borders and trails carry their own name along the line. Extra facts sit on an object (a scroll, a price tag, a letter).
+- Photos fill the whole screen, with one small plain note ("Real photo: ..."). Drawn houses are marked "Houses are drawn".
+- No thud sound where there is no visual event.
+- Code: `look2.py` (`apply(source, keep, say)`), set per Short at the end of the scene builder. Shorts 01 to 25 keep the old look unless the owner asks.
+- Result Short 26: Gemini Neon script 9 GO, storyboard 8.5 GO, old look 8.5 GO, **new look 9 GO** ("more cinematic, more premium"). After that review: "5 PEOPLE" label and the fifth figure colored.
+
+## Old Shorts in the new look (27 Dec 2026)
+- Public already, left alone: 01, 05, 09. All others (02-04, 06-08, 10-25) are redone: `new_look.py N` writes `vN/nN.py` from `vN/rN.py`, `rn.py N` renders it, keeps the old sound and checks it. Output "Short NN - name - new.mp4".
+- `K` in `new_look.py` lists the few numbers and names that stay. Labels on the map stay, without boxes. Photos fill the screen.
+- If saved browser captures stop reaching the disk, the tool-results folder is full (about 1.1 GB): move the old captures out.
+- Wikimedia: more than a few original files in a row gives "too many requests" for 10 minutes. Space them out.
