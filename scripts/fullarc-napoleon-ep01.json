@@ -85,5 +85,6 @@
  "voice_tempo": 0.95,
  "voice_stability": 0.38,
  "voice_style": 0.35,
- "voice_take": 2
+ "voice_take": 5,
+ "voice_refresh": true
 }

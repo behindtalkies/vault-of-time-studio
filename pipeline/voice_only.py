@@ -94,7 +94,10 @@ def run(engine):
         if not (os.path.exists(path) and os.path.getsize(path) > 1000):
             tmp = path + ".part"
             if engine == "abhi":
-                lib.abhi_tts(sp + ("\n\n" if SETTAG else ""), vid, tmp)  # the service returns an earlier take for identical text, whatever the settings
+                snd = sp
+                if a.get("voice_refresh") and sp == units[i][1]:  # unchanged text gets the stored take back: send it with invisible differences so a new take is made
+                    snd = sp.replace("'", "\u2019").replace(", ", ",\u200b ", 1).replace(". ", ".\u200b ", 1)
+                lib.abhi_tts(snd + ("\n\n" if SETTAG else ""), vid, tmp)  # the service returns an earlier take for identical text, whatever the settings
             else:
                 open(tmp, "wb").write(lib.tts(sp, vid, language=CH["lang_code"])[0])
             os.replace(tmp, path)
