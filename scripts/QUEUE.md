@@ -61,3 +61,8 @@ CHECK IN PRIMARY PAPERS BEFORE VOICE: Rs 913 cr, Dunzo write-off (sources differ
 
 - 25 Dec: Napoleon episode 1 script ready: scripts/fullarc-napoleon-ep01.json (about 36 min, review 8/10, fixes applied). Next: character sheets + 90-second pilot when the GPU is free, then voice.
 - 25 Dec: Napoleon episode 2 script ready: scripts/fullarc-napoleon-ep02.json (about 35 min, review 8/10, fixes applied; a short list of facts to confirm before voice is in the ep02 research file).
+
+## Rule from the owner (26 Dec, 3:06 pm): don't burn time on failed pictures
+- A picture gets ONE repair try. If it fails again, swap in a simpler still that fits the line (close-up, object, person from behind) and move on.
+- Movement (GPU clips) only for the opening minutes and the key shots. Through the middle of a film, use still pictures with a slow camera move (push-in, pan), the way Epic History TV does.
+- Never run more than two check-and-repair rounds on one film's pictures.
