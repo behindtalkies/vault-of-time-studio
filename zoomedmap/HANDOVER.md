@@ -106,3 +106,16 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 - Kling was slow today: the 3 second clip took about 24 minutes. Order the clip first and review with the still. Its 73 frames play one to one at 30 fps for a 2.3 second shot. Cost: 14 pictures (2 credits each) and one clip (45).
 - Gemini said the 70,000 acre square was too big; measured, it is 1.35% of the county and correct.
 - Result: Gemini Neon 7.5 on the first cut, 8.5 and GO after the fix round; thumbnail and title approved. After that review: the drone clip replaced the opening still, the padlock closes on "keep", the night map starts closer, darker red on the thumbnail.
+
+## Notes from Short 10 (26 Dec 2026)
+- When a story is about equal distances, do not use Mercator. `prep_nemo_map.py` draws the NASA picture centered on any point with true distances from it (azimuthal equidistant), so a circle is a circle. The USA cut out in the same way, centered on New York, can be laid on it at true scale.
+- Real NASA photos: open images-api.nasa.gov in the owner's Chrome, search with fetch, show `~orig.jpg` at 2508 px wide and capture six tiles (one tile = 1254x627 screen px, the capture is not scaled up). Used s134e011548 (whole station on black, easy to cut out) and s134e010590 (station with Earth, turned upside down).
+- The station cut-out works for true scale scenes: 357 feet on a 360 foot field with end zones.
+- Bright Antarctica behind the captions: dim the ice in the map picture.
+- Put rulers and gauges on the left, the Shorts buttons cover the right.
+- Never end a scene on half a headline. Second line within 0.6 s of the first.
+- Keep a thing dark (a silhouette) until the voice names it.
+- The sky picture had a glow like city lights at the horizon, which would mean land. Removed in `prep_nemo_station_usa.py`.
+- Check on upload day: Congress voted on 18 Dec 2026 to extend the space station to 2032. The voice gives no date.
+- Kling: 11 pictures (2 credits each) and one 3 second clip (45). The clip opens and closes the Short. It took about 3 minutes this time.
+- Result: Gemini Neon 8 on the first cut, 8.2 and GO after the fix round; thumbnail and title (A) approved. After that review: headline "MAYBE IN SPACE", fireball fade, station silhouette before the reveal.
