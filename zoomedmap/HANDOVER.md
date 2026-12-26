@@ -171,3 +171,14 @@ Posting: one a day until 14 finished Shorts are in stock and about 10 days of nu
 - Fact trap: January 2, 1900 only broke the dam at the river end. The Lockport gates opened January 17. Do not use the 1885 epidemic story.
 - Kling: 3 pictures. About 2.6 credits left, one more picture.
 - Result: Gemini Neon script 8.5, storyboard 8.5 GO, first cut 8.8 and GO, thumbnail 9, title 9. After that review only small labels and one headline time changed.
+
+## Notes from Short 15 (26 Dec 2026)
+- `lift()` in `scenes_kentucky_bend.py`: a piece of land stands up out of the map with its own real picture on top. `car()`, `mail()`, `man()`: small moving signs for a route, the post and people. 300 people vanishing until 9 are left worked well.
+- State colours on a close, tilted map: cut the state shape to a box around the view first (`boxclip`), or far points fold over and the colour covers the wrong land.
+- `photo()` is now full width with soft top and bottom. Gemini said white-bordered photos look like slides. Use this version from now on.
+- Red headlines use a lighter red (255,112,98). A counter must reach its number on the spoken word.
+- The last shot must show what the line says: the car leaves the Bend and ends where the first frame starts, so the loop is clean.
+- Fact traps: do not say the 1812 earthquakes made the loop, and do not put the 300 people in the years of the border fight. Gemini's title "Why You Can't Drive to This Part of Kentucky" was not used: you can, through Tennessee.
+- Browser window size differs between days: check `innerWidth` first and capture tiles at the size of the picture (1254x627 this time).
+- Kling: 1 picture. About 0.6 credits left: no more pictures until the owner tops up.
+- Result: Gemini Neon script 8.5, storyboard 8.5 GO, first cut 9 and GO, thumbnail 9, title 9.5. After that review: last car direction and a light tint on the state outlines.

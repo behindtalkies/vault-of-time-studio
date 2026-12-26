@@ -1,5 +1,5 @@
 # The Zoomed Map: Short 15
-## Why This Piece of Kentucky Is Cut Off
+## Why You Have to Leave Kentucky to Reach Kentucky
 Status: Final (version 2). Gemini Neon, 26 Dec 2026: 8.5/10, hook 9, ending 7, GO after the cotton timeline, fixed here, with a new last line that loops into the hook. Owner approved the plan.
 Thumbnail: the real river loop from above, the small piece glowing, "CUT OFF"
 
