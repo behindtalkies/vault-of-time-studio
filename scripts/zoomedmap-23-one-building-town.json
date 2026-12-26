@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 23 Why Almost This Whole Town Lives in One Building",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "Almost everyone in this town lives in this one building.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "It's Whittier, Alaska. About two hundred and seventy people, and one giant tower, fourteen floors high.\nInside, there's a post office, a grocery store, even a church.\nAnd kids can get to school without ever stepping outside. They just walk through a tunnel.\nSo why doesn't anybody build a house?\nFirst, the weather is brutal. More than twenty feet of snow falls here every year, and winter winds can hit sixty miles an hour.\nBut the bigger reason is the land. Most of it belongs to the railroad. So there's almost nowhere to build.\nThe Army built this tower for its military port. When the soldiers left, people moved in.\nAnd there's only one road into town. A single lane, straight through a mountain, that cars share with trains.\nIt's two and a half miles long. And every night, it closes.\nSo if you miss the last opening, you're stuck outside until morning."
+  }
+ ],
+ "note": "Map Short 23. Production script and sources: zoomedmap/short23-one-building-town-script.md."
+}
