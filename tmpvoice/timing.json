@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.24,
+   "text": "This town has been on fire for more than sixty years.",
+   "spoken": "This town has been on fire for more than sixty years."
+  },
+  {
+   "chapter": 1,
+   "start": 4.74,
+   "end": 28.763,
+   "text": "This is Centralia, Pennsylvania. And the fire isn't in the houses. It's under the ground.\n\nThe town was built on top of coal mines. Miles of dark, empty tunnels.\n\nIn 1962, a trash fire at the town dump most likely slipped through a hole, and lit the coal.\n\nCrews tried again and again to put it out. But the fire kept finding more coal.",
+   "spoken": "This is Centralia, Pennsylvania. And the fire isn't in the houses. It's under the ground.\n\nThe town was built on top of coal mines. Miles of dark, empty tunnels.\n\nIn 1962, a trash fire at the town dump most likely slipped through a hole, and lit the coal.\n\nCrews tried again and again to put it out. But the fire kept finding more coal."
+  },
+  {
+   "chapter": 1,
+   "start": 29.213,
+   "end": 54.831,
+   "text": "The ground got so warm that people grew tomatoes in winter, and never had to shovel snow.\n\nThen, in 1981, the ground opened up under a twelve-year-old boy. He grabbed a tree root, and his cousin pulled him out. The hole was about a hundred and fifty feet deep.\n\nSo the government paid almost everyone to leave. A thousand people moved out, and their homes were torn down.\n\nEven the ZIP code was taken away.",
+   "spoken": "The ground got so warm that people grew tomatoes in winter, and never had to shovel snow.\n\nThen, in 1981, the ground opened up under a twelve-year-old boy. He grabbed a tree root, and his cousin pulled him out. The hole was about a hundred and fifty feet deep.\n\nSo the government paid almost everyone to leave. A thousand people moved out, and their homes were torn down.\n\nEven the ZIP code was taken away."
+  },
+  {
+   "chapter": 1,
+   "start": 55.281,
+   "end": 67.094,
+   "text": "But a few people refused to go. In 2020, five of them were still there.\n\nAnd beneath those empty streets, there may be enough coal to keep the fire burning for another two hundred and fifty years.",
+   "spoken": "But a few people refused to go. In 2020, five of them were still there.\n\nAnd beneath those empty streets, there may be enough coal to keep the fire burning for another two hundred and fifty years."
+  }
+ ]
+}
