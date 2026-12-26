@@ -231,3 +231,15 @@ Posting: one a day until 14 finished Shorts are in stock and about 10 days of nu
 - New drawings in `scenes_mississippi_switch.py`: `riv()`, `gate()`, `slope()` (two slopes racing), `cut()` (cutaway with a growing hole, repair and a second gate), `brk()` (gates burst), `salt()` (salt water creeping up), `drop()`.
 - Script: Neon's "becomes a saltwater bay" was not used, the sources only say salt water estuary.
 - Result: Gemini Neon script 8.5 GO, storyboard 9 GO (3 fixes made), first cut 9.2 and GO, thumbnail 9, title 9.5. After that review: backup gates shown earlier with a label, and a small zoom.
+
+## Notes from Short 21 (26 Dec 2026): real 3D terrain
+- `terrain3d.c` + `terr()`, `cam()`, `beam()` in `scenes_highest_lowest.py`: a real 3D flight over any US place, about 0.06 s a frame. Build it with `gcc -O3 -march=native -ffast-math -shared -fPIC terrain3d.c -o terr.so -lm`. Use it whenever height matters.
+- Heights: AWS terrarium tiles (elevation z10) drawn in the owner's Chrome; meters = R*256 + G + B/256 - 32768. Capture 1254x627 px 1:1 pieces. The capture shifts red by one at many points, so heights jump by exactly 256 m. `solve()` in `prep_highest_lowest.py` joins the patches and repairs it exactly. Do not blur or median it away.
+- Aerial: USGS ImageryOnly tiles z11. Nevada has holes at z11: filled with height colors.
+- New drawings: `gauge()` and `deep()` (height rulers), `blk()` (land blocks stretch, rise and drop), `prof()` (true height profile), `storm()` with a lake that fills the real valley floor, `run()` (route on 3D land).
+- Title trap: Neon preferred "Why America's Highest and Lowest Points Are So Close". Not used: Denali in Alaska is higher.
+- Result: Gemini Neon script 8.5 GO, storyboard 9 GO (3 fixes made), first cut 9.2 GO, hook 9, thumbnail 9, title 8.5. After that review: beam fades earlier, lake water smoother, counter reaches 135 sooner, slow zoom on the blocks. Neon has not seen those changes.
+
+## Next 10 topics (proposed 26 Dec 2026, waiting for the owner)
+22 Why This Lake Vanished Down a Hole (Lake Peigneur). 23 Why This Whole Town Lives in One Building (Whittier; say "almost"). 24 Why These Kids Cross the Border Four Times a Day (Point Roberts). 25 California's Biggest Lake Was an Accident (Salton Sea; ancient lakes filled the basin before). 26 Why This Town Has Been Burning for 60 Years (Centralia). 27 There Are Roads Under Detroit (salt mine). 28 Colorado Isn't a Rectangle. 29 Why the Colorado River Never Reaches the Sea. 30 Alaska Is Also the Easternmost State. 31 Why This Line Splits America in Two (100th meridian).
+Facts looked up for 22, 23, 24, 25, 27, 28. Still to check: 26, 29, 30, 31.
