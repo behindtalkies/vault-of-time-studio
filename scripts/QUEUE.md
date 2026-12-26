@@ -1,5 +1,8 @@
 # Video queue (updated 26 Dec 2026)
 
+## OWNER'S RULE, 26 Dec: EVERYTHING we create gets an outside review before the next step
+Script, voice, picture plan, paintings, moving clips, music sample, final film: each is reviewed by Gemini and/or ChatGPT (API on the GPU server, or the owner's Chrome) and fixed before the next stage starts. No pictures before the voice passes; no voice before the script passes.
+
 ## OWNER'S RULE, 26 Dec: the GPU always works on a PAIR
 One video from another channel + one Napoleon episode, the way First Civilization + Napoleon ep 1 ran.
 Next pair after Napoleon ep 1: Crore Story (Nykaa vs Tira) + Napoleon ep 2.
