@@ -51,7 +51,7 @@ def _year(c,s_,t,a,b):
     rgb(c,(10,20,34),.5);c.new_path();c.arc(0,0,21,0,7);c.fill();rgb(c,(255,255,255),1);c.arc(0,0,15,0,7);c.fill();_tx(c,s_,112,0,-84);c.restore()
 _GL=%r;_TM=%r;_POS=%r;_REN=%r
 _NM={'JUNEAU','ALASKA','WYOMING','49TH PARALLEL','POINT NEMO','GRAND CANYON','CAIRO, ILLINOIS','GREAT SALT LAKE','WHITTIER','THE SALTON SEA','CHUKOTKA, RUSSIA','POPULATION:','JURORS','WILLIS TOWER','AT ITS PEAK','TODAY','POPULATION'}
-_KP={'USA','US','LA','NM','NY','II','K','CONSPIRACY','YES','CLOSED','STATE','DISTRICT','SAME','GPS','NASA','ISS'}
+_KP={'USA','US','LA','NM','NY','II','K','CONSPIRACY','YES','CLOSED','STATE','DISTRICT','GPS','NASA','ISS'}
 _LW={'OF','THE','AND','IN','TO','FROM','A','AT','ON','BY','FT','MI','IS'}
 def _cs(s):                                      # normal letters, as on a map: LAKE MICHIGAN -> Lake Michigan
     if s!=s.upper() or not any(ch.isalpha() for ch in s) or s in _KP or len(s)<3:return s
