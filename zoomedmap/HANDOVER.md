@@ -269,3 +269,12 @@ Facts looked up for 22, 23, 24, 25, 27, 28. Still to check: 26, 29, 30, 31.
 - Voice: 194 words came out too fast (1.165x). Keep scripts at about 160 to 180 words. Cutting one sentence in the raw voice works if the cut is between two silences.
 - Headlines over a new shot must start about 0.2 s before the cut, or the first frames look grey or empty.
 - Result: Gemini Neon script 8.5 GO, storyboard 8.5 GO (3 fixes made), first cut 9 GO, hook 9, thumbnail 8.5, title 9. After that review: the bus stops at Blaine so the 2 can be read, badges further apart, USA and CANADA on the thumbnail.
+
+## Notes from Short 25 (27 Dec 2026): a desert bowl that fills with water
+- One 3D model covers the whole story, from the Colorado River to the lake (Sentinel-2 2016 tiles z11, heights z10). `land(v,T,lev)` draws it with any water level, so the same model shows dry desert, filling, full lake and shrinking lake. Heights below sea level are stretched 9 times more than the mountains so the bowl can be seen.
+- `TD` = desert texture (farms and lake painted out), `TN` = today. The traced lake area was 332 square miles, which matches the official range.
+- `pl()` draws a line on the land, `fl()` a flowing river, `lb()` a label that stays on its place.
+- Headlines: when a phrase is split in two, both halves must be on screen at least 0.5 s before the cut. Neon marked three half-finished headlines as the main fault.
+- Voice: the first take was 1.137x too fast, so the Sinatra and Beach Boys lines were cut from the voice.
+- Fact traps: old natural lakes (Lake Cahuilla) filled this bowl before; the yacht club was restored; people still live there. All in the description.
+- Result: Gemini Neon script 9 GO, storyboard 8 NO-GO (three unfinished headlines, fixed), final 9 GO, hook 9, thumbnail 9, title 9. After that review: the year counter now reaches 1904 before the lake is dry.
