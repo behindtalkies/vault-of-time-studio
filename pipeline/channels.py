@@ -142,7 +142,7 @@ CHANNELS = {
         "youtube_id": "UCWMa7UQjihWECWm2am-4P-A",
         "chapters": 9,
         "voice_env": "FULLARC_VOICE_ID",
-        "voice_default": "nPczCjzI2devNBz1zQrb",
+        "voice_default": "wyWA56cQNU2KqUW4eCsI",  # Clyde (British narrator), chosen by blind test 26 Dec 2026; was Brian nPczCjzI2devNBz1zQrb
         "style": ("American English, sharp and confident explainer-storyteller (like the best 'Entire History' channels): "
                   "open cold with one astonishing concrete fact or number, then tell the WHOLE life or story in order, "
                   "birth to legacy; short plain sentences, real numbers and dates, clear cause and effect, a mini "
