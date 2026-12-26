@@ -201,4 +201,16 @@ Posting: one a day until 14 finished Shorts are in stock and about 10 days of nu
 - Fact trap: Gemini doubted the 1877 ice jam and the 1920s break-away. The city's own site confirms both (left Council Bluffs 1927, own city 1930). The jam was in March, the cut was complete by July, so no "overnight".
 - Voice came out at 60 s after tightening: `atempo=1.10` gives 54.8 s. Aim for 165 words next time.
 - An example photo from another place or year: write "EXAMPLE:" in the label.
-- Result: Gemini Neon script 7.5 (fixed), storyboard 8.5 (NO-GO, 3 fixes made), first cut 8.9 and GO, thumbnail 8.5, title 8.5. After that review only the airport label changed.
+- Result: script 7.5 (fixed), storyboard 8.5 (3 fixes made), first cut 8.9: these were done by Gemini HELIUM by mistake. Finished video checked again by NEON: 9/10 and GO, thumbnail 8, title 9.
+
+## Gemini model check (26 Dec 2026, important)
+- New chats now open in "Helium" (lighter). The owner wants Neon only. The model is set per chat: open the mode picker, choose "Deeper analysis / Neon", and read the button's aria-label ("Open mode picker, currently Neon") before EVERY message.
+
+## Notes from Short 18 (26 Dec 2026)
+- New globe engine in `scenes_closest_to_africa.py`: class `GV(lon, lat, R, u)`: u=0 flat map, u=1 globe, anything between bends one into the other. `GC()` = camera path, `earth()` = NASA Blue Marble picture, `area()`, `states()`, `africa()`, `up()` (a state stands up), `ln()` (glowing line), `cross()`, `bars()`. No map capture needed, so no computer needed for the map. About 0.2 s a frame.
+- `prep_closest_to_africa.py` makes the brightened map at five sizes (E0-E4.npy, 900 MB, not in the repo) from the Blue Marble file.
+- Always measure distances yourself (`facts_*.py`): news sites had Florida 130 miles wrong. Use land-only Census outlines: other files include lake water and shift Michigan and Ohio.
+- Leave out shapes near 180 degrees (Guam, Samoa): they draw a line across the ocean. Drop points that do not settle while the map bends.
+- Never show half a headline ("NOT", "LINES UP WITH") for more than a moment: Gemini called it a glitch.
+- Last line must be complete when played once: "point to Maine", not "someone asks you,".
+- Result: Gemini Neon script 9 GO, storyboard 8.8 (NO-GO, 3 fixes made), first cut 9.2 and GO, thumbnail 9.2, title 9. Nothing changed after that review.

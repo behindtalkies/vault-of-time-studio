@@ -1,0 +1,10 @@
+import os;os.chdir('/home/claude/v18')
+src=open('r18.py').read().replace('W,H,FPS,DUR=1080,1920','W,H,FPS,DUR=2160,3840');exec(src[:src.index("if __name__=='__main__'")])
+v=GV(-47,31,1560,1.,2560);f,c=earth(v,1.04);states(c,v,.35,4);africa(c,v,.5)
+P=v.fwd(MEg);c.set_line_join(C.LINE_JOIN_ROUND);c.set_line_cap(C.LINE_CAP_ROUND)
+for w,col,al in((150,(255,205,40),.22),(100,(255,205,40),.35),(72,(10,18,34),1),(50,(255,217,40),1)):c.set_line_width(w);rgb(c,col,al);c.move_to(*P[0]);[c.line_to(*p) for p in P[1:]];c.stroke()
+area(c,v,SG['Florida'],FLC,1,10,1);f,c=up(f,c,v,'Maine',50,MA,.75,40)
+x,y=xy(v,FLc);s=170
+for w,cc_ in((130,(255,255,255)),(90,(228,36,30))):c.set_line_cap(C.LINE_CAP_ROUND);c.set_line_width(w);rgb(c,cc_,1);c.move_to(x-s,y-s);c.line_to(x+s,y+s);c.move_to(x+s,y-s);c.line_to(x-s,y+s);c.stroke()
+dot(c,*P[-1],1,(255,217,40),70)
+c._s.flush();cv2.imwrite('/home/claude/thumb18/map.png',f[...,:3]);print(x,y,xy(v,(5,15)),P[0],P[-1])
