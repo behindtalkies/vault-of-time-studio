@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 14 Why Chicagos River Flows Backwards",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "This river is flowing the wrong way.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "The Chicago River used to run into Lake Michigan.\nBut the city's sewage went into the river. The river went into the lake. And Chicago drank from the lake.\nThe fix? Make the whole river run backwards.\nWest of the city, the land rises slightly. This side drains to the lake. That side, to the Mississippi.\nSo they cut a canal right through it. Twenty-eight miles long, and deeper than the river, so the water would run downhill, away from the lake.\nOver seven years, they dug out enough rock and dirt to fill the Willis Tower twenty times.\nBut now the sewage was headed toward Saint Louis. And Saint Louis was getting ready to sue.\nSo early on January second, nineteen hundred, Chicago's officials went out in secret and broke the dam holding the river back.\nTwo weeks later, the gates at the far end opened too. And the river has run backwards ever since.\nExcept in the biggest storms. Then they open the gates at the lake, and for a few hours, the river flows the right way again."
+  }
+ ],
+ "note": "Map Short 14. Production script and sources: zoomedmap/short14-chicago-river-script.md"
+}
