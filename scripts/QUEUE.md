@@ -1,4 +1,10 @@
-# Video queue (updated 25 Dec 2026)
+# Video queue (updated 26 Dec 2026)
+
+## OWNER'S RULE, 26 Dec: the GPU always works on a PAIR
+One video from another channel + one Napoleon episode, the way First Civilization + Napoleon ep 1 ran.
+Next pair after Napoleon ep 1: Crore Story (Nykaa vs Tira) + Napoleon ep 2.
+Every film: Gemini API check of every painting against its line, repair loop, then a 3-frame check of every moving clip (key file on the GPU server; never in chat or in this repo).
+82E deal re-checked 26 Dec: announced 16 Dec, still to close (expected by 31 Jan 2027); brand to be renamed 82 East. Say "agreed to buy", not "bought".
 All videos are made on the GPU server. Target under Rs 200 a video plus voice.
 
 1. Dimeline - Rajendra Chola (Hindi, 23 min): being made in its own chat.
