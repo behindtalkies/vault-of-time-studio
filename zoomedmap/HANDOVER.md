@@ -134,3 +134,17 @@ Hook visual + spoken contradiction inside 2 s. Camera never still for more than 
 
 ## State on 26 Dec 2026
 All 10 Shorts (02 to 11) are finished. 02 to 08 are scheduled until 1 January (owner's word). 09, 10 and 11 are for 2, 3 and 4 January.
+
+## Next topics (owner agreed 26 Dec 2026), about half the titles start with "Why"
+12 Why Michigan Is in Two Pieces (done). 13 The Eastern US Is Technically an Island. 14 Why Chicago's River Flows Backwards. 15 Why This Piece of Kentucky Is Cut Off. 16 The Perfect City Spot That Failed (Cairo, Illinois; racial violence is part of the story, handle with care). 17 This Iowa Town Is Stuck in Nebraska. 18 The US State Closest to Africa Isn't Florida. 19 Why This Lake Is Two Colors. 20 Why the Mississippi Is Trying to Leave New Orleans. 21 The Highest and Lowest Points Are Neighbors.
+Posting: one a day until 14 finished Shorts are in stock and about 10 days of numbers are in.
+
+## Notes from Short 12 (26 Dec 2026)
+- Voice: start the workflows with the REST API (`gh api -X POST .../actions/workflows/voice-only.yml/dispatches -f ref=main -f 'inputs[channel]=fullarc' ...`); `gh workflow run` is blocked. The voice repeated "and stabbed with" after a line. The word check against the script caught it; cut out between two silences.
+- `slab()` in `scenes_michigan.py`: any land outline stands up out of the tilted map in 3D. Best look so far for "who owns what".
+- Area comparisons: do not pack odd shapes. Slice the big area into pieces of exactly the small area (`geo_michigan.py`).
+- Old maps: Commons file "Map exhibiting the relative position of (Michigan and Ohio) (NBY 1755)" shows the wrong 1755 lake and the right lake on one sheet. Tint the lakes blue, darken the paper, or a phone viewer sees nothing.
+- NASA HLS for a city near a satellite path edge: take two dates, one from each pass, match colors on the overlap.
+- Gemini suggested the title "Why Michigan Owns a Piece of Wisconsin". Not used: that land was never Wisconsin's. Check its titles for truth too.
+- Kling: 4 pictures (2 credits each), no clip.
+- Result: Gemini Neon storyboard 8, first cut 8, final 8.5 and GO; thumbnail 9, title 8.5, both approved. After that review only the "ALREADY MICHIGAN'S" label was enlarged.
