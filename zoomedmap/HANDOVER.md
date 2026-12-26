@@ -296,3 +296,9 @@ Studied frame by frame from GeoGlobeTales "Why the USA Is So Huge" (yNKTjkGzEZA)
 - `K` in `new_look.py` lists the few numbers and names that stay. Labels on the map stay, without boxes. Photos fill the screen.
 - If saved browser captures stop reaching the disk, the tool-results folder is full (about 1.1 GB): move the old captures out.
 - Wikimedia: more than a few original files in a row gives "too many requests" for 10 minutes. Space them out.
+
+## Thumbnail style from 27 Dec 2026 (GeoGlobeTales style, Neon 8.5)
+No big title on top. Clean map frame (`cf.py N t`, no labels), one bright subject in the middle, 1-2 glowing words on it, tilted, at most two white place names, white curved arrow only if it points at something small. Tool: `mkth.py` + `thspec.py`. Zoom in until the subject fills a third of the picture, darken the rest (4th item = spotlight). Keep words out of the bottom quarter. 01, 05, 09 keep their old ones (public).
+
+## Schedule plan
+One Short a day at 10:30 PM IST: 02 Dec 27, 03 Dec 28, 04 Dec 29 (set by the user), then 06 Dec 30, 07 Dec 31, 08 Jan 1, 10 Jan 2 ... in number order to 26 Jan 18. The user drags the video files into Studio (browser tool limit 3.8 MB); then fill title, description, thumbnail, playlist, settings, date. Files: `H:\Downloads\Zoomed Map ready`.
