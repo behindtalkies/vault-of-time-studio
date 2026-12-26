@@ -192,3 +192,13 @@ Posting: one a day until 14 finished Shorts are in stock and about 10 days of nu
 - Sources differ on the pool year (1962 or 1963), so the voice says "in the sixties".
 - Gemini's title "Why 9 Out of 10 People Left This City" not used: the number is a population drop, not people who left.
 - Result: Gemini Neon script 8 (fixed), storyboard 8.5 (NO-GO on a text overlap, fixed), first cut 9 (one wrong name), final 9.5 and GO; thumbnail 9, title 9. Nothing changed after that review.
+
+## Notes from Short 17 (26 Dec 2026)
+- No Kling. USGS aerial close map (5 m a pixel, 2x4 tiles) and region map (25 m, 2x3 tiles), plus two `USGSTopo` captures to trace the exact state line, lake and Abbott Drive.
+- New in `scenes_carter_lake.py`: `ice()` (ice drifting in and piling up in a river), `jam()` (river breaks through a shortcut), `court()` (drawn gavel, two hits), `rule()` (simple diagram: river moves slowly or jumps, border as a dashed line; Gemini's favourite), `coin()` flow, `drive()` (route changes colour by state).
+- "Before" look: the aerial map blurred and faded to old paper (`L_o.png`), so no modern city shows in 1877.
+- Dark blue labels on yellow land, not brown: white on brown was hard to read. End a car beside a label, never under it.
+- Fact trap: Gemini doubted the 1877 ice jam and the 1920s break-away. The city's own site confirms both (left Council Bluffs 1927, own city 1930). The jam was in March, the cut was complete by July, so no "overnight".
+- Voice came out at 60 s after tightening: `atempo=1.10` gives 54.8 s. Aim for 165 words next time.
+- An example photo from another place or year: write "EXAMPLE:" in the label.
+- Result: Gemini Neon script 7.5 (fixed), storyboard 8.5 (NO-GO, 3 fixes made), first cut 8.9 and GO, thumbnail 8.5, title 8.5. After that review only the airport label changed.
