@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 1.989,
+   "text": "This river is flowing the wrong way.",
+   "spoken": "This river is flowing the wrong way."
+  },
+  {
+   "chapter": 1,
+   "start": 3.489,
+   "end": 22.027,
+   "text": "The Chicago River used to run into Lake Michigan.\n\nBut the city's sewage went into the river. The river went into the lake. And Chicago drank from the lake.\n\nThe fix? Make the whole river run backwards.\n\nWest of the city, the land rises slightly. This side drains to the lake. That side, to the Mississippi.",
+   "spoken": "The Chicago River used to run into Lake Michigan.\n\nBut the city's sewage went into the river. The river went into the lake. And Chicago drank from the lake.\n\nThe fix? Make the whole river run backwards.\n\nWest of the city, the land rises slightly. This side drains to the lake. That side, to the Mississippi."
+  },
+  {
+   "chapter": 1,
+   "start": 22.477,
+   "end": 39.597,
+   "text": "So they cut a canal right through it. Twenty-eight miles long, and deeper than the river, so the water would run downhill, away from the lake.\n\nOver seven years, they dug out enough rock and dirt to fill the Willis Tower twenty times.\n\nBut now the sewage was headed toward Saint Louis. And Saint Louis was getting ready to sue.",
+   "spoken": "So they cut a canal right through it. Twenty-eight miles long, and deeper than the river, so the water would run downhill, away from the lake.\n\nOver seven years, they dug out enough rock and dirt to fill the Willis Tower twenty times.\n\nBut now the sewage was headed toward Saint Louis. And Saint Louis was getting ready to sue."
+  },
+  {
+   "chapter": 1,
+   "start": 40.047,
+   "end": 60.132,
+   "text": "So early on January second, nineteen hundred, Chicago's officials went out in secret and broke the dam holding the river back.\n\nTwo weeks later, the gates at the far end opened too. And the river has run backwards ever since.\n\nExcept in the biggest storms. Then they open the gates at the lake, and for a few hours, the river flows the right way again.",
+   "spoken": "So early on January second, nineteen hundred, Chicago's officials went out in secret and broke the dam holding the river back.\n\nTwo weeks later, the gates at the far end opened too. And the river has run backwards ever since.\n\nExcept in the biggest storms. Then they open the gates at the lake, and for a few hours, the river flows the right way again."
+  }
+ ]
+}
