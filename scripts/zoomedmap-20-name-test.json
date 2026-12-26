@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 20 name test",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "This is a test of one river name.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "Number one. The Atchafalaya River gets there in about half the distance.\nNumber two. The Uh-CHAF-uh-LYE-uh River gets there in about half the distance.\nNumber three. The A chaffa lie a River gets there in about half the distance.\nNumber four. The Uh chaffa-lya River gets there in about half the distance.\nNumber five. The Achafa-laia River gets there in about half the distance.\nNumber six. The Atchaffa-lya River gets there in about half the distance."
+  }
+ ],
+ "note": "Pronunciation test only."
+}
