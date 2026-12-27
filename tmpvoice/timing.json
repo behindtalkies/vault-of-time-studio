@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 2.306,
+   "text": "This river carved the Grand Canyon.",
+   "spoken": "This river carved the Grand Canyon."
+  },
+  {
+   "chapter": 1,
+   "start": 3.806,
+   "end": 27.427,
+   "text": "But today, it almost never reaches the sea.\n\nIt starts high in the Rocky Mountains, and runs for about fourteen hundred and fifty miles, into Mexico.\n\nIt used to end here, in a green delta bigger than Delaware. Today, most of that delta is dry.\n\nSo who took the river?\n\nCities took some. Los Angeles, Las Vegas, Phoenix, Denver.",
+   "spoken": "But today, it almost never reaches the sea.\n\nIt starts high in the Rocky Mountains, and runs for about fourteen hundred and fifty miles, into Mexico.\n\nIt used to end here, in a green delta bigger than Delaware. Today, most of that delta is dry.\n\nSo who took the river?\n\nCities took some. Los Angeles, Las Vegas, Phoenix, Denver."
+  },
+  {
+   "chapter": 1,
+   "start": 27.877,
+   "end": 54.474,
+   "text": "But farms use nearly three times as much as cities and industries combined. And almost half of all the water people use goes to growing food for cows.\n\nAt the Mexican border, one last dam sends most of what's left into canals.\n\nThen, in 2014, both countries tried something. They opened the gates.\n\nFor eight weeks, water ran down the dry riverbed. And the river touched the sea, for the first time in sixteen years.",
+   "spoken": "But farms use nearly three times as much as cities and industries combined. And almost half of all the water people use goes to growing food for cows.\n\nAt the Mexican border, one last dam sends most of what's left into canals.\n\nThen, in 2014, both countries tried something. They opened the gates.\n\nFor eight weeks, water ran down the dry riverbed. And the river touched the sea, for the first time in sixteen years."
+  },
+  {
+   "chapter": 1,
+   "start": 54.924,
+   "end": 61.516,
+   "text": "Then the gates closed. And the river that carved the Grand Canyon went back to disappearing in the sand.",
+   "spoken": "Then the gates closed. And the river that carved the Grand Canyon went back to disappearing in the sand."
+  }
+ ]
+}
