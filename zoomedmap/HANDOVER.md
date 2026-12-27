@@ -312,3 +312,15 @@ One Short a day at 10:30 PM IST: 02 Dec 27, 03 Dec 28, 04 Dec 29 (set by the use
 
 ## Short 09 remade in the new look (27 Dec 2026), Neon 8.5 GO
 The first upload got about 9 feed views in 13 hours (hardly tested by YouTube). Remake: `new_look.py 9` then `fix9.py`: opens on the satellite map (tight on the city, pull out, fence snaps shut, "No land left?") in place of the slow night picture, richer desert colors, new opening sounds. The owner re-uploads it later as a new video.
+
+## Notes from Shorts 28 to 31 (27 Dec 2026): new map kit, much faster
+- Folder `short28_31/`. A Short is now one file of scenes: `head.py` + `bodyNN.py` + `tail.py` = `rNN.py`. `python3 rNN.py sheet out.jpg t1 t2 ...` for a storyboard, `run f0 f1 seg/0000.mp4` to render, `fin.sh NN` = sound, join, checks, review copy. One Short renders in about 4 minutes on 2 cores.
+- `mapkit.py`: `Lay()` satellite picture in Mercator, `Cam()/zc()` one tilting camera, `dive()` zoom that keeps the target in view, `paint()` blends layers by zoom, `slab()` lifts a state, `flow()` running water, `Globe()` real planet, `man()`, `box()`. Give every deep zoom pictures at each step (about 4x apart), or the middle of the zoom looks blurred.
+- `t3d.py` + `terr.c`: real 3D land (Grand Canyon, two Aleutian islands). Heights: terrarium tiles opened in the owner's Chrome, coloured by the page code so the capture cannot damage them, read back by `hdec.py`. No more 256 m jumps.
+- Longitudes across the 180 line: use 0 to 360 on flat maps. In a camera path never jump from -172 to 180; write -181.
+- USGS and Sentinel photos of the Aleutians are only cloud: islands are real heights with painted colours (say so in the description).
+- `sndkit.py`: set P (length, tense parts, music level), exec, add effects, exec `sndmix.py`. The limiter in fin.sh keeps the peak under -1.8.
+- `cf2.py N t` = clean frame for a thumbnail, then `mkth.py N`.
+- Keep labels above y 1420 (Shorts buttons and title cover the bottom). Check that animals pull from the front.
+- Results, Gemini Neon final: 28 9 GO, 29 8.5 GO, 30 8.5 GO, 31 8.5 GO. Its fixes were made after that review; checked by frame sheets, not scored again. Scripts were reviewed by ChatGPT (Gemini was down): 9.3, 9.4, 9.4, 9.5.
+- Titles changed: 31 is "Why America Suddenly Goes Dark at This Line" (tens of millions live west of it). Dates: 20 to 23 Jan 2027, unless the Las Vegas remake takes 20 Jan.
