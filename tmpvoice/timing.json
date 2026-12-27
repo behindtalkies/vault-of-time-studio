@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 2.298,
+   "text": "You're flying from New York to Tokyo.",
+   "spoken": "You're flying from New York to Tokyo."
+  },
+  {
+   "chapter": 1,
+   "start": 3.798,
+   "end": 29.764,
+   "text": "So why is your plane heading for Alaska?\n\nOn this map, it looks like a huge detour. The straight line goes this way, across America and the Pacific.\n\nBut the map is fooling you. The Earth is a ball, and a flat map stretches the north.\n\nSo put both routes on a globe. Now look again. The curve is the short way. The line that looked straight is about twelve hundred miles longer.",
+   "spoken": "So why is your plane heading for Alaska?\n\nOn this map, it looks like a huge detour. The straight line goes this way, across America and the Pacific.\n\nBut the map is fooling you. The Earth is a ball, and a flat map stretches the north.\n\nSo put both routes on a globe. Now look again. The curve is the short way. The line that looked straight is about twelve hundred miles longer."
+  },
+  {
+   "chapter": 1,
+   "start": 30.214,
+   "end": 52.339,
+   "text": "Years ago, planes couldn't carry enough fuel to do it in one go. So many of them landed in Anchorage, filled up, and flew on.\n\nToday's jets can fly nonstop. But cargo planes still stop there. Less fuel on board means more room for boxes. That's why a city of three hundred thousand people has one of the busiest cargo airports on Earth.",
+   "spoken": "Years ago, planes couldn't carry enough fuel to do it in one go. So many of them landed in Anchorage, filled up, and flew on.\n\nToday's jets can fly nonstop. But cargo planes still stop there. Less fuel on board means more room for boxes. That's why a city of three hundred thousand people has one of the busiest cargo airports on Earth."
+  },
+  {
+   "chapter": 1,
+   "start": 52.789,
+   "end": 69.291,
+   "text": "And there's one more twist. The very shortest path keeps going, right over Russia. But since 2022, American airlines can't fly there.\n\nSo they skirt past Russia. Still, that big curve on your seat screen isn't a detour. It's the shortcut.",
+   "spoken": "And there's one more twist. The very shortest path keeps going, right over Russia. But since 2022, American airlines can't fly there.\n\nSo they skirt past Russia. Still, that big curve on your seat screen isn't a detour. It's the shortcut."
+  }
+ ]
+}
