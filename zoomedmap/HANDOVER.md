@@ -335,3 +335,16 @@ The first upload got about 9 feed views in 13 hours (hardly tested by YouTube). 
 - Overlapping see-through circles look like bubbles: draw clouds in a group (`push_group`) and fade the group.
 - Neon final reviews: 32 9 GO; 33 8 NO GO, then 8.3 GO; 34 7.5 NO GO twice, then 8.7 GO (longer ending, camera rides with the light, second Kerguelen angle); 35 8.5 GO. Small fixes were made after the last review of all four and were not scored again. The last word needs about 2 seconds of ring-out.
 - Dates: 24 to 27 Jan 2027. In YouTube Studio the owner wants only title, description and a thumbnail check, left as draft. He does all other settings.
+
+## Notes from Shorts 36 to 39 (28 Dec 2026)
+- Folder `short36_39/`. `lib36.py` = shared drawings (mountains, clouds, rain, farm, dust, pins, splash, states, measuring line). Exec it at the top of a body file.
+- Topics come from GeoGlobeTales' Popular tab, each with a new angle. Still open from that list: time zones, Wallace line, Florida panhandle, Wyoming so empty, two Washingtons, Lake Superior wrecks, Washington DC not a state, Hawaii's forbidden island (Niihau).
+- **Short 36**: real aerial photo of Greer County, Oklahoma (USGS z15, centre -99.4617, 35.040). `prep36.py` finds the dark tree rows and stands them up in 3D; `land()` can grow them, cut them, or turn the ground into grass, wheat or dust.
+- **Short 37**: every Interstate and US highway line is in Natural Earth `ne_10m_roads` (NA supplement). `road()` draws them, `shield()` draws the signs. When zoomed in far, cut line points far outside the frame, or cairo draws a stray line across the picture (its numbers stop at about 32,000).
+- **Short 38**: real mountain heights (terrain tiles z5) with `sc=` to raise or flatten them. If the voice says "a little farther north", zoom in and show the gap; on the world map it looks like the same line.
+- **Short 39**: `flyb()` fly, `fac()` factory, `red()` area south of a moving line, `front()` the line. News facts (Texas case June 2026) were looked up on 27 Dec 2026.
+- USGS pictures have holes at z8 to z10 near coasts. Use Sentinel-2 2016 there.
+- World maps need a layer that covers the whole tall frame (`wor.png`, `wide.png`), or grey bands show at top and bottom.
+- `fin.sh` now checks the length ("frames ok" or "WRONG LENGTH"). A drawing scaled to exactly 0 stops the renderer: use max(.01, ...).
+- Neon results: scripts 9, 7 (fixed), 8.5, 9. Videos: 36 9 GO, 37 8.5 GO, 38 8.5 GO, 39 8.5 GO. Fixes were made after these reviews and not scored again.
+- Dates: 28 to 31 Jan 2027.
