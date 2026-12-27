@@ -1,5 +1,5 @@
 # The Zoomed Map: Short 46
-## Why Lake Superior Keeps Its Shipwrecks Perfect
+## Why Lake Superior Keeps Its Shipwrecks So Well
 Status: reviewed by ChatGPT 6.3 with web fact check, its fixes made, 28 Dec 2026.
 
 ## 1. Narration

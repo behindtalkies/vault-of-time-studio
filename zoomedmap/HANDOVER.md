@@ -362,3 +362,12 @@ The first upload got about 9 feed views in 13 hours (hardly tested by YouTube). 
 - Videos: 40 8.5 GO, 41 8.5 GO, 42 8.2 GO, 43 8.2 GO. All listed mistakes were fixed after these reviews (not scored again).
 - The voice says Niihau best when written "Nee ihow" (two words). One bad word can be replaced: make a tiny test script, then lay the new word over the old one in voice.wav.
 - Dates: 1 to 4 Feb 2027.
+
+## Notes from Shorts 44 to 47 (28 Dec 2026)
+- Folder `short44_47/`. `lib44.py` = shared start file: exec it at the top of a body. `take(n, names)` reuses drawings from older Shorts; `gent()` = 1800s man with a face; `flood()` and `match()` make close maps fit the wide map.
+- **Reviews now go through ChatGPT** when Gemini stalls (it often waits for a key press). New chat for each Short: contact sheet (`sheet.sh NN seconds`) and script into "Attach files", `rev/shortNN.mp4` into "Attach photos or videos", wait about 2 minutes, read the answer from the page.
+- ChatGPT first scores: 44 7.6, 45 7.7, 46 8.0, 47 7.8, all "GO after fixes". The main mistakes it listed were fixed (not scored again).
+- **Short 45**: British Columbia of 1858 was the mainland only; Washington Territory of 1853 reached into Idaho and Montana.
+- **Short 46**: the ship at the end is the Tom Boy (sank 1880 near Marquette, both masts standing), announced December 2026.
+- **Short 47**: federal land comes from the BLM surface management map (`BLM_Natl_SMA_Cached_without_PriUnk`), read as a 36 by 24 grid of shares. Read numbers with JavaScript on the page; saving zoomed pictures to disk stopped working.
+- Dates: 5 to 8 Feb 2027. Next: 48 hurricanes and California, 49 Louisiana Purchase, 50 Appalachians and Scotland, 51 Delaware circle (scripts reviewed, voices made).
