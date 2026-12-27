@@ -324,3 +324,14 @@ The first upload got about 9 feed views in 13 hours (hardly tested by YouTube). 
 - Keep labels above y 1420 (Shorts buttons and title cover the bottom). Check that animals pull from the front.
 - Results, Gemini Neon final: 28 9 GO, 29 8.5 GO, 30 8.5 GO, 31 8.5 GO. Its fixes were made after that review; checked by frame sheets, not scored again. Scripts were reviewed by ChatGPT (Gemini was down): 9.3, 9.4, 9.4, 9.5.
 - Titles changed: 31 is "Why America Suddenly Goes Dark at This Line" (tens of millions live west of it). Dates: 20 to 23 Jan 2027, unless the Las Vegas remake takes 20 Jan.
+
+## Notes from Shorts 32 to 35 (27 Dec 2026)
+- Folder `short32_35/`. Build order: `mk.sh NN seconds`, `ren.sh NN frames`, `fin.sh NN`, then `cf2.py N t` + `mkth.py N`, then `ut.py`.
+- **Water in 3D scenes: use `t3dw.py` + `terrw.c`** (compile: `gcc -O3 -march=native -ffast-math -shared -fPIC terrw.c -o terrw.so -lm`). The old water showed a repeating tile pattern and Neon called it cheap. The new one is deep blue with a turquoise edge. For islands with no sea-floor data, make the sea floor drop with distance from the shore (`dz()` in body34).
+- Short 35: real Pacific sea floor (terrain tiles, z6 for the whole Hawaiian-Emperor chain, z8 for Hawaii), "drain the ocean" by lowering the water level. The cutaway of hot spot, plate and island is `sec()` in body35.
+- When the voice compares two lines, light up the line it talks about, dim the other, and put the number next to that line (Neon gave Short 33 NO GO for this until fixed).
+- 1890: Oklahoma Territory was only the western half; the eastern half was Indian Territory. Boundary in Short 32 is simplified.
+- Do not crop a state outline at the frame edge. Keep wide labels left of x 840 (Shorts buttons).
+- Overlapping see-through circles look like bubbles: draw clouds in a group (`push_group`) and fade the group.
+- Neon final reviews: 32 9 GO; 33 8 NO GO, then 8.3 GO; 34 7.5 NO GO twice, then 8.7 GO (longer ending, camera rides with the light, second Kerguelen angle); 35 8.5 GO. Small fixes were made after the last review of all four and were not scored again. The last word needs about 2 seconds of ring-out.
+- Dates: 24 to 27 Jan 2027. In YouTube Studio the owner wants only title, description and a thumbnail check, left as draft. He does all other settings.
