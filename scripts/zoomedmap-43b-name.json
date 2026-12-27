@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 43b Island Name Test",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "This is Niihau.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "It's one of Hawaii's main islands. This is Neeyihow. It's one of Hawaii's main islands. This is Nee ihow. It's one of Hawaii's main islands. This is Neehow. It's one of Hawaii's main islands."
+  }
+ ],
+ "note": "Name test"
+}
