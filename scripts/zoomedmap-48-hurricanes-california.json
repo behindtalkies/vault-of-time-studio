@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 48 Why Hurricanes Almost Never Hit California",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "Florida gets hit by hurricanes again and again.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "But California has a long, sunny coast too. So why do hurricanes almost never hit it?\nIt's not because the Pacific has none. In a normal year, about eight hurricanes form in this part of the ocean, off the coast of Mexico. That's about as many as in the Atlantic.\nBut first, the wind sends them the wrong way. Here, it usually pushes storms to the west. In the Atlantic, that's toward America. But in the Pacific, it's out to sea.\nAnd if one does turn north, there's a second problem. A hurricane needs warm water, about eighty degrees. But a cold current runs down the coast of California. So the storm usually loses its power before it gets there.\nStill, it has happened. In 1858, a hurricane passed right by San Diego, with winds strong enough to do damage. Then people forgot about it. Until scientists found it again in old newspapers, almost a hundred and fifty years later.\nAnd in 1939, a tropical storm came ashore near Los Angeles, and killed dozens of people.\nBut most years, nothing comes. The same cold water that makes you jump at the beach is the shield that keeps the hurricanes away."
+  }
+ ],
+ "note": "Map Short 48. Production script and sources: zoomedmap/short48-hurricanes-california-script.md"
+}
