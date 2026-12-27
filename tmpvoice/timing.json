@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 2.251,
+   "text": "Colorado looks like a perfect rectangle.",
+   "spoken": "Colorado looks like a perfect rectangle."
+  },
+  {
+   "chapter": 1,
+   "start": 3.751,
+   "end": 33.208,
+   "text": "Zoom in, and it falls apart.\n\nCongress wanted it simple. Two lines across, and two lines down.\n\nBut the Earth is round. Lines that run north slowly get closer together. So Colorado's top edge is more than twenty miles shorter than its bottom edge.\n\nThen, somebody had to mark those lines. On foot.\n\nIn the 1860s and 70s, surveyors crossed mountains, canyons and deserts, and set a marker about every mile.",
+   "spoken": "Zoom in, and it falls apart.\n\nCongress wanted it simple. Two lines across, and two lines down.\n\nBut the Earth is round. Lines that run north slowly get closer together. So Colorado's top edge is more than twenty miles shorter than its bottom edge.\n\nThen, somebody had to mark those lines. On foot.\n\nIn the 1860s and 70s, surveyors crossed mountains, canyons and deserts, and set a marker about every mile."
+  },
+  {
+   "chapter": 1,
+   "start": 33.658,
+   "end": 55.336,
+   "text": "And sometimes, they missed.\n\nHere, on the Utah side, the border drifts west by more than half a mile.\n\nAnd here, on the New Mexico side, it suddenly jumps half a mile south.\n\nNew Mexico even sued Colorado to fix the line. But in 1925, the Supreme Court said the old markers would stay, mistakes and all.",
+   "spoken": "And sometimes, they missed.\n\nHere, on the Utah side, the border drifts west by more than half a mile.\n\nAnd here, on the New Mexico side, it suddenly jumps half a mile south.\n\nNew Mexico even sued Colorado to fix the line. But in 1925, the Supreme Court said the old markers would stay, mistakes and all."
+  },
+  {
+   "chapter": 1,
+   "start": 55.786,
+   "end": 63.838,
+   "text": "So every wobble is still there today. And by one count, America's most famous rectangle has six hundred and ninety-seven sides.",
+   "spoken": "So every wobble is still there today. And by one count, America's most famous rectangle has six hundred and ninety-seven sides."
+  }
+ ]
+}
