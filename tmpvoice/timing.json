@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.482,
+   "text": "If you dig straight down through America, where do you come out?",
+   "spoken": "If you dig straight down through America, where do you come out?"
+  },
+  {
+   "chapter": 1,
+   "start": 4.982,
+   "end": 30.203,
+   "text": "Most people say China. But China can't be right. America and China are both on the top half of the world.\n\nSo let's really do it. Start in Kansas. Go down, through the center of the Earth, and out the other side. Almost eight thousand miles later... splash. You're in the Indian Ocean.\n\nTry New York. Splash. Texas. Splash. California. Splash.",
+   "spoken": "Most people say China. But China can't be right. America and China are both on the top half of the world.\n\nSo let's really do it. Start in Kansas. Go down, through the center of the Earth, and out the other side. Almost eight thousand miles later... splash. You're in the Indian Ocean.\n\nTry New York. Splash. Texas. Splash. California. Splash."
+  },
+  {
+   "chapter": 1,
+   "start": 30.653,
+   "end": 55.074,
+   "text": "In fact, flip the lower forty-eight states to the other side, and almost all of it lands in water. Almost.\n\nThere are only three spots where you'd hit land. Two of them are in Colorado. They come out on two tiny islands, Amsterdam and Saint Paul.\n\nThe third is in northern Montana. It comes out on Kerguelen, a cold, windy French island where only scientists and their crew stay.",
+   "spoken": "In fact, flip the lower forty-eight states to the other side, and almost all of it lands in water. Almost.\n\nThere are only three spots where you'd hit land. Two of them are in Colorado. They come out on two tiny islands, Amsterdam and Saint Paul.\n\nThe third is in northern Montana. It comes out on Kerguelen, a cold, windy French island where only scientists and their crew stay."
+  },
+  {
+   "chapter": 1,
+   "start": 55.524,
+   "end": 63.046,
+   "text": "Start in Hawaii, and you come out in Africa.\n\nAnd if you really want to reach China? You have to start digging in Argentina.",
+   "spoken": "Start in Hawaii, and you come out in Africa.\n\nAnd if you really want to reach China? You have to start digging in Argentina."
+  }
+ ]
+}
