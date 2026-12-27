@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 2.305,
+   "text": "This is Nee-ee-how.",
+   "spoken": "This is Nee-ee-how."
+  },
+  {
+   "chapter": 1,
+   "start": 3.805,
+   "end": 28.803,
+   "text": "It's one of Hawaii's main islands, and you can't just visit. Because one family owns the whole thing.\n\nIn 1864, the king of Hawaii sold it to them for ten thousand dollars in gold. An entire island, three times the size of Manhattan.\n\nThe family says it promised the king to take care of the people here. And in 1915, it closed the island to outsiders.",
+   "spoken": "It's one of Hawaii's main islands, and you can't just visit. Because one family owns the whole thing.\n\nIn 1864, the king of Hawaii sold it to them for ten thousand dollars in gold. An entire island, three times the size of Manhattan.\n\nThe family says it promised the king to take care of the people here. And in 1915, it closed the island to outsiders."
+  },
+  {
+   "chapter": 1,
+   "start": 29.253,
+   "end": 56.724,
+   "text": "So while the rest of Hawaii filled up with hotels, this place hardly changed. No paved roads. No hotels. No stores. And people still speak Hawaiian at home.\n\nIt was so cut off that in 1941, Japan's navy thought nobody lived here. After the attack on Pearl Harbor, one pilot crash-landed on the island. And the people gave him food. They had no idea there had been an attack.",
+   "spoken": "So while the rest of Hawaii filled up with hotels, this place hardly changed. No paved roads. No hotels. No stores. And people still speak Hawaiian at home.\n\nIt was so cut off that in 1941, Japan's navy thought nobody lived here. After the attack on Pearl Harbor, one pilot crash-landed on the island. And the people gave him food. They had no idea there had been an attack."
+  },
+  {
+   "chapter": 1,
+   "start": 57.174,
+   "end": 75.667,
+   "text": "Then that night, they heard the news on a radio. The pilot took hostages, until a husband and wife fought back, and stopped him.\n\nToday, fewer than a hundred people live here. You can pay for a helicopter trip to an empty beach. But to see the village, you still have to be invited.",
+   "spoken": "Then that night, they heard the news on a radio. The pilot took hostages, until a husband and wife fought back, and stopped him.\n\nToday, fewer than a hundred people live here. You can pay for a helicopter trip to an empty beach. But to see the village, you still have to be invited."
+  }
+ ]
+}
