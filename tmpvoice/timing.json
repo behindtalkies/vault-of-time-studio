@@ -1,0 +1,40 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 2.791,
+   "text": "America gets about twelve hundred tornadoes a year.",
+   "spoken": "America gets about twelve hundred tornadoes a year."
+  },
+  {
+   "chapter": 1,
+   "start": 4.291,
+   "end": 26.191,
+   "text": "That's more than any other country on Earth. So why here?\n\nThe usual answer is two kinds of air. Warm, wet air comes up from the Gulf. Dry air comes over the Rocky Mountains. And they meet here, in the middle of the country.\n\nThe warm air shoots up. Winds from different directions twist it. And the storm starts to spin.",
+   "spoken": "That's more than any other country on Earth. So why here?\n\nThe usual answer is two kinds of air. Warm, wet air comes up from the Gulf. Dry air comes over the Rocky Mountains. And they meet here, in the middle of the country.\n\nThe warm air shoots up. Winds from different directions twist it. And the storm starts to spin."
+  },
+  {
+   "chapter": 1,
+   "start": 26.641,
+   "end": 46.859,
+   "text": "But that answer has a problem. Look at South America. It has tall mountains in the west too. It has warm, wet air from the Amazon. And it gets huge thunderstorms. But it gets far fewer tornadoes.\n\nSo in 2024, scientists tested it on a computer. And they found the missing piece. The Gulf is flat.",
+   "spoken": "But that answer has a problem. Look at South America. It has tall mountains in the west too. It has warm, wet air from the Amazon. And it gets huge thunderstorms. But it gets far fewer tornadoes.\n\nSo in 2024, scientists tested it on a computer. And they found the missing piece. The Gulf is flat."
+  },
+  {
+   "chapter": 1,
+   "start": 47.309,
+   "end": 69.519,
+   "text": "Over smooth water, the wind near the ground stays strong. And that helps a storm make a tornado. But over the Amazon, the wind drags across trees and hills.\n\nIn the computer, they made the Gulf as rough as a forest. And America's tornado danger dropped. Then they made the Amazon as smooth as the sea. And South America's danger jumped.",
+   "spoken": "Over smooth water, the wind near the ground stays strong. And that helps a storm make a tornado. But over the Amazon, the wind drags across trees and hills.\n\nIn the computer, they made the Gulf as rough as a forest. And America's tornado danger dropped. Then they made the Amazon as smooth as the sea. And South America's danger jumped."
+  },
+  {
+   "chapter": 1,
+   "start": 69.969,
+   "end": 77.496,
+   "text": "So the next time a tornado hits Oklahoma, remember. Part of the reason is hundreds of miles away, on a flat, smooth sea.",
+   "spoken": "So the next time a tornado hits Oklahoma, remember. Part of the reason is hundreds of miles away, on a flat, smooth sea."
+  }
+ ]
+}
