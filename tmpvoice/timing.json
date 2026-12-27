@@ -1,0 +1,19 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 1.15,
+   "text": "This is Niihau.",
+   "spoken": "This is Niihau."
+  },
+  {
+   "chapter": 1,
+   "start": 2.65,
+   "end": 17.209,
+   "text": "It's one of Hawaii's main islands. This is Neeyihow. It's one of Hawaii's main islands. This is Nee ihow. It's one of Hawaii's main islands. This is Neehow. It's one of Hawaii's main islands.",
+   "spoken": "It's one of Hawaii's main islands. This is Neeyihow. It's one of Hawaii's main islands. This is Nee ihow. It's one of Hawaii's main islands. This is Neehow. It's one of Hawaii's main islands."
+  }
+ ]
+}
