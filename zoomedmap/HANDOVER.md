@@ -348,3 +348,15 @@ The first upload got about 9 feed views in 13 hours (hardly tested by YouTube). 
 - `fin.sh` now checks the length ("frames ok" or "WRONG LENGTH"). A drawing scaled to exactly 0 stops the renderer: use max(.01, ...).
 - Neon results: scripts 9, 7 (fixed), 8.5, 9. Videos: 36 9 GO, 37 8.5 GO, 38 8.5 GO, 39 8.5 GO. Fixes were made after these reviews and not scored again.
 - Dates: 28 to 31 Jan 2027.
+
+## Notes from Shorts 40 to 43 (28 Dec 2026)
+- Folder `short40_43/`. Same build order as before. End each Short about 1.6 to 1.8 seconds after the last word starts, with the camera still moving. Neon called 2.5 seconds of still picture a dead tail in 40, 41 and 42.
+- **Borders and roads of the US** come from Census TIGERweb (`tigerweb.geo.census.gov`, layers AIANNHA = tribal land, Transportation, Hydro, State_County). Open the page in Chrome, query as geojson, draw on a canvas or print the points. Good for any US border story.
+- **River water**: USGS aerial water is brown and patchy. `wat.py` paints it with a water mask drawn from the TIGERweb Hydro layer.
+- **Short 40**: `geo40.py` has the Navajo, Hopi, Jeddito and Moenkopi outlines and State Route 264. The six changes were computed from the real road and borders: miles 0, 9.5, 17.7, 81.1, 87.1, 92.5. Jeddito is the only Navajo piece used inside the Hopi land.
+- **Short 41**: old maps need old borders. In 1790 Virginia still included West Virginia (`VW` in body41). `dome()`, `manor()`, `stone()`, `ballot()` are reusable.
+- **Short 42**: `funnel()` tornado, `storm()`, `big()` cloud, `monitor()` puts a scene inside a computer screen, `meter()` danger dial. Show "fewer" as a count, not as a smaller one.
+- **Short 43**: real 3D Niihau (USGS imagery z13, terrain tiles z13), made by `prep43.py`: clouds painted out, sea drawn around the coast. `person()`, `hut()`, `palm()`, `hotel()`, `radio()`, `heli()`, `lock()` are reusable. Voice file spells the island "Nee-ee-how".
+- Never use `rm` inside a command string passed to another shell: it is refused. Render into the same file names instead.
+- Neon results: scripts 8.5, 9, 8.5 GO; 43 was 7 NO GO, rewritten, then 8.5 GO.
+- Dates: 1 to 4 Feb 2027.
