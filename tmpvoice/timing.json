@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.189,
+   "text": "The easternmost state in America isn't Maine.",
+   "spoken": "The easternmost state in America isn't Maine."
+  },
+  {
+   "chapter": 1,
+   "start": 4.689,
+   "end": 34.853,
+   "text": "It's Alaska.\n\nAnd Alaska is also the farthest west. How can one state be both?\n\nFollow its islands. They stretch for more than a thousand miles, toward Russia.\n\nNow look at the whole planet. East and west both start at zero, here in London.\n\nGo halfway around the world in either direction, and they meet at one line.\n\nOn this side, everything is west. On that side, everything is east.",
+   "spoken": "It's Alaska.\n\nAnd Alaska is also the farthest west. How can one state be both?\n\nFollow its islands. They stretch for more than a thousand miles, toward Russia.\n\nNow look at the whole planet. East and west both start at zero, here in London.\n\nGo halfway around the world in either direction, and they meet at one line.\n\nOn this side, everything is west. On that side, everything is east."
+  },
+  {
+   "chapter": 1,
+   "start": 35.303,
+   "end": 58.166,
+   "text": "And that line cuts right through Alaska's islands.\n\nSo this island is as far west as America goes. And this one is as far east as it goes. It's a volcano, and nobody lives there.\n\nIf the date changed exactly on that line, Alaska would be split between two different days.\n\nSo the date line bends around the islands, to keep the whole state together.",
+   "spoken": "And that line cuts right through Alaska's islands.\n\nSo this island is as far west as America goes. And this one is as far east as it goes. It's a volcano, and nobody lives there.\n\nIf the date changed exactly on that line, Alaska would be split between two different days.\n\nSo the date line bends around the islands, to keep the whole state together."
+  },
+  {
+   "chapter": 1,
+   "start": 58.616,
+   "end": 65.52,
+   "text": "And that's why America's farthest east and farthest west are less than seventy miles apart. And both are in Alaska.",
+   "spoken": "And that's why America's farthest east and farthest west are less than seventy miles apart. And both are in Alaska."
+  }
+ ]
+}
