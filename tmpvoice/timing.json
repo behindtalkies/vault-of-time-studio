@@ -1,0 +1,40 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.189,
+   "text": "Florida gets hit by hurricanes again and again.",
+   "spoken": "Florida gets hit by hurricanes again and again."
+  },
+  {
+   "chapter": 1,
+   "start": 4.689,
+   "end": 21.458,
+   "text": "But California has a long, sunny coast too. So why do hurricanes almost never hit it?\n\nIt's not because the Pacific has none. In a normal year, about eight hurricanes form in this part of the ocean, off the coast of Mexico. That's about as many as in the Atlantic.",
+   "spoken": "But California has a long, sunny coast too. So why do hurricanes almost never hit it?\n\nIt's not because the Pacific has none. In a normal year, about eight hurricanes form in this part of the ocean, off the coast of Mexico. That's about as many as in the Atlantic."
+  },
+  {
+   "chapter": 1,
+   "start": 21.908,
+   "end": 45.976,
+   "text": "But first, the wind sends them the wrong way. Here, it usually pushes storms to the west. In the Atlantic, that's toward America. But in the Pacific, it's out to sea.\n\nAnd if one does turn north, there's a second problem. A hurricane needs warm water, about eighty degrees. But a cold current runs down the coast of California. So the storm usually loses its power before it gets there.",
+   "spoken": "But first, the wind sends them the wrong way. Here, it usually pushes storms to the west. In the Atlantic, that's toward America. But in the Pacific, it's out to sea.\n\nAnd if one does turn north, there's a second problem. A hurricane needs warm water, about eighty degrees. But a cold current runs down the coast of California. So the storm usually loses its power before it gets there."
+  },
+  {
+   "chapter": 1,
+   "start": 46.426,
+   "end": 70.052,
+   "text": "Still, it has happened. In 1858, a hurricane passed right by San Diego, with winds strong enough to do damage. Then people forgot about it. Until scientists found it again in old newspapers, almost a hundred and fifty years later.\n\nAnd in 1939, a tropical storm came ashore near Los Angeles, and killed dozens of people.",
+   "spoken": "Still, it has happened. In 1858, a hurricane passed right by San Diego, with winds strong enough to do damage. Then people forgot about it. Until scientists found it again in old newspapers, almost a hundred and fifty years later.\n\nAnd in 1939, a tropical storm came ashore near Los Angeles, and killed dozens of people."
+  },
+  {
+   "chapter": 1,
+   "start": 70.502,
+   "end": 78.295,
+   "text": "But most years, nothing comes. The same cold water that makes you jump at the beach is the shield that keeps the hurricanes away.",
+   "spoken": "But most years, nothing comes. The same cold water that makes you jump at the beach is the shield that keeps the hurricanes away."
+  }
+ ]
+}
