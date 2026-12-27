@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 1.155,
+   "text": "Look at Oklahoma.",
+   "spoken": "Look at Oklahoma."
+  },
+  {
+   "chapter": 1,
+   "start": 2.655,
+   "end": 24.027,
+   "text": "Why does it have a handle?\n\nThis strip is a hundred and sixty-six miles long, but only thirty-four miles wide. And for forty years, it belonged to no state at all.\n\nIt started with Texas. In 1845, Texas joined America as a slave state. But an old law had drawn a line across the map. Above that line, slavery was banned.",
+   "spoken": "Why does it have a handle?\n\nThis strip is a hundred and sixty-six miles long, but only thirty-four miles wide. And for forty years, it belonged to no state at all.\n\nIt started with Texas. In 1845, Texas joined America as a slave state. But an old law had drawn a line across the map. Above that line, slavery was banned."
+  },
+  {
+   "chapter": 1,
+   "start": 24.477,
+   "end": 55.215,
+   "text": "And Texas claimed land far above it. So in 1850, Texas made a deal. It sold its northern land to the government, and kept slavery.\n\nNew Mexico stopped here. Kansas stopped here. And between them, one thin strip was left over.\n\nNo state. No courts. No legal way to own land. Settlers came anyway. People called it No Man's Land.\n\nIn 1887, they even tried to start their own territory. Congress never approved it.",
+   "spoken": "And Texas claimed land far above it. So in 1850, Texas made a deal. It sold its northern land to the government, and kept slavery.\n\nNew Mexico stopped here. Kansas stopped here. And between them, one thin strip was left over.\n\nNo state. No courts. No legal way to own land. Settlers came anyway. People called it No Man's Land.\n\nIn 1887, they even tried to start their own territory. Congress never approved it."
+  },
+  {
+   "chapter": 1,
+   "start": 55.665,
+   "end": 70.137,
+   "text": "Finally, in 1890, Congress joined the strip to Oklahoma Territory.\n\nAnd that leftover piece still holds a record. The county at the very end touches four other states. No other county in America does that.",
+   "spoken": "Finally, in 1890, Congress joined the strip to Oklahoma Territory.\n\nAnd that leftover piece still holds a record. The county at the very end touches four other states. No other county in America does that."
+  }
+ ]
+}
