@@ -359,4 +359,6 @@ The first upload got about 9 feed views in 13 hours (hardly tested by YouTube). 
 - **Short 43**: real 3D Niihau (USGS imagery z13, terrain tiles z13), made by `prep43.py`: clouds painted out, sea drawn around the coast. `person()`, `hut()`, `palm()`, `hotel()`, `radio()`, `heli()`, `lock()` are reusable. Voice file spells the island "Nee-ee-how".
 - Never use `rm` inside a command string passed to another shell: it is refused. Render into the same file names instead.
 - Neon results: scripts 8.5, 9, 8.5 GO; 43 was 7 NO GO, rewritten, then 8.5 GO.
+- Videos: 40 8.5 GO, 41 8.5 GO, 42 8.2 GO, 43 8.2 GO. All listed mistakes were fixed after these reviews (not scored again).
+- The voice says Niihau best when written "Nee ihow" (two words). One bad word can be replaced: make a tiny test script, then lay the new word over the old one in voice.wav.
 - Dates: 1 to 4 Feb 2027.
