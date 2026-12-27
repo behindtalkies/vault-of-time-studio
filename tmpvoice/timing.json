@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 1.59,
+   "text": "Look at America at night.",
+   "spoken": "Look at America at night."
+  },
+  {
+   "chapter": 1,
+   "start": 3.09,
+   "end": 25.607,
+   "text": "Halfway across, the lights go out.\n\nMost Americans live on this side of the line. So what happens here?\n\nThere's no wall. No river. No mountains. What changes is the rain.\n\nWet air from the Gulf of Mexico comes up, and bends east. Storms from the Pacific lose most of their water in the mountains. So the land in between stays dry.",
+   "spoken": "Halfway across, the lights go out.\n\nMost Americans live on this side of the line. So what happens here?\n\nThere's no wall. No river. No mountains. What changes is the rain.\n\nWet air from the Gulf of Mexico comes up, and bends east. Storms from the Pacific lose most of their water in the mountains. So the land in between stays dry."
+  },
+  {
+   "chapter": 1,
+   "start": 26.057,
+   "end": 56.845,
+   "text": "In 1878, an explorer named John Wesley Powell warned Congress. West of about here, farmers couldn't count on rain alone.\n\nBut land sellers promised that rain would follow the plow. So families rushed in.\n\nThen the droughts came. And thousands of them gave up and left.\n\nYou can still see it from space. Green on one side. Brown on the other.\n\nBut here's the strange part. The line on the map can't move. The dry land can.",
+   "spoken": "In 1878, an explorer named John Wesley Powell warned Congress. West of about here, farmers couldn't count on rain alone.\n\nBut land sellers promised that rain would follow the plow. So families rushed in.\n\nThen the droughts came. And thousands of them gave up and left.\n\nYou can still see it from space. Green on one side. Brown on the other.\n\nBut here's the strange part. The line on the map can't move. The dry land can."
+  },
+  {
+   "chapter": 1,
+   "start": 57.295,
+   "end": 62.651,
+   "text": "One study found that since about 1980, it has already moved a hundred and forty miles east.",
+   "spoken": "One study found that since about 1980, it has already moved a hundred and forty miles east."
+  }
+ ]
+}
