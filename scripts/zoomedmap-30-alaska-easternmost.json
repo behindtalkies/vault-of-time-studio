@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 30 Why Alaska Is Also the Easternmost State",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "The easternmost state in America isn't Maine.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "It's Alaska.\nAnd Alaska is also the farthest west. How can one state be both?\nFollow its islands. They stretch for more than a thousand miles, toward Russia.\nNow look at the whole planet. East and west both start at zero, here in London.\nGo halfway around the world in either direction, and they meet at one line.\nOn this side, everything is west. On that side, everything is east.\nAnd that line cuts right through Alaska's islands.\nSo this island is as far west as America goes. And this one is as far east as it goes. It's a volcano, and nobody lives there.\nIf the date changed exactly on that line, Alaska would be split between two different days.\nSo the date line bends around the islands, to keep the whole state together.\nAnd that's why America's farthest east and farthest west are less than seventy miles apart. And both are in Alaska."
+  }
+ ],
+ "note": "Map Short 30. Production script and sources: zoomedmap/short30-alaska-easternmost-script.md."
+}
