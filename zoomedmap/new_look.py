@@ -6,6 +6,7 @@ K={2:['2.4 MILES','180 FT AT MOST','6 FEET THICK','5,000 TONS','THE 1980s','#','
 6:['WYOMING','#','MILES','300+ FEET'],
 7:['49TH PARALLEL','1,200+','MILES','THE 1800s','575 FEET','NEARLY 800 FEET'],
 8:['50 SQUARE MILES','#','JURORS','1872','2005','POPULATION'],
+9:['88%','OF THE COUNTY','80%','OF NEVADA','1864','1976','2025','$#','AN ACRE','70,000 ACRES','5 MILLION+','ACRES'],
 10:['POINT NEMO','# MILES','POPULATION:','ZERO','SINCE THE 1970s','ALMOST 300','OLD SPACECRAFT'],
 11:['10 MILES APART','5 HOURS','GRAND CANYON','# MILES','1 MILE DEEP','800 FEET','1928','1929'],
 12:['1835','THE 1840s','x#','11 BILLION','POUNDS'],
@@ -25,11 +26,12 @@ K={2:['2.4 MILES','180 FT AT MOST','6 FEET THICK','5,000 TONS','THE 1980s','#','
 # text that needs new timing: {(text, old start): (new start, new end or None)}; a unit always appears together with its number
 TM={2:{('180 FT AT MOST',12.0):(12.0,14.0),('MILES SHORT',35.5):(34.42,None),('MILES AWAY',39.1):(38.34,None),('BIGGER THAN',49.25):(47.75,50.4),('PEOPLE',51.42):(50.66,None),('MILES OF ROAD',56.05):(55.0,None)},
 3:{('SQ MILES OF ICE',15.2):(14.24,None),('MILES',44.2):(43.68,None)},4:{('MILES EAST',39.9):(38.95,None)},6:{('MILES',12.0):(11.45,None),('MILES',15.58):(15.03,None)},7:{('MILES',15.6):(15.17,None)},
+9:{('1976',38.30):(37.96,39.90),('OF THE COUNTY',10.26):(9.40,None),('OF NEVADA',17.2):(16.40,None),('ACRES',57.74):(57.10,None)},
 10:{('OLD SPACECRAFT',34.54):(33.66,None)},12:{('POUNDS',49.36):(48.44,None)},13:{('MILES',12.9):(12.44,None)},15:{('PEOPLE',35.66):(35.12,None)},16:{('OF RAILROAD CARS',18.8):(17.76,None)},
 18:{},23:{('OF SNOW A YEAR',24.0):(23.12,None),('LONG',48.3):(47.18,None)},24:{('PEOPLE LIVE HERE',38.0):(37.54,None)},25:{('ELECTRIC CARS',53.8):(52.42,None)}}
 # a slow extra zoom where a shot stood still without its headline
 DR={6:[(35.04,40.29)]}
-GC={2:(30,235,110),3:(30,235,110),4:(255,190,30),6:(30,130,255),7:(255,190,30),10:(30,235,110),12:(30,130,255),16:(30,130,255),18:(30,235,110),24:(255,190,30),25:(30,235,110)}
+GC={2:(30,235,110),3:(30,235,110),4:(255,190,30),6:(30,130,255),7:(255,190,30),9:(255,45,40),10:(30,235,110),12:(30,130,255),16:(30,130,255),18:(30,235,110),24:(255,190,30),25:(30,235,110)}
 def need(n):
     r=[]
     for k in K[n]:

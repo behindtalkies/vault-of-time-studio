@@ -309,3 +309,6 @@ One Short a day at 10:30 PM IST: 02 Dec 27, 03 Dec 28, 04 Dec 29 (set by the use
 - Maps: USGS aerial 12, 3 and 1 m a pixel (4 captures of 1254x627 each). Michigan = USGS 500 m pictures with NASA Blue Marble in the lakes and outside the state.
 - Mine outline (1,500 acres) is approximate, start point is the real salt pile at 12841 Sanders St. No Kling.
 - Old look fixes: "REAL LAKE" and "NO ..." were caught by the label rules in new_look.py; fixed.
+
+## Short 09 remade in the new look (27 Dec 2026), Neon 8.5 GO
+The first upload got about 9 feed views in 13 hours (hardly tested by YouTube). Remake: `new_look.py 9` then `fix9.py`: opens on the satellite map (tight on the city, pull out, fence snaps shut, "No land left?") in place of the slow night picture, richer desert colors, new opening sounds. The owner re-uploads it later as a new video.
