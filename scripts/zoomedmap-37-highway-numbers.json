@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 37 The Secret Map Hidden in Interstate Numbers",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "America's Interstate numbers are a secret map.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "Learn the code, and any sign tells you where you are.\nEven numbers run east and west. Odd numbers run north and south.\nEven numbers start low in the south, from Ten, up to Ninety. Odd numbers start low in the west, from Five, to Ninety-five.\nSo let's test you. Where do Seventy-five and Ten cross? Seventy-five is a high number, so it's in the east. Ten is a low number, so it's in the south. That's northern Florida.\nWhat about three numbers? The last two are the parent road. If the first one is even, it usually goes around a city. If it's odd, it usually goes into the city and stops.\nBut two big numbers are missing. There's no Interstate Fifty, and no Interstate Sixty. That's because America's older highways count the other way, from the north down. So in the middle of the country, a Fifty and a Sixty were already there.\nAnd one road breaks the whole code. By the rules, Ninety-nine should be east of Ninety-five. That's in the ocean.\nBut it's here, in the middle of Pennsylvania. A congressman wanted that number, so he had it written into law."
+  }
+ ],
+ "note": "Map Short 37. Production script and sources: zoomedmap/short37-highway-numbers-script.md."
+}

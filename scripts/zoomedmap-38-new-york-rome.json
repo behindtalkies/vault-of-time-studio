@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 38 Why New York Freezes While Rome Has Palm Trees",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "New York and Rome are almost on the same line.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "Rome is even a little farther north. So why does New York freeze every winter, while Rome has palm trees?\nAnd it gets stranger. London, England is farther north than Calgary, Canada.\nMost people say it's the Gulf Stream, a warm current that crosses the ocean to Europe. It does help. But scientists found that it isn't the main reason.\nThe first reason is the wind. Up here, it mostly blows from west to east. So Europe's air comes in over the ocean, and the ocean holds on to summer heat all winter. New York's air comes in over a frozen continent.\nThe second reason is a surprise. The Rocky Mountains. They bend the wind, like a rock in a river. First the air swings south, and pulls Arctic cold down over the eastern United States. Then it swings back north, and carries warm air to Europe.\nScientists even tested it. On a computer, they took the mountains away. Eastern America got warmer. And western Europe got colder.\nSo the next time New York freezes, don't just blame the wind. Blame the mountains that bend it, more than fifteen hundred miles away."
+  }
+ ],
+ "note": "Map Short 38. Production script and sources: zoomedmap/short38-new-york-rome-script.md."
+}
