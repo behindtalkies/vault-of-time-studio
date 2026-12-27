@@ -8,7 +8,7 @@ Status: reviewed by ChatGPT 27 Dec 2026 (Gemini gave errors that day).
 3. It used to end here, in a green delta bigger than Delaware. Today, most of that delta is dry.
 4. So who took the river?
 5. Cities took some. Los Angeles, Las Vegas, Phoenix, Denver.
-6. But farms use about three times more than all the cities. And almost half of the water people take goes to one thing. Feeding cows.
+6. But farms use nearly three times as much as cities and industries combined. And almost half of all the water people use goes to growing food for cows.
 7. At the Mexican border, one last dam sends most of what's left into canals.
 8. Then, in 2014, both countries tried something. They opened the gates.
 9. For eight weeks, water ran down the dry riverbed. And the river touched the sea, for the first time in sixteen years.
