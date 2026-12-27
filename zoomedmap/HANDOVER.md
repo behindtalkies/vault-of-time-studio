@@ -371,3 +371,13 @@ The first upload got about 9 feed views in 13 hours (hardly tested by YouTube). 
 - **Short 46**: the ship at the end is the Tom Boy (sank 1880 near Marquette, both masts standing), announced December 2026.
 - **Short 47**: federal land comes from the BLM surface management map (`BLM_Natl_SMA_Cached_without_PriUnk`), read as a 36 by 24 grid of shares. Read numbers with JavaScript on the page; saving zoomed pictures to disk stopped working.
 - Dates: 5 to 8 Feb 2027. Next: 48 hurricanes and California, 49 Louisiana Purchase, 50 Appalachians and Scotland, 51 Delaware circle (scripts reviewed, voices made).
+
+## Notes from Shorts 48 to 51 (28 Dec 2026)
+- Folder `short48_51/`. Dates: 9 to 12 Feb 2027. Topics: hurricanes and California, Louisiana Purchase, Appalachians and Scotland, Delaware circle.
+- **Getting close-up maps now**: `get_maps.js` builds all pictures in the browser and saves ONE file to H:\Downloads, then stage it and run `unpack.py`. Put everything a batch needs into one file: Chrome blocks a second automatic download from the same site until the user allows it.
+- **Short 48**: `hur()` = hurricane from above (EYE[0]=0 for a tropical storm), `trk()` = storm on a track, `sst()` = sea coloured by heat.
+- **Short 49**: `LP` = Louisiana Purchase outline, `USA` = the country in 1803, `napo()`, `room()`, `soldier()`, `mosq()`, `raft()`, `sail()`.
+- **Short 50**: `world()` moves real continents (pieces N G S E A M, places in `PAN`); `sh_` fills the seas between joined pieces with land. `pk()` = mountain sign.
+- **Short 51**: `geo51.py` = exact Delaware outline from the Census and the 12 mile circle, `water.py`/`lay51.py` = river traced from the picture. `match()` evens out patchy USGS colours. Colour only the land of a state, keep its water blue.
+- ChatGPT first scores: 48 7.4, 49 8.1, 50 7.8, 51 7.8, all "GO after fixes". The main mistakes were fixed (not scored again).
+- Next dates start on 13 Feb 2027.
