@@ -381,3 +381,8 @@ The first upload got about 9 feed views in 13 hours (hardly tested by YouTube). 
 - **Short 51**: `geo51.py` = exact Delaware outline from the Census and the 12 mile circle, `water.py`/`lay51.py` = river traced from the picture. `match()` evens out patchy USGS colours. Colour only the land of a state, keep its water blue.
 - ChatGPT first scores: 48 7.4, 49 8.1, 50 7.8, 51 7.8, all "GO after fixes". The main mistakes were fixed (not scored again).
 - Next dates start on 13 Feb 2027.
+
+## The Full Arc: wide map sequence (Corsica, 28 Dec 2026)
+- Folder `fullarc_corsica/`. 1920x1080, 30 fps, 44.0 s, effects only (`snd.py`, no music or voice). `states.py` = borders of the 1760s, `prep.py` = map layers, `body.py` = scenes, `sb.sh` = check sheet, `rall.sh` = render.
+- `morph()` bends the globe into the flat map so coasts never double. Use it in every new dive.
+- Paoli's real route is drawn: ship to Livorno, overland by Vienna to Holland, ship to England.
