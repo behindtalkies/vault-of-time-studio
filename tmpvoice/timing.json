@@ -1,0 +1,40 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 2.655,
+   "text": "Fly over western Kansas, and look down.",
+   "spoken": "Fly over western Kansas, and look down."
+  },
+  {
+   "chapter": 1,
+   "start": 4.155,
+   "end": 23.491,
+   "text": "The land is covered in green circles. Thousands of them. Many are half a mile wide. So who made them?\n\nFarmers did. In the middle, there's water. And a long pipe on wheels turns around it, like the hand of a clock. It sprays the crops as it goes. So the field comes out round.",
+   "spoken": "The land is covered in green circles. Thousands of them. Many are half a mile wide. So who made them?\n\nFarmers did. In the middle, there's water. And a long pipe on wheels turns around it, like the hand of a clock. It sprays the crops as it goes. So the field comes out round."
+  },
+  {
+   "chapter": 1,
+   "start": 23.941,
+   "end": 40.394,
+   "text": "But this land is dry. So where does all that water come from? From under the ground. There's a giant layer of wet sand and gravel here, below parts of eight states. The Ogallala Aquifer. And some of that water has been down there since the last ice age.",
+   "spoken": "But this land is dry. So where does all that water come from? From under the ground. There's a giant layer of wet sand and gravel here, below parts of eight states. The Ogallala Aquifer. And some of that water has been down there since the last ice age."
+  },
+  {
+   "chapter": 1,
+   "start": 40.844,
+   "end": 61.102,
+   "text": "And here's the problem. In the south, farmers pump it out much faster than the rain can put it back. In some wells, the water has dropped more than two hundred feet since the pumping began. That's like a twenty story building.\n\nAnd when the water runs low, the circle can stop. Some farmers here already grow crops that live on rain alone.",
+   "spoken": "And here's the problem. In the south, farmers pump it out much faster than the rain can put it back. In some wells, the water has dropped more than two hundred feet since the pumping began. That's like a twenty story building.\n\nAnd when the water runs low, the circle can stop. Some farmers here already grow crops that live on rain alone."
+  },
+  {
+   "chapter": 1,
+   "start": 61.552,
+   "end": 75.004,
+   "text": "But up in Nebraska, most of the water is still there. More rain soaks in through the sand.\n\nSo these circles are a map of water you can't see. And as that water runs out, some of them are disappearing for good.",
+   "spoken": "But up in Nebraska, most of the water is still there. More rain soaks in through the sand.\n\nSo these circles are a map of water you can't see. And as that water runs out, some of them are disappearing for good."
+  }
+ ]
+}
