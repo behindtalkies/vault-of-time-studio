@@ -1,0 +1,47 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 1.288,
+   "text": "This is Los Angeles.",
+   "spoken": "This is Los Angeles."
+  },
+  {
+   "chapter": 1,
+   "start": 2.788,
+   "end": 18.53,
+   "text": "And this is San Francisco. They're about three hundred and fifty miles apart. But every year, that gets a little shorter. Why?\n\nBecause of this line. The San Andreas Fault. It's a giant crack that runs through California for about eight hundred miles.",
+   "spoken": "And this is San Francisco. They're about three hundred and fifty miles apart. But every year, that gets a little shorter. Why?\n\nBecause of this line. The San Andreas Fault. It's a giant crack that runs through California for about eight hundred miles."
+  },
+  {
+   "chapter": 1,
+   "start": 18.98,
+   "end": 31.681,
+   "text": "And the two sides are moving. Los Angeles sits on the Pacific Plate. And that plate is sliding northwest, past the rest of the country. About two inches a year. That's about as fast as your fingernails grow.",
+   "spoken": "And the two sides are moving. Los Angeles sits on the Pacific Plate. And that plate is sliding northwest, past the rest of the country. About two inches a year. That's about as fast as your fingernails grow."
+  },
+  {
+   "chapter": 1,
+   "start": 32.131,
+   "end": 47.881,
+   "text": "But most of the time, you don't feel it. In many places the rocks are stuck, sometimes for more than a hundred years. And then they jump. In 1906, a road north of San Francisco was cut in two. One half ended up about twenty feet away from the other.",
+   "spoken": "But most of the time, you don't feel it. In many places the rocks are stuck, sometimes for more than a hundred years. And then they jump. In 1906, a road north of San Francisco was cut in two. One half ended up about twenty feet away from the other."
+  },
+  {
+   "chapter": 1,
+   "start": 48.331,
+   "end": 69.032,
+   "text": "And here's proof of how far the land has moved. These rocks are part of an old volcano. And the rest of that volcano is down here, almost two hundred miles away. The fault cut it, and carried one part north.\n\nSo keep going. At this speed, in twelve to fifteen million years, Los Angeles could be right next to San Francisco.",
+   "spoken": "And here's proof of how far the land has moved. These rocks are part of an old volcano. And the rest of that volcano is down here, almost two hundred miles away. The fault cut it, and carried one part north.\n\nSo keep going. At this speed, in twelve to fifteen million years, Los Angeles could be right next to San Francisco."
+  },
+  {
+   "chapter": 1,
+   "start": 69.482,
+   "end": 78.379,
+   "text": "And no, California won't fall into the ocean. The two sides just slide past each other. And one day, these two rivals could be neighbors.",
+   "spoken": "And no, California won't fall into the ocean. The two sides just slide past each other. And one day, these two rivals could be neighbors."
+  }
+ ]
+}
