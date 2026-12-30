@@ -14,7 +14,7 @@ Farmers made them. Water comes up in the middle of the field, and a long pipe on
 
 Have you ever seen these circles from a plane?
 
-The underground views, machines and mammoth are drawings. The dots and the edge of the aquifer are simplified.
+The underground views, machines and mammoth are drawings. The dots, the red areas and the edge of the aquifer are simplified, not exact measurements.
 """+M+""" USGS The National Map.
 Sources: NASA Earth Observatory, US Geological Survey (SIR 2023-5143).""","#kansas #farming #maps","kansas crop circles, center pivot irrigation, ogallala aquifer, why are fields round, circles from plane, great plains, nebraska, water shortage, farming, map facts, us geography, the zoomed map","Strange US Map Stories","Have you ever seen these circles from a plane?","14 Feb 2027"),
 54:("Why Georgia Wants One Mile of Tennessee","""Georgia ends just before a huge river. Georgia says that is a 200 year old mistake.
