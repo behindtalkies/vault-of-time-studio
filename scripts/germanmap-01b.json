@@ -1,0 +1,16 @@
+{
+ "title": "German Map 01b Farbstoff",
+ "channel": "fullarc",
+ "series": "GERMAN MAP",
+ "voice_id": "bAFkvitDGeDMmqo9gJzO",
+ "voice_tempo": 1.0,
+ "voice_stability": 0.42,
+ "voice_style": 0.3,
+ "hook": "Achtzehnhundertsiebenundsiebzig wollte es ein Geologe genau wissen.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "Er kippte zehn Kilo Farbstoff in den Fluss. Dann hieß es warten.\nNach sechzig Stunden leuchtete plötzlich eine Quelle grün. Zwölf Kilometer weiter südlich!"
+  }
+ ]
+}
