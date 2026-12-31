@@ -11,13 +11,13 @@ r(60,"Half of This River Falls Into a Hole","devils-kettle",[
 "That's almost the same. So the water does come back, somewhere in between. Exactly where? The test couldn't say. And the things people threw in? The water in there spins so hard, it can hold them under, and break them apart. So the river comes back. Your stick might not."],
 "split not measured, say about half; the test did not find the exact way back, draw it as a dotted line only; sticks may or may not come out.")
 r(61,"There Was a Steamboat Under This Cornfield","steamboat-cornfield",[
-"There's a steamboat under this Kansas cornfield. And its cargo is still inside. So how does a ship end up under a farm, half a mile from the river?",
+"There was a steamboat under this Kansas cornfield. And its cargo was still inside. So how does a ship end up under a farm, half a mile from the river?",
 "Go back to 1856. This is the Arabia. She's going up the Missouri River, with about a hundred and thirty passengers, and two hundred tons of supplies for new towns out west. Near Kansas City, she hits a fallen tree, hidden under the water. It rips her open.",
 "In less than ten minutes, she's on the bottom. All the people get off alive. Only one mule, still tied up on board, does not.",
 "And then, the ship disappeared. But the ship didn't move. The river did. Over time, it shifted to the east. The old riverbed filled up with mud. The mud turned into land. And the land turned into a farm.",
 "In 1987, a man named David Hawley used old maps to find the river's old path. Then he walked through the corn, with a machine that chirps over buried iron. And right here, it went crazy. The ship was about forty-five feet down.",
 "But the ground was full of water. So they ran twenty big pumps. Twenty thousand gallons, every minute. And then, 1856 came out of the mud. Boots. Buttons. Fancy dishes, still packed in straw. Even jars of pickles. And the museum says they were still good to eat.",
-"The museum? They had planned to sell it all. But then they saw what they had. And they kept it together, for everyone to see."],
+"The men who found it had planned to sell it all. But then they saw what they had. So they kept it together. A whole store from 1856, that sat under a cornfield."],
 "found 1987, dug from November 1988; pilot house also showed, line cut; pickles claim given to the museum; 45 ft is the museum's number (Smithsonian says about 30).")
 r(62,"They Moved a Whole River to Build This Dam","hoover-river",[
 "Hoover Dam sits where a river used to be. But how do you build a dam in the middle of a river? First, you have to move the river.",

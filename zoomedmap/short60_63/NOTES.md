@@ -4,3 +4,8 @@
 - `tube(..., inside=1)` must use a0=pi/2, a1=1.5*pi in a cutaway, or its front half hides what is inside.
 - Lake seen from below its surface: leave out the top face, it gives dark spikes.
 - One brightness factor per rock. A random number per colour channel makes coloured rocks.
+- Scores (ChatGPT 6.3), first cut then after fixes: 60 7.8 to 8.5, 61 8.1 to 9.0, 62 8.2 to 8.9, 63 8.3 (final in the last commit message).
+- It caught real mistakes: Brule is said "Brool"; water in the wrong tunnel pair because the camera was on the other side; flow streaks must be pointed at the front; past tense for a ship already dug up; tower was placed before the worker's death (label "earlier in 2012"); a crack before the drill touched the wall.
+- Voice fix for one sentence: a tiny script json, then fixNNv.py fits the new line into the old time slot. Cut with numpy, not with -ss after -i when atempo is used. Listen again with the speech reader on the FULL mix: a whoosh can cover the end of a word.
+- fin.sh prints WRONG LENGTH when a piece crashed. Always read that line before copying files.
+- ChatGPT page: click Send by its reference from `find`, the window height changes. Two videos fit in one message with two uploads.

@@ -93,4 +93,4 @@ DAYL=dict(sun=(.35,.8,.6),sunc=(1.5,1.38,1.16),amb=(.46,.52,.60),ambg=(.20,.18,.
 def scene_(cam,t,cut=1,d=None,extra=None,lights=(),mood={},**k):
     e,a,f=cam;w=river(t,cut)
     if extra:extra(w)
-    ho=HK if cut else ();return G3.draw(['cut' if cut else 'full'],[d] if d is not None else [],e,a,fv=f,water=w,holes=ho,lights=list(lights)+([((-.3,-1.6,1.6),(1.0,1.1,1.3),6)] if cut else []),t=t,srange=42,fh=(0,0,2.5,1) if not cut else (0,0,0,0),**{**DAYL,**mood,**k})
+    ho=HK if cut else ();return G3.draw(['cut' if cut else 'full'],[d] if d is not None else [],e,a,fv=f,water=w,holes=ho,lights=list(lights)+([((-.3,-1.6,1.6),(1.0,1.1,1.3),6)] if cut else []),t=t,srange=42,fh=(0,0,2.5,1),**{**DAYL,**mood,**k})

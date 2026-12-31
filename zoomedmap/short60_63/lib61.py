@@ -96,13 +96,13 @@ def pic(cam,t,xc=0.,d=None,w=None,fw=1,sh=1,names=('trees',),mood={},lights=(),g
     return G3.draw(list(names),[d],e,a,fv=f,water=w2,t=t,srange=95,lights=lights,**{**DAYS,**mood,**k})
 
 # open river (runs left to right) for the trip and the crash
-OP=M3();OP.quad((-170,BY-.4,4),(170,BY-.4,4),(170,BY-.4,-60),(-170,BY-.4,-60),(150,120,86),4,1.6);OP.quad((-170,-70,4),(170,-70,4),(170,BY-.4,4),(-170,BY-.4,4),SOIL,1,3.)
+OP=M3();OP.quad((-170,-10.6,4),(170,-10.6,4),(170,-10.6,-60),(-170,-10.6,-60),(150,120,86),4,1.6);OP.quad((-170,-70,4),(170,-70,4),(170,-10.6,4),(-170,-10.6,4),SOIL,1,3.)
 OP.quad((-170,-4,-58),(170,-4,-58),(170,.6,-62),(-170,.6,-62),(156,134,98),4,2.);OP.box(-170,170,.5,.6,-200,-62,GRS,4,2.4);r_=np.random.default_rng(8)
 for i in range(150):x,z=-165+330*r_.random(),-66-60*r_.random()**1.5;tr3(OP,x,z,8+7*r_.random(),i,(86,132,62))
 for i in range(6):x=-100+i*42;OP.box(x-3,x+3,.6,3.4,-74,-69,(150,112,76),4,1.);OP.quad((x-3.6,3.3,-68.6),(x+3.6,3.3,-68.6),(x+3.6,5.6,-71.5),(x-3.6,5.6,-71.5),(110,84,64),4,1.)
 G3.keep('open',OP)
 def openr(cam,t,d=None,w=None,mood={},lights=(),wl=WL,**k):
-    e,a,f=cam;w2=M3();w2.quad((-170,BY-.4,3.9),(170,BY-.4,3.9),(170,wl,3.9),(-170,wl,3.9),RIV,10,.40);w2.quad((-170,wl,3.9),(170,wl,3.9),(170,wl,-60),(-170,wl,-60),(84,132,158),5,2.)
+    e,a,f=cam;w2=M3();w2.quad((-170,-10.6,3.9),(170,-10.6,3.9),(170,wl,3.9),(-170,wl,3.9),RIV,10,.40);w2.quad((-170,wl,3.9),(170,wl,3.9),(170,wl,-60),(-170,wl,-60),(84,132,158),5,2.)
     if w is not None:w2.v+=w.v
     return G3.draw(['open'],[d] if d is not None else [],e,a,fv=f,water=w2,t=t,srange=80,lights=lights,**{**DAYS,**mood,**k})
 def folk(d,x,y,n,t,z=0,dx=1.7,zs=(5.2,-5.2),q=1.0,ry=0):
@@ -119,6 +119,7 @@ def plate(m,x,y,z,r=.7,ry=0,rx=1.2):
     q=M3();q.tube((0,0,0),(0,.06,0),r*.62,r,(246,246,250),0,n=30);q.tube((0,.062,0),(0,.066,0),r*.94,r*.94,(56,96,180),0,n=30);q.tube((0,.068,0),(0,.072,0),r*.82,r*.82,(246,246,250),0,n=30)
     for k in range(8):a=k*.785;q.ball((r*.62*math.cos(a),.075,r*.62*math.sin(a)),.07,(56,96,180),0,n=6,sy=.3)
     q.ball((0,.075,0),.18,(56,96,180),0,n=10,sy=.2);m.join(q,x,y,z,ry=ry,rx=rx)
+MUDB=M3()
 def straw(m,n,x0,x1,y,z0,z1,seed=1):
     r=np.random.default_rng(seed)
     for i in range(n):x,z,a=x0+(x1-x0)*r.random(),z0+(z1-z0)*r.random(),r.random()*6.28;m.tube((x,y+.25*r.random(),z),(x+.7*math.cos(a),y+.35*r.random(),z+.7*math.sin(a)),.022,.022,tuple(int(v*(.8+.3*r.random())) for v in (224,188,96)),0,n=4)
@@ -140,3 +141,8 @@ MU.join(bootm(),-7.7,1.2,-3.4,q=.62);MU.join(bootm((90,60,44)),-6.8,1.2,-3.6,q=.
 def glass(w,x,z,wd=1.5,h=1.15,dp=.9,y=1.2):
     for a,b in(((x-wd,z+dp),(x+wd,z+dp)),((x-wd,z-dp),(x+wd,z-dp)),((x-wd,z-dp),(x-wd,z+dp)),((x+wd,z-dp),(x+wd,z+dp))):w.quad((a[0],y,a[1]),(b[0],y,b[1]),(b[0],y+h,b[1]),(a[0],y+h,a[1]),(190,220,240),10,.16)
     w.quad((x-wd,y+h,z+dp),(x+wd,y+h,z+dp),(x+wd,y+h,z-dp),(x-wd,y+h,z-dp),(200,226,244),10,.22)
+
+PITW=M3()
+for a,b in zip(np.linspace(-34,34,18),np.linspace(-34,34,18)[1:]):PITW.quad((a,-15,-24),(b,-15,-24),(b,.1,-36),(a,.1,-36),(142,108,76),4,2.);PITW.quad((a,.12,-36),(b,.12,-36),(b,.12,-40),(a,.12,-40),(168,134,94),4,2.)
+for s_ in(1,-1):PITW.quad((s_*34,.14,4),(s_*31,.14,4),(s_*31,.14,-40),(s_*34,.14,-40),(168,134,94),4,2.)
+G3.keep('pitw',PITW)

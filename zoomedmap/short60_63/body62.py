@@ -1,22 +1,24 @@
 exec(open('/home/claude/lib62.py').read())
-NV=addm('nv12',160,None,None,.95,150,None,1.,1.05);HD=addm('hd16',90,None,None,.95,3500,NV,1.,1.05);DAM=(-114.7377,36.0161)
+N0=addm('nv10',160,None,None,.95,110,None,1.,1.05);NV=addm('nv12',160,None,None,.95,700,N0,1.,1.05);HD=addm('hd16',90,None,None,.95,3500,NV,1.,1.05);DAM=(-114.7377,36.0161)
 DK=[((0,14,-6),(1.6,1.3,1.),22),((0,8,8),(1.2,1.,.8),24)]
 def river(w,t,y=.3,z0=-96,z1=72,n=60):riv(w,z0,z1,y);rflow(w,t,max(z0,-70),min(z1,46),y,n)
 def A(t):
-    d=M3();w=M3();h=22 if t<1.0 else mix(22,-5,S(t,1.0,1.75))
-    if h>-4.4:dam(d,h);house_(d) if t<1.1 else 0
-    L=mix(19,.3,S(t,1.0,1.9));riv(w,-96,-1 if L>1 else 72,L,40 if L>9.5 else 11);L>1 and riv(w,5,72,.3)
-    if t>1.6:rflow(w,t,-70,46,.3,60)
+    d=M3();w=M3();h=22 if t<.5 else mix(22,-5,S(t,.5,1.05))
+    if h>-4.4:dam(d,h);house_(d) if t<.6 else 0
+    L=mix(19,.3,S(t,.55,1.35));riv(w,-96,-1 if L>1 else 72,L,40 if L>9.5 else 11);L>1 and riv(w,5,72,.3)
+    if t>1.1:rflow(w,t,-70,46,.3,60)
     if 2.4<t<4.0:u=S(t,2.5,2.9)-S(t,3.7,3.95);dam(d,mix(-4.5,22,u)) if u>.03 else 0
     cut=None if t<4.0 else mix(30,.2,S(t,4.0,4.7))
     if t>4.3:[tunnel(d,w,s_,o,1,t,1) for s_ in(1,-1) for o in(0,1)];[flowp(w,TPS[(s_,o)],t,8,.35,.22,1.,.75) for s_ in(1,-1) for o in(0,1)]
     cam=V3(t,(0,(10,34,62),(0,8,-6),50),(1.8,(7,28,58),(0,6,-6),50),(3.9,(3,30,56),(0,6,-6),50),(4.8,(0,58,38),(0,0,0),50),(5.73,(0,54,34),(0,0,0),50));f=can(cam,t,d,w,cut=cut);c=ctx(f)
-    glow(c,'Hoover Dam',190,W/2,330,t,-.3,1.3,WH);glow(c,'A river!',240,W/2,330,t,1.45,2.35,BL);glow(c,'How?',300,W/2,330,t,2.6,3.9,YL);glow(c,'Move the river',165,W/2,330,t,4.25,5.73,BL)
+    glow(c,'Hoover Dam',190,W/2,330,t,-.3,.95,WH);glow(c,'How?',300,W/2,330,t,2.6,3.9,YL);glow(c,'Move the river',165,W/2,330,t,4.25,5.73,BL)
     return f,c
 def B(t):
+    if t<7.05:
+        w=M3();river(w,t);cam=V3(t,(5.73,(8,32,64),(0,7,-8),50),(7.05,(4,24,54),(0,6,-8),50));f=can(cam,t,None,w);c=ctx(f);year(c,'1931',420,t,5.85,7.05);return f,c
     if t<9.75:
-        cam=zc(t,(5.73,-114.70,36.05,2600,-4,0),(7.0,-114.72,36.03,5200,4,0),(8.6,-114.7377,36.012,24000,10,0),(9.75,-114.7377,36.010,30000,14,0));f=pm(cam,.1);c=ctx(f);year(c,'1931',420,t,5.85,7.1);x,y,_=cam(*DAM);glow(c,'Black Canyon',170,W/2,330,t,7.2,99,OG)
-        if t<8.7:pin(c,x,y,1.1*pop(t,6.9,.3))
+        cam=zc(t,(7.05,-114.72,36.05,3000,-2,0),(8.6,-114.7377,36.012,24000,10,0),(9.75,-114.7377,36.010,30000,14,0));f=pm(cam,.1);c=ctx(f);x,y,_=cam(*DAM);lay(c,'Map: today',72,W/2,1560,t,7.3,99,0);glow(c,'Black Canyon',170,W/2,330,t,7.2,99,OG)
+        if t<8.7:pin(c,x,y,1.1*pop(t,7.15,.3))
         lay(c,'Nevada',110,250,1000,t,8.62,99,-4);lay(c,'Arizona',110,850,1160,t,9.15,99,-4);return f,c
     w=M3();d=M3()
     if t<14.0:
@@ -42,7 +44,7 @@ def Cc(t):
     if u>.01:bld5(d,0,mix(-46,-1.5,u))
     d.join(man3(t,0,1 if t<18.2 else 0),mix(-14,-10.6,S(t,17.35,18.2)),0,6);d.join(man3(t,2,0,col=(60,96,160)),10.6,0,6,ry=3.14);truck(d,-14.5,3.5,t,ry=-.7)
     f=gscene(cam,t,d,names=('portal','pfloor'));c=ctx(f);glow(c,'56 feet',250,W/2,330,t,17.85,19.1,YL);glow(c,'5 floors!',240,W/2,330,t,19.65,20.85,WH)
-    if t<19.3:dim(c,P3(-8.5,8.2,2),P3(8.5,8.2,2),S(t,17.6,18.2),YL)
+    if t<19.3:dim(c,P3(-9.65,8.2,2.1),P3(9.65,8.2,2.1),S(t,17.6,18.2),YL)
     return f,c
 def D_(t):
     d=M3();w=M3();q=t-28.2
@@ -94,16 +96,18 @@ def E_(t):
             if .95<ph<1.5:k=(ph-.95)/.55;[w.ball((-26+i*11+2.2*math.cos(a)*k*1.5,wl+3.5*k-5*k*k,8+2.*math.sin(a)*k),.5*(1-k)+.12,(236,244,248),10,.8*(1-k),n=6) for a in np.arange(0,6.2,.7)]
         cam=V3(t,(34.05,(16,6,34),(-1,-2,0),52),(36.4,(4,4,38),(-3,-4,0),52),(38.0,(-4,6,42),(-3,-4,0),52));f=gscene(cam,t,d,w,names=('brg',));c=ctx(f);glow(c,'Rock. More rock.',150,W/2,330,t,34.5,36.4,OG);glow(c,'It rises',235,W/2,330,t,36.75,38.0,BL);return f,c
     v=S(t,38.6,39.6);L=mix(.7,1.4,S(t,38,39));riv(w,-96,-11.5,L);rflow(w,t,-70,-20,L,60);riv(w,11,72,.3);v>.6 and rflow(w,t,20,46,.3,34)
-    if v<1:riv(w,-11.5,11,.3*(1-v)-.75*v)
+    riv(w,-11.5,11,mix(.3,-.15,v),6)
     for o in(0,1):
-        P=TPS[(1,o)];tunnel(d,w,1,o,1,t,0);n=int(len(P)*v);[d.tube(a,b,.80,.80,(40,140,214),4,1.,n=9,cap=0) for a,b in zip(P[:n],P[1:n])];v>.2 and flowp(w,P[:max(3,n)],t,10,.45,.26,1.,.85);tunnel(d,w,-1,o,1.,t,0)
+        P=TPS[(1,o)];tunnel(d,w,1,o,1,t,0);gline(None,None,None) if 0 else None;n=int(len(P)*v);[d.tube(a,b,.80,.80,(40,140,214),4,1.,n=9,cap=0) for a,b in zip(P[:n],P[1:n])];v>.2 and flowp(w,P[:max(3,n)],t,12,.5,.34,1.,1.1);tunnel(d,w,-1,o,1.,t,0)
     d2=.5;[d.ball((x,.4+.9*math.sin(i),-11.4+1.3*math.cos(i*3)),.9,(lambda g:tuple(int(v_*g) for v_ in(170,122,96)))(.8+.2*math.sin(i*5)),4,n=7) for i,x in enumerate(np.arange(-4.6,5,.7))]
-    cam=V3(t,(38.0,(0,30,-46),(2,0,-8),50),(39.5,(4,36,-40),(4,0,-6),50),(40.86,(6,48,-34),(4,0,0),50));f=can(cam,t,d,w,cut=.2);c=ctx(f);glow(c,'It turns!',240,W/2,330,t,38.95,99,BL)
+    cam=V3(t,(38.0,(6,30,16),(3,0,-13),50),(39.3,(8,34,18),(4,0,-11),50),(40.86,(7,52,34),(3,0,0),50));f=can(cam,t,d,w,cut=.2);c=ctx(f);glow(c,'It turns!',240,W/2,330,t,38.95,99,BL)
+    if t<39.7:
+        for o in(0,1):gline(c,part([P3(*p) for p in TPS[(1,o)]],1),GR,10,.8*(1-S(t,39.2,39.7)))
     return f,c
 def rfl(d,w,t,L=1.4):                                            # river goes round through the right hand tunnels
     riv(w,-96,-9.6,L);rflow(w,t,-70,-22,L,40);riv(w,9.6,72,.3);rflow(w,t,20,46,.3,30)
 def F(t):
-    d=M3();w=M3();cof=S(t,41.0,42.0);u=S(t,42.3,43.7);dig=S(t,45.9,47.0);rfl(d,w,t);u<.98 and riv(w,-9,9,mix(.9,-.95,u),6)
+    d=M3();w=M3();cof=S(t,41.0,42.0);u=S(t,42.3,43.7);dig=S(t,45.9,47.0);rfl(d,w,t);u<.98 and riv(w,-9,9,mix(-.15,-.95,u),6)
     if t<43.8:
         for s_ in(1,-1):
             q=S(t,42.2,42.4)

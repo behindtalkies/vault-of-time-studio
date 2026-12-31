@@ -6,16 +6,12 @@ def full_(d,w,L,t=0,pit=1,cap=1,u=1.,water=0):                       # finished 
     return H_
 def dr(c,a,b,t,t0,col=YL):dim(c,a,b,S(t,t0,t0+.5),col)
 def A(t):
-    d=M3();w=M3();L=-1.5
-    if t<3.5:
-        H_=[];lake(w,L);u=S(t,.5,1.3);y=mix(4,-15.6,u)+.3*math.sin(t*5);x=10;d.tube((x,y,-2),(x,y+30,-2),.9,.9,(206,212,220),0,n=18);d.tube((x,y,-2),(x,y+.5,-2),1.2,1.2,(230,120,40),0,n=18)
-        if t>1.1:
-            for i in range(26):k=(t*.8+i*.137)%1;w.ball((x+1.6*math.sin(i*2.3),-15+13*k,-.6),.14+.18*((i*.37)%1),(224,244,252),10,.8*(1-k),n=6)
-        cam=V3(t,(0,(8,4,42),(8,-5,0),50),(1.5,(9,-3,34),(9,-9,0),50),(2.3,(9,-2,32),(9,-9,0),50),(3.5,(7,2,46),(7,-7,0),50));f=sec(cam,t,d,w,holes=H_);c=ctx(f);glow(c,'A pipe here?',165,W/2,330,t,-.3,1.7,YL);glow(c,'Lake still full',160,W/2,330,t,2.1,3.5,BL)
-        if t>2.2:p,q=P3(-2,L),P3(24,L);dash(c,[p,q],12,S(t,2.2,2.5),WH)
-        return f,c
-    H_=[shaft(d)];x=mix(-14,14,S(t,3.7,5.6));H_.append(tun(d,SX,x));tbmS(d,x+.6,TY,t);lake(w,L)
-    cam=V3(t,(3.5,(7,2,46),(7,-7,0),50),(4.3,(2,-12,62),(2,-15,0),50),(5.63,(5,-14,58),(5,-17,0),50));f=sec(cam,t,d,w,holes=H_);c=ctx(f);glow(c,'From underneath',150,W/2,330,t,4.4,99,YL);return f,c
+    d=M3();w=M3();L=-1.5;x=mix(3.5,16,clip(t/5.63,0,1)**1.1);H_=[shaft(d),tun(d,SX,x)];tbmS(d,x+.6,TY+0,t);lake(w,L)
+    for i in range(16):k=(t*1.6+i*.137)%1;d.ball((x+1.1+.9*k,TY+1.0*math.sin(i*2.1)*(1-.3*k)-.6*k*k,.5+.5*math.cos(i)),.07+.10*((i*.37)%1),(196,146,112),4,n=5)
+    cam=V3(t,(0,(5.5,-21,27),(5.5,-22.6,0),50),(1.7,(6,-19,30),(6,-21.4,0),50),(3.0,(4,-10,62),(3,-12.4,0),50),(4.2,(4,-11,62),(3.5,-13,0),50),(5.63,(5,-14,58),(5,-17,0),50));f=sec(cam,t,d,w,holes=H_);f=shk_(f,t,0,3.,5) if t<3 else f;c=ctx(f)
+    glow(c,'Under a lake?',175,W/2,330,t,-.3,2.0,YL);glow(c,'Lake still full',160,W/2,330,t,2.2,3.5,BL);glow(c,'From underneath',150,W/2,330,t,4.4,99,YL)
+    if t>2.3:p,q=P3(-10,L),P3(24,L);dash(c,[p,q],12,S(t,2.3,2.6)*(1-S(t,3.5,3.8)),WH) if t<3.8 else 0
+    return f,c
 def pipesc(t,L,d,w):
     lake(w,L);a=intake(d,0,-6.,L);b=intake(d,1,-8.8,L);a and suck(w,-3.4,-6.,t);b and suck(w,-1.2,-8.8,t+.3);return a,b
 def B(t):
@@ -88,26 +84,26 @@ def E_(t):
     if t<40.7:
         for i in range(4):d.join(man3(t,i,0,col=((240,130,40),(250,200,60),(60,120,200))[i%3]),TX-5.5+1.5*i,L+.5,-.9,q=1.)
     cam=V3(t,(38.18,(14,7,46),(17,4,-2),50),(40.4,(16,5,46),(18,1,-2),50),(42.4,(18,-8,46),(19,-14,-2),50),(44.2,(20,-20,34),(20,-24,-2),50),(47.4,(20,-20,38),(20,-23,-2),50));f=sec(cam,t,d,w,g='g1');c=ctx(f)
-    glow(c,'Up on the lake',160,W/2,330,t,38.3,39.7,WH);glow(c,'The target',215,W/2,330,t,39.85,40.75,YL);glow(c,'100 feet tall',180,W/2,330,t,42.1,43.6,YL)
+    glow(c,'Up on the lake',160,W/2,330,t,38.3,39.7,WH);lay(c,'earlier in 2012',80,W/2,450,t,38.35,39.7,-3);glow(c,'The target',215,W/2,330,t,39.85,40.75,YL);glow(c,'100 feet tall',180,W/2,330,t,42.1,43.6,YL)
     if 42.1<t<43.7:dr(c,P3(TX+3.1,y,-1),P3(TX+3.1,y+15.4,-1),t,42.1)
     glow(c,'Locked in',210,W/2,330,t,44.25,45.2,GR)
-    if t>45.25:k=int(mix(100,1000,S(t,45.25,46.0))/10)*10;glow(c,('%d'%k if k<1000 else '1,000+')+' trucks',160,W/2,330,t,45.25,47.4,OG)
+    if t>45.25:k=int(mix(100,1000,S(t,45.25,46.0))/10)*10;glow(c,('%d'%k if k<1000 else '1,000+')+' truckloads',128,W/2,330,t,45.25,47.4,OG)
     return f,c
 def F(t):
     d=M3();w=M3();L=-4.6
     if t<52.0:
         x=mix(-12,PIT[0]-2.0,clip((t-47.4)/4.6,0,1));H_=[shaft(d),tun(d,SX,x)];tbmS(d,x,TY,t);lake(w,L);fillc(d,1);d.box(PIT[0],PIT[1],-17.95,-17.75,-5.2,.02,(196,192,184),4,2.);tower(d,TX,BOT+.1)
-        cam=V3(t,(47.4,(6,-15,74),(6,-17,0),50),(49.4,(8,-18,60),(8,-21,0),50),(52.0,(16,-25,26),(16,-27.5,0),50));f=sec(cam,t,d,w,g='g1',holes=H_);c=ctx(f);glow(c,'Now hit it',210,W/2,330,t,47.7,48.9,YL);glow(c,'3 miles of rock',160,W/2,330,t,49.9,51.1,OG);year(c,'2014',420,t,51.3,52.0)
+        cam=V3(t,(47.4,(6,-15,74),(6,-17,0),50),(49.4,(8,-18,60),(8,-21,0),50),(52.0,(16,-25,26),(16,-27.5,0),50));f=sec(cam,t,d,w,g='g1',holes=H_);c=ctx(f);glow(c,'Now hit it',210,W/2,330,t,47.7,48.9,YL);glow(c,'3 miles of rock',160,W/2,330,t,49.6,50.85,OG);year(c,'2014',420,t,50.95,52.0)
         if t<51.2:x_,y_=P3(TX,TY,-1);q=pop(t,48.3,.25);[(c.new_path(),c.arc(x_,y_,r_*q+.01,0,7),c.set_line_width(12),rgb(c,RE,1),c.stroke()) for r_ in(40,84)]
         return f,c
-    q=t-52.8;x=mix(-5.2,1.6,S(t,52.0,53.6));m=M3();r=np.random.default_rng(2);XW=1.2                                  # tower wall, seen close
+    q=t-52.8;x=mix(-5.2,.75,S(t,51.7,52.82)) if t<52.82 else mix(.75,2.1,S(t,52.82,54.0));m=M3();r=np.random.default_rng(2);XW=1.2                                  # tower wall, seen close
     d.box(XW,XW+1.6,4.2,16,-6,1.4,(222,216,204),4,2.);d.box(XW,XW+1.6,-16,-4.2,-6,1.4,(222,216,204),4,2.);d.box(XW,XW+1.6,-4.3,4.3,-6,-4.0,(222,216,204),4,2.);d.box(XW+14,XW+15.6,-16,16,-6,1.4,(222,216,204),4,2.);d.box(XW+1.6,XW+14,-16,16,-6.6,-6,(188,182,170),4,2.);d.box(XW+1.6,XW+14,-6.4,-5.4,-6,1.4,(150,144,134),4,2.)
     if q<0:d.tube((XW,0,0),(XW+1.5,0,0),4.2,4.2,(206,198,184),4,2.,n=36)
     else:
         for i in range(60):a=r.random()*6.28;v=2+9*r.random();u_=(math.cos(a)*v*q*.7,math.sin(a)*v*q*.5+1.2*q-6*q*q);d.ball((XW+2+7*q*r.random()+4*q,max(-5.2,u_[1]+2*math.sin(a)),2*math.cos(a)-.6),.18+.5*r.random(),(206,198,184),4,n=6,sy=.8)
         for i in range(14):k=min(1,q/.9);w.ball((XW+2.5+5*k*r.random(),-3+6*r.random(),1),.8+2*k,(214,206,194),10,.5*max(0,1-q/1.2),n=8)
     cam=V3(t,(52.0,(6,2,24),(3,0,0),50),(53.4,(9,2,25),(4,0,0),50),(56.19,(8,1.4,21),(4,0,0),50));f=tcl(cam,t,d,w,x,run=t<54.2,holes=[((-260,0,x-.2,0),3.8,0),((XW+7.8,0,7.9,60),.1,1)]);f=shk_(f,t,52.8,.9,34) if q>0 else f;c=ctx(f)
-    glow(c,'BREAKTHROUGH',150,W/2,330,t,52.85,54.3,YL);glow(c,'Off by < 1 inch',160,W/2,330,t,54.8,56.19,GR);return f,c
+    glow(c,'BREAKTHROUGH',150,W/2,330,t,52.88,54.5,YL);glow(c,'Off by < 1 inch',160,W/2,330,t,54.8,56.19,GR);return f,c
 def G(t):
     d=M3();w=M3();L=float(np.ravel(K(t,(56.19,-4.6),(58.9,-4.6),(60.6,-10.6)))[0]);u=S(t,56.4,57.6);v=S(t,57.75,59.2);H_=[shaft(d),tun(d,SX,PIT[0])];lake(w,L);fillc(d,1);d.box(PIT[0],PIT[1],-17.95,-17.75,-5.2,.02,(196,192,184),4,2.);tower(d,TX,BOT+.1,cap=0)
     if v<.98:cap_(d,TX+3*v,BOT+15.5+12*v)
@@ -115,17 +111,21 @@ def G(t):
     if t>57.5:h_=mix(TY-1,L,S(t,57.5,58.8)) if t<59 else L;d.tube((SX,TY-1.1,-.2),(SX,h_,-.2),1.0,1.0,(44,140,214),4,1.2,n=16)
     if v>.25:
         yy=mix(-17.,TY-1,S(t,58.1,58.7));w.tube((TX,-17.4,-2.5),(TX,yy,-2.5),1.45,1.45,(40,140,214),10,.62,n=24)
-        for i in range(6):k=(t*.6+i/6)%1;y=mix(-18,TY,k);y>yy and d.tube((TX+.7*math.sin(i*2.),y,-.9),(TX+.7*math.sin(i*2.),y+1.,-.9),.10,.05,(236,248,255),2,1.,n=6)
+        for i in range(6):k=(t*.6+i/6)%1;y=mix(-18,TY,k);y>yy and d.tube((TX+.7*math.sin(i*2.),y,-.9),(TX+.7*math.sin(i*2.),y+1.,-.9),.02,.12,(236,248,255),2,1.,n=6)
     if v>.4:
         for i in range(26):
             k=(t*.55+i/26)%1
             if k<.3:q=k/.3;a=i*2.4;w.ball((TX+5*(1-q)*math.cos(a),-17+4*(1-q),-1),.16,(224,246,255),2,1.,n=6)
-        for i in range(14):k=(t*.35+i/14)%1;d.tube((mix(PIT[0]-1,SX+1,k),TY+.25*math.sin(i*2),.72),(mix(PIT[0]-1,SX+1,k)-1.1,TY+.25*math.sin(i*2),.72),.05,.10,(236,248,255),2,1.,n=6)
-        for i in range(7):k=(t*.45+i/7)%1;y=mix(TY,min(L,0),k);d.tube((SX+.2*math.sin(i),y,.86),(SX+.2*math.sin(i),y+1.1,.86),.05,.10,(236,248,255),2,1.,n=6)
+        for i in range(14):k=(t*.35+i/14)%1;d.tube((mix(PIT[0]-1,SX+1,k),TY+.25*math.sin(i*2),.72),(mix(PIT[0]-1,SX+1,k)-1.1,TY+.25*math.sin(i*2),.72),.12,.02,(236,248,255),2,1.,n=6)
+        for i in range(7):k=(t*.45+i/7)%1;y=mix(TY,min(L,0),k);d.tube((SX+.2*math.sin(i),y,.86),(SX+.2*math.sin(i),y+1.1,.86),.12,.02,(236,248,255),2,1.,n=6)
     intake(d,0,-6.,L);intake(d,1,-8.8,L);d.box(SX-2.6,SX+2.6,1.,4.4,-2.6,-.9,(226,218,202),0);d.box(SX-2.8,SX+2.8,4.4,4.8,-2.8,-.7,(70,140,190),0)
     if t>61.9:                                                     # little skyline of the city
         r=np.random.default_rng(7);q=S(t,61.9,62.7);[d.box(-37+1.7*i,-35.6+1.7*i,1.,1.+q*(4+10*r.random()),-9-3*(i%2),-7-3*(i%2),((226,196,150),(150,170,196),(214,150,120))[i%3],7,1.) for i in range(9)];d.tube((SX-2.6,2.2,-1.6),(-30,2.2,-6),.5,.5,(60,150,220),0,n=12)
     cam=V3(t,(56.19,(6,-15,56),(6,-17,0),50),(57.6,(14,-14,44),(14,-17,0),50),(59.0,(12,-12,50),(12,-15.5,0),50),(61.2,(4,-11,64),(3,-14,0),50),(63.2,(-6,-6,110),(-6,-11,0),50),(66.4,(-6,-6,105),(-6,-11,0),50));f=sec(cam,t,d,w,g='g1',holes=H_);c=ctx(f)
-    glow(c,'Let it fill',215,W/2,330,t,56.5,57.6,BL);glow(c,'Cap off!',235,W/2,330,t,57.75,58.65,YL);glow(c,'Lake this low?',165,W/2,330,t,59.5,60.75,RE);glow(c,'Hoover Dam: no water',115,W/2,330,t,60.95,62.4,RE);glow(c,'Vegas still drinks',145,W/2,330,t,62.75,99,GR);return f,c
+    glow(c,'Let it fill',215,W/2,330,t,56.5,57.6,BL);glow(c,'Cap off!',235,W/2,330,t,57.75,58.65,YL);glow(c,'Lake this low?',165,W/2,330,t,59.5,60.75,RE);glow(c,'Too low for the dam',130,W/2,330,t,60.95,62.4,RE)
+    if 60.6<t<62.9:
+        u=S(t,60.6,61.0)*(1-S(t,62.6,62.9))
+        if u>.03:p,q=P3(-3,-9.7),P3(17,-9.7);dash(c,part([p,q],max(.03,u)),11,1,RE);lay(c,"Hoover Dam's last outlet",64,min(620,P3(6,-9.7)[0]),p[1]+62,t,60.9,62.6,0)
+    glow(c,'Vegas still drinks',145,W/2,330,t,62.75,99,GR);return f,c
 CUT=[5.63,16.82,27.42,38.18,47.4,56.19]
 SCN=[A,B,Cc,D_,E_,F,G]

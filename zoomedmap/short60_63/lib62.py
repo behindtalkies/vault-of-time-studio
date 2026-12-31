@@ -65,7 +65,7 @@ def tunnel(m,w,s_,o,u=1.,t=0,wat=0.,col=(214,206,190),al=.42,hot=0):
 def flowp(w,P,t,n=10,v=.10,s=.16,al=.95,y=.3):                       # white streaks that run along a line
     P=np.array(P,float);k=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];L=k[-1];at=lambda q:np.array([np.interp(q,k,P[:,i]) for i in range(3)])
     for i in range(n):
-        q=((t*v+i/n)%1)*L;a,b=at(q),at(min(L,q+1.7));w.tube(a+(0,y,0),b+(0,y,0),s*.5,s,(246,252,255),2 if al>=1 else 10,al,n=6)
+        q=((t*v+i/n)%1)*L;a,b=at(q),at(min(L,q+1.7));w.tube(a+(0,y,0),b+(0,y,0),s*1.15,s*.12,(246,252,255),2 if al>=1 else 10,al,n=6)
 def rflow(w,t,z0,z1,y,n=26,x=3.8,v=6.,al=.75,seed=1):
     r=np.random.default_rng(seed);L=z1-z0
     for i in range(n):q=(r.random()*L+t*v*(.8+.4*r.random()))%L;z=z0+q;X=bend(z)+x*(2*r.random()-1);l=1.2+1.4*r.random();w.quad((X-.07,y+.03,z+l),(X+.07,y+.03,z+l),(X+.05,y+.03,z),(X-.05,y+.03,z),(240,248,252),10,al)
