@@ -1,0 +1,19 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 2.66,
+   "text": "This is northern Minnesota, near Lake Superior.",
+   "spoken": "This is northern Minnesota, near Lake Superior."
+  },
+  {
+   "chapter": 1,
+   "start": 4.16,
+   "end": 9.119,
+   "text": "The Brool River comes down through the forest. Then it hits a big rock, and splits in two.",
+   "spoken": "The Brool River comes down through the forest. Then it hits a big rock, and splits in two."
+  }
+ ]
+}
