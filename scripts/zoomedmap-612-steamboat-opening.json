@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 612 Steamboat Opening",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "There was a steamboat under this Kansas cornfield.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "And its cargo was still inside. So how does a ship end up under a farm, half a mile from the river?"
+  }
+ ],
+ "note": "Map Short 61. Production script and sources: zoomedmap/short61-steamboat-cornfield-script.md"
+}
