@@ -1,0 +1,19 @@
+{
+ "tempo": 1.0,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.666,
+   "text": "Achtzehnhundertsiebenundsiebzig wollte es ein Geologe genau wissen.",
+   "spoken": "Achtzehnhundertsiebenundsiebzig wollte es ein Geologe genau wissen. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 5.166,
+   "end": 15.979,
+   "text": "Er kippte zehn Kilo Farbstoff in den Fluss. Dann hieß es warten.\n\nNach sechzig Stunden leuchtete plötzlich eine Quelle grün. Zwölf Kilometer weiter südlich!",
+   "spoken": "Er kippte zehn Kilo Farbstoff in den Fluss. Dann hieß es warten.\n\nNach sechzig Stunden leuchtete plötzlich eine Quelle grün. Zwölf Kilometer weiter südlich! |0.42|0.3|1"
+  }
+ ]
+}
