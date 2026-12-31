@@ -78,3 +78,31 @@ Fact notes
 - Nebraska: only true if Canada, Mexico and Hudson Bay count. Inside the lower 48 alone, IA, MN, ND, SD and WI also need three.
 - I-90: last stoplight on I-90, removed 12 Sep 1991, Wallace, Idaho. Do not say last on every interstate.
 - Brooklyn: the chambers were filled with concrete. Not open rooms today.
+
+# Version 4 (31 Dec 2026, owner: "pick topic from somewhere else that should go viral"). USE THIS ONE.
+We do not invent topics any more. A topic must start from a video that already went viral somewhere else.
+1. Read the /shorts page of big channels OUTSIDE maps (Primal Space, Cleo Abram, RealLifeLore, Johnny Harris, MrBallen, Thoughty2, Veritasium, Zack D, Joe Scott, NotWhatYouThink, Let's Cut It Open, Expodoc). Take videos with 3 times or more that channel's middle view count.
+2. Search the same story on YouTube, "this month" and "this year". Good sign: two or more different channels won with it, one of them in the last 30 days.
+3. Find the American case of that story that nobody has made. Copy the kind of story, never the video.
+4. Both scorers get the real numbers. Points: stop the scroll 25, comments 20, viral proof 25, room 15, map and cutaway pictures 15. Make at 80 or more average.
+What wins outside maps: people in danger, a hidden thing under your feet, a crime or mystery, a rescue. Our Shorts 1 to 55 were nearly all "place facts" with no person in them.
+
+| Topic | Proof on YouTube, 31 Dec 2026 | ChatGPT | Gemini | Average |
+|---|---|---|---|---|
+| LA bank vault tunnel, 1986 | Brazil bank tunnel 8.5M in 6 days, 546K in 2 days; no Short found on LA | 94 | 90 | 92 |
+| Nine miners, Pennsylvania 2002 | Chile miners 1.3M, 1.2M, 149K in 2 days; this case 96K, 48K in 1 day | 88 | 78 | 83 |
+| City under Missouri | 12M, 15M (9 to 10 months), almost no new copies | 83 | 83 | 83 |
+| Missing man seen on Google Earth | 925K in 11 days, 1.9M | 85 | 77 | 81 |
+| Under New York City | 17M, 13M, 8.8M, 1.6M in 13 days; many copies | 79 | 75 | 77 |
+| Cruise ship survivor | 507K in 2 days, 271K | 73 | 71 | 72 |
+| River puzzle | none direct | 72 | 70 | 71 |
+| Brooklyn boxes | none direct | 68 | 69 | 68.5 |
+| Liberty torch | 499K in 3 weeks | 66 | 61 | 63.5 |
+| 48 states | none direct | 71 | 47 | 59 |
+| Lost H-bomb | copies near 2K | 64 | 54 | 59 |
+| Loneliest house | 4M, 371K; many copies | 56 | 62 | 59 |
+| Bomber 44 hours | 5.3M on one big channel | 58 | 58 | 58 |
+| Last red light | none | 60 | 45 | 52.5 |
+| D.B. Cooper | 6.2M, copies near 1K | 49 | 47 | 48 |
+
+Care: LA bank = history only, no how-to. Google Earth man = car seen in pictures from 2007, not all 22 years; no name, no address, no remains. Missouri = Springfield and Kansas City are two different places; no "1.4 billion pounds" claim. River, Brooklyn, 48 states and red light scripts are kept in reserve.
