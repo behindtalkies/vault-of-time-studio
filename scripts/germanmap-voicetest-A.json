@@ -1,0 +1,16 @@
+{
+ "title": "German Map voice test A",
+ "channel": "fullarc",
+ "series": "GERMAN MAP",
+ "voice_id": "bAFkvitDGeDMmqo9gJzO",
+ "voice_tempo": 1.0,
+ "voice_stability": 0.45,
+ "voice_style": 0.25,
+ "hook": "Hier verschwindet die Donau. Der ganze Fluss, einfach weg.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "Das passiert in Baden-Württemberg, bei Immendingen. Nach sechzig Stunden leuchtete plötzlich eine Quelle grün. Zwölf Kilometer weiter südlich! Das ist der Aachtopf."
+  }
+ ]
+}

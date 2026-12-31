@@ -17,7 +17,7 @@ ch, script, work = sys.argv[1:4]
 CH = channels.CHANNELS[ch]
 os.makedirs(f"{work}/a", exist_ok=True)
 a = json.load(open(script, encoding="utf-8"))
-vid = os.environ.get(CH["voice_env"]) or CH["voice_default"]
+vid = a.get("voice_id") or os.environ.get(CH["voice_env"]) or CH["voice_default"]  # a script may bring its own narrator
 secs = [("Opening", a["hook"])] + [(c["title"], c["text"]) for c in a["chapters"]]
 units = []  # (chapter, text)
 for si, (_, t) in enumerate(secs):
