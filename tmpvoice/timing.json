@@ -1,0 +1,19 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.194,
+   "text": "There was a steamboat under this Kansas cornfield.",
+   "spoken": "There was a steamboat under this Kansas cornfield."
+  },
+  {
+   "chapter": 1,
+   "start": 4.694,
+   "end": 11.064,
+   "text": "And its cargo was still inside. So how does a ship end up under a farm, half a mile from the river?",
+   "spoken": "And its cargo was still inside. So how does a ship end up under a farm, half a mile from the river?"
+  }
+ ]
+}
