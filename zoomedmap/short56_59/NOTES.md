@@ -7,3 +7,4 @@
 - True-story rule: no name, no place, drawings only; say "remains were found" so nobody thinks he was found alive.
 - Final scores after fixes (ChatGPT 6.3): 56 8.7, 57 8.6, 58 8.7, 59 8.6. Late fact fixes: Matisse was a sketch, not flowers; two banks in one weekend is a question; downtown means the business district.
 - `fin.sh` no longer uses -shortest (it cut 2 to 4 last frames).
+- 1 Jan 2027: 52 to 59 filled in Studio as drafts (title, description, thumbnail, playlist, tags, AI use Yes). Thumbnail words must stay out of the bottom quarter (56 was fixed).
