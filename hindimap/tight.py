@@ -9,7 +9,7 @@ if p<len(a)/SR-.2:seg.append((p,len(a)/SR))
 seg=[q for q in seg if q[1]-q[0]>.08]
 L=json.load(open('lines.json'));ph=[]
 for i,l in enumerate(L):
-    for w in re.findall(r'[^,।?!]+[,।?!]',l):ph.append((i,w.strip()))
+    for w in re.findall(r'[^,।?!]+[,।?!]',l.replace('.','।')):ph.append((i,w.strip()))
 # match phrases to segments: each segment holds 1..n phrases (or a phrase spans up to 2 segments), monotone DP on length
 C=[len(x[1]) for x in ph];rate=sum(b-a_ for a_,b in seg)/sum(C);n,m=len(ph),len(seg);INF=1e9;D=np.full((n+1,m+1),INF);D[0,0]=0;B={}
 for i in range(n+1):

@@ -13,3 +13,8 @@ h02.py scenes, h02_sound.py, h02_thumb.py, land3d.py (3D land, needs terrw.c bui
 ## Short 03 Rameswaram (Gemini 8.3 GO, notes fixed) and Short 04 India island (Gemini 8.8 GO, notes fixed)
 searoad.py = drone road between two seas; island.py = old Earth with a movable India; voice.sh = one-step voice; patch.sh = redo only some frames.
 Topic choice by YouTube view counts (31 Dec 2026): Dhanushkodi 68M, India island 35M, longest train 13M, Lonar 12M, Kutch 10M; Alang only 35K (dropped).
+
+## Short 05 Lonar (Gemini 7.5 GO), 06 Longest train (7.5, viral 8, GO), 07 Rann of Kutch (7.5 GO); notes fixed after each review
+h05.py = 3D crater, meteor, boom(), drawn Moon. h06.py = train that bends along a real railway line (h06_route.py makes s7route.json), side-view train through four landscapes. h07.py = flood by land height, standing-on-salt ground() with reflections, Dholavira as 3D blocks.
+Script lines: end sentences with the danda sign; tight.py now also accepts a full stop. Listen for garbled words: "waqt" broke once.
+Indic.Studios (31 Dec 2026): 4.94K subs, "Varanasi Ghats in One Shot" 2.3M views in 3 days, Hawa Mahal 1.1M. Format: one continuous 3D journey, place name tags, time limit in the title, Hindi voice.
