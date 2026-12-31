@@ -1,0 +1,47 @@
+{
+ "tempo": 1.0,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 5.381,
+   "text": "Diese Stadt steht in einem Krater. Und über tausend Jahre lang hat das keiner gemerkt.",
+   "spoken": "Diese Stadt steht in einem Krater. Und über tausend Jahre lang hat das keiner gemerkt. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 6.881,
+   "end": 27.127,
+   "text": "Das ist Nördlingen in Bayern. Siehst du die runde Stadtmauer? Das ist noch nicht der Krater. Wir müssen weiter raus. Noch weiter. Da! Dieser Ring ist fünfundzwanzig Kilometer breit.\n\nLange war für die Forscher klar: Das muss ein alter Vulkan sein.",
+   "spoken": "Das ist Nördlingen in Bayern. Siehst du die runde Stadtmauer? Das ist noch nicht der Krater. Wir müssen weiter raus. Noch weiter. Da! Dieser Ring ist fünfundzwanzig Kilometer breit.\n\nLange war für die Forscher klar: Das muss ein alter Vulkan sein. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 27.577,
+   "end": 39.74,
+   "text": "Dann schauen sich neunzehnhundertsechzig zwei Geologen aus Amerika die Steine genauer an. Und sie finden ein Mineral, das nur unter gewaltigem Druck entsteht. So einen Druck schafft kein Vulkan.",
+   "spoken": "Dann schauen sich neunzehnhundertsechzig zwei Geologen aus Amerika die Steine genauer an. Und sie finden ein Mineral, das nur unter gewaltigem Druck entsteht. So einen Druck schafft kein Vulkan. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 40.19,
+   "end": 59.598,
+   "text": "Das schafft nur ein Einschlag. Vor fünfzehn Millionen Jahren rast hier ein Asteroid in die Erde, mit siebzigtausend Kilometern pro Stunde. Er ist über einen Kilometer groß. Da passt die ganze Altstadt rein. Und nach ein paar Minuten ist alles vorbei.",
+   "spoken": "Das schafft nur ein Einschlag. Vor fünfzehn Millionen Jahren rast hier ein Asteroid in die Erde, mit siebzigtausend Kilometern pro Stunde. Er ist über einen Kilometer groß. Da passt die ganze Altstadt rein. Und nach ein paar Minuten ist alles vorbei. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 60.048,
+   "end": 80.567,
+   "text": "Jetzt kommt das Beste. Die Nördlinger haben aus genau diesen Trümmern ihre Kirche gebaut, ohne es zu wissen. In den Steinen stecken sogar Diamanten! Sie sind aber so winzig, dass du sie mit bloßem Auge nicht siehst.\n\nNeunzehnhundertsiebzig schickt die NASA dann ihre Astronauten her. Sie üben hier für den Mond.",
+   "spoken": "Jetzt kommt das Beste. Die Nördlinger haben aus genau diesen Trümmern ihre Kirche gebaut, ohne es zu wissen. In den Steinen stecken sogar Diamanten! Sie sind aber so winzig, dass du sie mit bloßem Auge nicht siehst.\n\nNeunzehnhundertsiebzig schickt die NASA dann ihre Astronauten her. Sie üben hier für den Mond. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 81.017,
+   "end": 89.047,
+   "text": "Und wenn du heute auf den Kirchturm steigst, stehst du auf den Trümmern von damals. Und rundherum siehst du den Kraterrand.",
+   "spoken": "Und wenn du heute auf den Kirchturm steigst, stehst du auf den Trümmern von damals. Und rundherum siehst du den Kraterrand. |0.42|0.3|1"
+  }
+ ]
+}
