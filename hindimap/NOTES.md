@@ -29,3 +29,12 @@ station.py + h11.py = platform, movable coaches, crowds of 300 people. h11 keeps
 Review lesson: flat drawings mixed into 3D cost the most points. Make trucks, machines and cutaways in real 3D from the start.
 Facts: top width 25.5 m is from the THDC/IIT Roorkee lecture (Wikipedia says 20 m). "General coaches in the middle can derail a train" has no named source, left out.
 Source reels: how dams are built (2M likes), general coach (220K likes).
+
+## Batch 3 (1 Jan 2027): Short 12 Delhi smoke, 13 Bullet train under the sea, 14 Cloudburst, 15 Narmada
+New engine g3.c + g3d.py: real 3D scenes in metres (boxes, tubes, balls, lofts, town(), traffic(), train, flamingos, tree) with sun shadows, window and road patterns, water, and a smoke layer below a height. Build: gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC g3.c -o engine/g3.so -lm.
+Maps for all four came in one download (b3_meta.json; get_maps.js run on maps.eox.at, tiles.maps.eox.at redirects there). flow14.py = real water paths from a height map.
+render.py now resumes: finished pieces are kept in OUT.parts, delete that folder after changing a scene. queue.sh renders one film after another and survives a restart.
+voice.sh: always filter runs by branch (another chat's German voice was fetched by mistake once). vtail.sh stops with WRONG VOICE if the text does not match.
+Clouds: noise balls (SPR), surf() already multiplies by alpha, never do it twice.
+Topic demand (YouTube, 1 Jan 2027): cloudburst 80M, Narmada backwards 13M, Aravalli + Delhi smog 13M, Kashmir to Kanyakumari 11M, bullet train under sea 5.8M, Zojila 1.2M, India coastline low. Left out: Medog dam and Aravalli court case (border, politics).
+Next: 16 Kashmir to Kanyakumari in 60 seconds, 17 Zojila tunnel (13.153 km, breakthrough 9 June 2026, about 70 percent done in Nov 2026).

@@ -12,9 +12,9 @@ print([len(x) for x in j]);json.dump(d,open(f'/home/claude/vault-of-time-studio/
 P
 cd $G; git add scripts/$N.json; git commit -qm "$T: script"; git push -q origin hindi-map/short01
 gh api -X POST repos/$R/actions/workflows/voice-only.yml/dispatches -f ref=hindi-map/short01 -f 'inputs[channel]=dimeline' -f "inputs[script]=scripts/$N.json"; sleep 10
-ID=$(gh run list -R $R -w voice-only.yml -L1 --json databaseId -q '.[0].databaseId'); for i in $(seq 40); do S=$(gh run view $ID -R $R --json status,conclusion -q '.status+" "+.conclusion'); [[ $S == completed* ]] && break; sleep 6; done; echo voice $ID $S; [[ $S == *success ]]
+ID=$(gh run list -R $R -w voice-only.yml -b hindi-map/short01 -L1 --json databaseId -q '.[0].databaseId'); for i in $(seq 40); do S=$(gh run view $ID -R $R --json status,conclusion -q '.status+" "+.conclusion'); [[ $S == completed* ]] && break; sleep 6; done; echo voice $ID $S; [[ $S == *success ]]
 gh api -X POST repos/$R/actions/workflows/voice-fetch.yml/dispatches -f ref=main -f 'inputs[channel]=dimeline' -f "inputs[name]=VOICE READY - $T"; sleep 10
-ID=$(gh run list -R $R -w voice-fetch.yml -L1 --json databaseId -q '.[0].databaseId'); for i in $(seq 40); do S=$(gh run view $ID -R $R --json status,conclusion -q '.status+" "+.conclusion'); [[ $S == completed* ]] && break; sleep 6; done; echo fetch $ID $S
+ID=$(gh run list -R $R -w voice-fetch.yml -b main -L1 --json databaseId -q '.[0].databaseId'); for i in $(seq 40); do S=$(gh run view $ID -R $R --json status,conclusion -q '.status+" "+.conclusion'); [[ $S == completed* ]] && break; sleep 6; done; echo fetch $ID $S
 git fetch -q origin tmp/voice-$ID; cd $W; for f in audio.mp3 timing.json; do git -C $G show FETCH_HEAD:tmpvoice/$f > $f; done
 cp /home/claude/w/s1/tight.py .; python3 tight.py | tail -1; ffmpeg -nostdin -y -v error -i tight.wav -af "atempo=1.06,loudnorm=I=-16:TP=-1.5:LRA=11" -ar 48000 -ac 1 voice.wav; cp voice.wav /home/claude/w/kit/data/$O; ffprobe -v error -show_entries format=duration -of csv=p=0 voice.wav
 python3 -c "
