@@ -1,0 +1,19 @@
+{
+ "tempo": 1.0,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.804,
+   "text": "Hier verschwindet die Donau. Der ganze Fluss, einfach weg.",
+   "spoken": "Hier verschwindet die Donau. Der ganze Fluss, einfach weg. |0.45|0.25|1"
+  },
+  {
+   "chapter": 1,
+   "start": 5.304,
+   "end": 15.561,
+   "text": "Das passiert in Baden-Württemberg, bei Immendingen. Nach sechzig Stunden leuchtete plötzlich eine Quelle grün. Zwölf Kilometer weiter südlich! Das ist der Aachtopf.",
+   "spoken": "Das passiert in Baden-Württemberg, bei Immendingen. Nach sechzig Stunden leuchtete plötzlich eine Quelle grün. Zwölf Kilometer weiter südlich! Das ist der Aachtopf. |0.45|0.25|1"
+  }
+ ]
+}
