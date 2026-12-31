@@ -8,7 +8,7 @@ Status: reviewed by ChatGPT 6.3 with web fact check, its fixes made, 31 Dec 2026
 3. The digging took weeks. Enough dirt to fill fifteen hundred wheelbarrows. All of it right under the street. And above them was the vault floor. Eighteen inches of concrete. They got through that, too.
 4. Inside, they took a hundred and seventy-two thousand dollars in cash. And they emptied thirty-six safe deposit boxes. One of them even held a Matisse. Then they disappeared, back into the dark.
 5. A year later, it happened again. Another LA bank. Another tunnel. But this time, something went wrong. They were interrupted, and they ran, with less than a hundred thousand dollars. They left stacks of cash behind. They even left their ATVs in the drain.
-6. Then police found one more tunnel. A third one. It was heading for another bank, in Beverly Hills. And it stopped just short of the vault. They were planning two banks in one weekend.
+6. Then police found one more tunnel. A third one. It was heading for another bank, in Beverly Hills. And it stopped just short of the vault. Were they planning two banks in one weekend?
 7. Police found all three tunnels. They never found the gang. And in 1992, the time to charge them ran out. So whoever they are, they got away with it.
 
 ## 2. Facts and sources
