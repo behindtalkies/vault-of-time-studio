@@ -1,0 +1,40 @@
+{
+ "tempo": 1.0,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.85,
+   "text": "Dieser Autobahntunnel ist hierher geschwommen. Kein Witz.",
+   "spoken": "Dieser Autobahntunnel ist hierher geschwommen. Kein Witz. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 5.35,
+   "end": 17.049,
+   "text": "Das ist der Elbtunnel in Hamburg. Oben fahren die Containerschiffe, unten rollen jeden Tag rund hundertzwanzigtausend Autos und Laster durch.\n\nAber wie kriegt man eine Autobahn unter so einen Fluss?",
+   "spoken": "Das ist der Elbtunnel in Hamburg. Oben fahren die Containerschiffe, unten rollen jeden Tag rund hundertzwanzigtausend Autos und Laster durch.\n\nAber wie kriegt man eine Autobahn unter so einen Fluss? |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 17.499,
+   "end": 45.732,
+   "text": "Unter der Elbe wurde damals gar nicht gebohrt. Arbeiter bauen an Land acht riesige Kästen aus Beton, in einem trockenen Becken. Jeder ist hundertzweiunddreißig Meter lang und wiegt sechsundvierzigtausend Tonnen. So viel wie vier Eiffeltürme!\n\nDann lassen sie Wasser ins Becken. Und die Kästen schwimmen. Innen ist nämlich nur Luft, und vorne und hinten sind sie dicht.",
+   "spoken": "Unter der Elbe wurde damals gar nicht gebohrt. Arbeiter bauen an Land acht riesige Kästen aus Beton, in einem trockenen Becken. Jeder ist hundertzweiunddreißig Meter lang und wiegt sechsundvierzigtausend Tonnen. So viel wie vier Eiffeltürme!\n\nDann lassen sie Wasser ins Becken. Und die Kästen schwimmen. Innen ist nämlich nur Luft, und vorne und hinten sind sie dicht. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 46.182,
+   "end": 63.496,
+   "text": "Schlepper ziehen sie raus auf die Elbe. Unten im Flussbett wartet schon ein tiefer Graben. Dort sinken sie langsam rein, einer nach dem anderen, bis der Tunnel quer unter der Elbe liegt. Im Januar neunzehnhundertfünfundsiebzig fahren die ersten Autos durch.",
+   "spoken": "Schlepper ziehen sie raus auf die Elbe. Unten im Flussbett wartet schon ein tiefer Graben. Dort sinken sie langsam rein, einer nach dem anderen, bis der Tunnel quer unter der Elbe liegt. Im Januar neunzehnhundertfünfundsiebzig fahren die ersten Autos durch. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 63.946,
+   "end": 88.556,
+   "text": "Aber bald reichen drei Röhren nicht mehr. Für die vierte kommt dann doch eine Bohrmaschine, vierzehn Meter hoch. Ihr Name: Trude. An der flachsten Stelle sind über der Röhre nur sieben Meter Boden. Und darüber die Elbe.\n\nWenn du also das nächste Mal im Elbtunnel im Stau stehst, denk dran: Du sitzt in einem Kasten, der mal geschwommen ist.",
+   "spoken": "Aber bald reichen drei Röhren nicht mehr. Für die vierte kommt dann doch eine Bohrmaschine, vierzehn Meter hoch. Ihr Name: Trude. An der flachsten Stelle sind über der Röhre nur sieben Meter Boden. Und darüber die Elbe.\n\nWenn du also das nächste Mal im Elbtunnel im Stau stehst, denk dran: Du sitzt in einem Kasten, der mal geschwommen ist. |0.42|0.3|1"
+  }
+ ]
+}
