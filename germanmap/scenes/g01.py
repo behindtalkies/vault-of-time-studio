@@ -1,4 +1,4 @@
-import size;size.tall(65.8)
+import size;size.tall(65.4)
 from gx import *
 T=lambda s,n=0,e=0:at(1,s,n,e)
 SOIL=(188,170,136);GRASS=(116,152,74);STONE=(206,198,180);DYE=(60,235,90);BLUE=(26,112,190)
@@ -72,7 +72,7 @@ _l=G_['donau_l'];_li=min(range(len(_l)),key=lambda i:abs(_l[i][0]-8.73));_wi=min
 RH=[list(AT),[8.9,47.79],[8.935,47.735],[9.0,47.70],[9.05,47.67]]+G_['rhein_l'][3:]
 def seepmap(c,cam,t,col=DYE,u=1.,w=13):
     Q=part(PP(cam,UG),u);dash(c,Q,w,1.,col,(24,20))
-t1=T('Das passiert');t2=T('Aber wo');t3=T('Unter dem');t4=T('wollte es')-1.75;t5=T('Nach sechzig');t6=T('Das ist der');t7=T('Und jetzt kommt');t8=T('Der Rhein klaut');t9=T('Und die Donau');t10=T('An solchen Tagen');END=T('Wien',0,1) if 0 else T('Wien an',0,1)
+t1=T('Das passiert');t2=T('Aber wo');t3=T('Unter dem');t4=T('wollte es')-1.45;t5=T('Nach sechzig');t6=T('Das ist der');t7=T('Und jetzt kommt');t8=T('Der Rhein klaut');t9=T('Und die Donau');t10=T('An solchen Tagen');END=T('Wien',0,1) if 0 else T('Wien an',0,1)
 def A(t):                                                # hook
     f=river(t,cam3(t,(-.6,(-19,8.5,25),(-1.5,-3.2,-4),56),(1.6,(-11,6.4,22),(1.5,-3.4,-4),55),(t1+.1,(4,4.4,19),(6,-3.2,-5),54)));c=ctx(f);glow(c,'Wo ist die Donau?',150,W/2,262,t,-.3,2.0,YL);glow(c,'Einfach weg!',185,W/2,250,t,T('einfach weg')-.05,t1,RE);return f,c
 def B2(t):                                               # the dry bed
