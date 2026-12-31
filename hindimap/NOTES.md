@@ -1,0 +1,8 @@
+# Hindi map Shorts (Dimeline)
+Kit: skill hindi-map-shorts. Copy the h0N files into kit/scenes. No media in this repo.
+- Short 01 First Sunrise (31 Dec 2026): Gemini Neon 8.5, then 9 GO after fixes. ChatGPT script 8 before fixes.
+- Border check, 31 Dec 2026: india.json laid on Survey of India 1:25 million outline map (25m_india_N.pdf). Median gap 1.5 km, 99 percent within 14 km, print line is about 7 km wide. J&K, Ladakh, Arunachal and the islands agree.
+- Voice: voice_name "Rudra - Intense Documentary Narrator" in the script JSON (id vIdhHAZdn1bGjKe1dFw8). tight.py shortens the pauses and gives line times. Speed 1.06.
+- h01.py has the real sun: sun(day, IST hour), lit() for the flat map, Ball for the tilted Earth, tl_ for the sunrise line.
+- part.sh re-renders only from a chosen frame.
+- Next topics: 02 Shimla one ridge two seas, 03 Alang and its 10 m tide, 04 straight south from Kanyakumari, 05 dig down from Rajasthan (Easter Island).
