@@ -80,7 +80,7 @@ def Cc(t):
     if 31.3<t<35.2:
         y=mix(46,.4,S(t,31.4,32.7))+60*S(t,34.2,35.2);gs.box(-106,106,y,y+2.5,-262,10,(214,196,160),10,.40*(1-S(t,34.4,35.2)))
     e,a,fv=cam;f=G3.draw([],[d],e,a,fv=fv,glass=gs,srange=165,sat=(0,0,-110),t=t,**G0);c=ctx(f)
-    glow(c,'Nobody planned it',150,W/2,330,t,23.0,24.6,WH);glow(c,'Stone',280,W/2,330,t,25.3,26.4,YL);lay(c,'Limestone mine',116,W/2,330,t,27.2,28.5,-3);glow(c,'Pillars',250,W/2,330,t,32.3,33.5,YL);glow(c,'hold the roof',170,W/2,330,t,33.5,34.9,WH);glow(c,'Streets!',260,W/2,330,t,36.95,38.0,YL);glow(c,'Same size',210,W/2,310,t,39.2,41.6,BL);lay(c,'as all of downtown',104,W/2,450,t,39.7,41.6,-3);return f,c
+    glow(c,'Nobody planned it',150,W/2,330,t,23.0,24.6,WH);glow(c,'Stone',280,W/2,330,t,25.3,26.4,YL);lay(c,'Limestone mine',116,W/2,330,t,27.2,28.5,-3);glow(c,'Pillars',250,W/2,330,t,32.3,33.5,YL);glow(c,'hold the roof',170,W/2,330,t,33.5,34.9,WH);glow(c,'Streets!',260,W/2,330,t,36.95,38.0,YL);glow(c,'It all fits',220,W/2,310,t,39.2,41.6,BL);lay(c,'the business district',104,W/2,450,t,39.7,41.6,-3);return f,c
 def thermo(c,x,y,u,s_,col,q=1.):
     if q<=.02:return
     c.save();c.translate(x,y);c.scale(q,q)

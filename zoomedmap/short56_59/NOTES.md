@@ -5,3 +5,5 @@
 - First scores from ChatGPT: 56 7.6, 57 8.1, 58 7.8, 59 7.6. What it asked for every time: show the best 3D picture in the first frame, state the stakes there, fewer whistles, labels clear of busy ground, whole subject inside the frame, and no science lesson in the middle of a story.
 - Late script change without a new full voice: make only the new lines, join them in a silence, and map new time to old scene time with a small list of pairs (`an59.json`, `TT_` in body59.py, `M_` in snd59.py). `frame(t)` in r59.py must start with `t=TT_(t)` (add after mkr.py).
 - True-story rule: no name, no place, drawings only; say "remains were found" so nobody thinks he was found alive.
+- Final scores after fixes (ChatGPT 6.3): 56 8.7, 57 8.6, 58 8.7, 59 8.6. Late fact fixes: Matisse was a sketch, not flowers; two banks in one weekend is a question; downtown means the business district.
+- `fin.sh` no longer uses -shortest (it cut 2 to 4 last frames).
