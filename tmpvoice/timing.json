@@ -1,0 +1,33 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.984,
+   "text": "Can you drive through all forty-eight states, and never enter the same one twice?",
+   "spoken": "Can you drive through all forty-eight states, and never enter the same one twice?"
+  },
+  {
+   "chapter": 1,
+   "start": 5.484,
+   "end": 30.169,
+   "text": "Stay inside the US. No ferries. You can do it. But one state always has to be first, or last. Can you guess which one?\n\nLet's try it. Say you drive into Florida from Georgia. Florida only touches two states. So unless you finish here, you have to leave through Alabama.\n\nAnd South Carolina only touches two states, too. So on nine out of ten routes, these five states come in a row.",
+   "spoken": "Stay inside the US. No ferries. You can do it. But one state always has to be first, or last. Can you guess which one?\n\nLet's try it. Say you drive into Florida from Georgia. Florida only touches two states. So unless you finish here, you have to leave through Alabama.\n\nAnd South Carolina only touches two states, too. So on nine out of ten routes, these five states come in a row."
+  },
+  {
+   "chapter": 1,
+   "start": 30.619,
+   "end": 53.36,
+   "text": "Now look at New York. By road, it's the only way into New England. Six states sit behind it. If you leave before you finish them, you can't go back. Because you already used New York.\n\nAnd one of those six states is a dead end. Maine. Its only neighbor is New Hampshire. So you can drive into Maine. But to get out, you'd have to use New Hampshire twice.",
+   "spoken": "Now look at New York. By road, it's the only way into New England. Six states sit behind it. If you leave before you finish them, you can't go back. Because you already used New York.\n\nAnd one of those six states is a dead end. Maine. Its only neighbor is New Hampshire. So you can drive into Maine. But to get out, you'd have to use New Hampshire twice."
+  },
+  {
+   "chapter": 1,
+   "start": 53.81,
+   "end": 63.016,
+   "text": "We checked every possible route with a computer. More than sixty-eight million of them work. And in every single one, Maine comes first. Or Maine comes last.",
+   "spoken": "We checked every possible route with a computer. More than sixty-eight million of them work. And in every single one, Maine comes first. Or Maine comes last."
+  }
+ ]
+}
