@@ -1,0 +1,40 @@
+{
+ "tempo": 1.0,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.804,
+   "text": "Hier verschwindet die Donau. Der ganze Fluss, einfach weg.",
+   "spoken": "Hier verschwindet die Donau. Der ganze Fluss, einfach weg. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 5.304,
+   "end": 30.141,
+   "text": "Das passiert in Baden-Württemberg, bei Immendingen. Eben war da noch ein richtiger Fluss. Ein paar Schritte weiter liegen nur noch Steine. An rund hundertfünfzig Tagen im Jahr fällt die Donau hier komplett trocken.\n\nAber wo ist das Wasser hin?\n\nUnter dem Flussbett liegt Kalkstein, und der ist voller Risse. Da läuft die Donau rein wie in einen Abfluss.",
+   "spoken": "Das passiert in Baden-Württemberg, bei Immendingen. Eben war da noch ein richtiger Fluss. Ein paar Schritte weiter liegen nur noch Steine. An rund hundertfünfzig Tagen im Jahr fällt die Donau hier komplett trocken.\n\nAber wo ist das Wasser hin?\n\nUnter dem Flussbett liegt Kalkstein, und der ist voller Risse. Da läuft die Donau rein wie in einen Abfluss. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 30.591,
+   "end": 52.043,
+   "text": "Achtzehnhundertsiebenundsiebzig wollte es ein Geologe genau wissen. Er kippte zehn Kilo Farbstoff in den Fluss und zwanzig Tonnen Salz hinterher. Dann hieß es warten.\n\nNach sechzig Stunden leuchtete plötzlich eine Quelle grün. Zwölf Kilometer weiter südlich!",
+   "spoken": "Achtzehnhundertsiebenundsiebzig wollte es ein Geologe genau wissen. Er kippte zehn Kilo Farbstoff in den Fluss und zwanzig Tonnen Salz hinterher. Dann hieß es warten.\n\nNach sechzig Stunden leuchtete plötzlich eine Quelle grün. Zwölf Kilometer weiter südlich! |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 52.493,
+   "end": 81.84,
+   "text": "Das ist der Aachtopf. Er liegt hundertfünfundsiebzig Meter tiefer als die Donau. Und jetzt kommt das Verrückte: Von hier fließt das Wasser nicht ins Schwarze Meer. Es fließt in den Bodensee, dann in den Rhein und am Ende in die Nordsee.\n\nDer Rhein klaut der Donau also ihr Wasser. Heimlich, unter der Erde.\n\nUnd die Donau? Die fängt ein paar Kilometer weiter noch mal von vorne an, mit dem Wasser aus kleinen Bächen.",
+   "spoken": "Das ist der Aachtopf. Er liegt hundertfünfundsiebzig Meter tiefer als die Donau. Und jetzt kommt das Verrückte: Von hier fließt das Wasser nicht ins Schwarze Meer. Es fließt in den Bodensee, dann in den Rhein und am Ende in die Nordsee.\n\nDer Rhein klaut der Donau also ihr Wasser. Heimlich, unter der Erde.\n\nUnd die Donau? Die fängt ein paar Kilometer weiter noch mal von vorne an, mit dem Wasser aus kleinen Bächen. |0.42|0.3|1"
+  },
+  {
+   "chapter": 1,
+   "start": 82.29,
+   "end": 86.417,
+   "text": "An solchen Tagen kommt kein einziger Tropfen aus dem Schwarzwald in Wien an.",
+   "spoken": "An solchen Tagen kommt kein einziger Tropfen aus dem Schwarzwald in Wien an. |0.42|0.3|1"
+  }
+ ]
+}
