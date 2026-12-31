@@ -386,3 +386,6 @@ The first upload got about 9 feed views in 13 hours (hardly tested by YouTube). 
 - Folder `fullarc_corsica/`. 1920x1080, 30 fps, 44.0 s, effects only (`snd.py`, no music or voice). `states.py` = borders of the 1760s, `prep.py` = map layers, `body.py` = scenes, `sb.sh` = check sheet, `rall.sh` = render.
 - `morph()` bends the globe into the flat map so coasts never double. Use it in every new dive.
 - Paoli's real route is drawn: ship to Livorno, overland by Vienna to Holland, ship to England.
+
+## Notes from Shorts 56 to 59 (31 Dec 2026)
+Real 3D cutaways, topics from viral proof, and how to change late script lines: see short56_59/NOTES.md. Finished files always go to the owner's folder Downloads\Zoomed Map ready.

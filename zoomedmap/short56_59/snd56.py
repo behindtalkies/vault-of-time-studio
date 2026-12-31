@@ -1,0 +1,28 @@
+P=dict(D=77.0,key=0,prog=0,STOP=70.9,GO=71.35,END=75.6,hot=[(47.6,58.9)],dark=[(8.8,17),(42.5,44.6),(71.4,77)],ly=([0,5,11.85,17.6,20.4,25.2,30.4,34.87,42,44.64,50,56.5,58.9,64,68.3,71.4,75,77],[1.4,1.5,1.7,1.5,1.7,1.5,1.7,1.5,1.7,1.5,1.9,1.6,1.7,1.5,1.7,1.7,1.4,1.3]))
+exec(open('/home/claude/sndkit.py').read())
+def CUTS(t,s=WC):put(t-.30,s,.28,peak_at=t)
+def ev(L):
+    for a in L.split():
+        k,t=a.split('@');t=float(t)
+        if k=='c':CUTS(t,WS)
+        elif k=='d':CUTS(t,WD)
+        elif k=='h':H(t,.9,.8)
+        elif k=='H':H(t,1.0,1.0)
+        elif k=='l':H(t,.8,.6)
+        elif k=='p':put(t,POP,.4)
+        elif k=='t':put(t,THUD,.9,trim=.7)
+        elif k=='w':put(t,SWISH,.4)
+        elif k=='u':swell(t-1.0,1.1,.36,300,2100)
+        elif k=='q':rumble(t,1.8,1.0)
+        elif k=='x':scratch(t,.7,.3)
+        elif k=='b':chime(t,.28)
+        elif k=='k':crack(t,.5,int(t))
+        elif k=='j':put(t,TAP,.34)
+def motor(t0,d,vol,up=0.,f=62):                      # quad bike engine
+    n=int(d*SR);y=np.arange(n)/SR;u=y/d;fr=f*(1+.10*np.sin(2*np.pi*.7*y)+up*u);ph=2*np.pi*np.cumsum(fr)/SR;s=np.sign(np.sin(ph))*.35+np.sin(ph*.5)*.6+np.sin(ph*2+.4)*.3+.5*band(n,80,700)*(.6+.4*np.sin(ph*.5));e=np.clip(np.minimum(y/.5,(d-y)/.4),0,1);add2(FX,t0,s*e,vol)
+def siren(t0,d,vol):
+    n=int(d*SR);y=np.arange(n)/SR;s=np.sign(np.sin(2*np.pi*(880+130*np.sign(np.sin(2*np.pi*2.07*y)))*y))*.3;e=np.clip(np.minimum(y/.05,(d-y)/.3),0,1);add2(FX,t0,band(n,300,3000)*0+s*e,vol)
+impact(0,.8)
+ev("""H@.1 w@1.4 t@2.1 H@4.35 k@4.4 p@5.9 h@5.9 l@7.6 H@9.0 d@10.45 h@10.6 c@11.85 j@12.0 j@12.2 j@12.4 j@12.6 t@12.8 h@14.2 w@15.5 h@16.45 c@17.59 x@18 h@18.9 d@20.35 h@20.55 H@24.0 c@25.2 x@25.4 x@26.0 h@26.65 x@27.0 b@28.3 w@28.95 l@29.3 c@30.4 x@30.8 x@31.6 h@32.3 x@32.7 x@33.1 q@33.55 k@33.62 H@33.65 c@34.87 h@36.0 p@36.6 p@37.0 p@37.4 p@37.8 l@37.6 j@38.4 j@38.6 j@38.8 j@39.0 j@39.2 j@39.4 j@39.6 j@39.8 j@40.0 j@40.2 j@40.4 b@40.6 c@41.0 h@41.35 d@42.5 c@44.64 h@44.9 H@46.6 d@47.6 l@47.8 H@50.05 t@50.8 t@51.1 t@51.4 j@51.8 j@52.1 j@52.4 j@52.7 h@52.9 j@53.0 j@53.3 j@53.6 j@53.9 c@54.7 h@55.15 d@56.5 h@57.15 c@58.9 h@59.95 p@60.0 w@61.4 p@61.9 l@62.65 d@63.8 H@64.85 c@66.1 h@66.65 l@67.2 c@68.28 p@68.65 p@68.95 p@69.25 h@69.0 H@70.2 d@71.35 l@71.55 l@72.65 w@73.9 H@75.0""")
+motor(20.4,4.8,.16,.35);motor(42.5,2.2,.18,-.2);motor(56.55,2.3,.05);motor(71.4,6.2,.13,-.25);siren(49.4,5.2,.030)
+exec(open('/home/claude/sndmix.py').read())
