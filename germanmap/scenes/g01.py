@@ -1,4 +1,4 @@
-import size;size.tall(68.1)
+import size;size.tall(66.0)
 from gx import *
 T=lambda s,n=0,e=0:at(1,s,n,e)
 SOIL=(188,170,136);GRASS=(116,152,74);STONE=(206,198,180);DYE=(60,235,90);BLUE=(26,112,190)
@@ -94,15 +94,14 @@ def Cq(t):                                               # question, then into t
 def pour(d,t):
     a=T('Er kippte')
     for j,x in enumerate((-13.5,-10.2)):
-        k=S(t,a+.1+j*1.2,a+.7+j*1.2);d.join(man3(t,j,0,col=((70,66,84),(120,84,56))[j],hat=((44,40,40),(150,110,64))[j],arm=.7*k),x,0,-16.6,ry=-math.pi/2,q=1.75)
+        k=S(t,a+.1,a+.7)*(1-j);d.join(man3(t,j,0,col=((70,66,84),(120,84,56))[j],hat=((44,40,40),(150,110,64))[j],arm=.7*k),x,0,-16.6,ry=-math.pi/2,q=1.75)
         if j==0:d.tube((x,2.0+.1*k,-15.2),(x,2.0-.9*k+1.1*(1-k)*0+.0,-14.0-.0),.42,.42,(130,84,46),n=12)
         if k>.3:
             for i in range(14):v=((t*1.6+i/14)%1);d.ball((x+.12*math.sin(i*5),1.3-2.*v*v-.2,-13.9+.8*v),.13,DYE if j==0 else (250,250,250),2,1.1,n=6)
-    for i in range(18):x=-7.6+(i%6)*.95+.45*((i//6)%2);y=.0+.52*(i//6);d.ball((x,y+.3,-17.2-.6*(i%2)),.55,(238,234,224),0,n=8,sy=.6)
 def Dq(t):                                               # 1877
     a=T('Er kippte');sp=lambda x:S(x,-15,-12.5)*(1-S(x,-15+max(0,t-a-.3)*7,-11+max(0,t-a-.3)*7)) if t>a+.3 else 0.
-    g=S(t,a+2.6,a+4.2);f=river(t,cam3(t,(t4,(-20,5.2,2),(-11.5,.4,-16),46),(a,(-16.5,3.6,-3.5),(-11.5,.7,-16),44),(T('Salz'),(-14,4.6,.5),(-9,.2,-14.5),48),(T('Dann hieß')+.1,(-9,7.6,20),(-2,-3,-5),52),(t5+.1,(-1,-4,24),(1.5,-10,-2),56)),g,sp,lambda d:pour(d,t),sun=(.3,.8,.6));c=ctx(f)
-    year(c,'1877',460,t,t4+.1,a-.05);glow(c,'10 kg Farbstoff',150,W/2,330,t,T('zehn Kilo'),T('und zwanzig')-.05,DYE);glow(c,'20 Tonnen Salz',155,W/2,330,t,T('und zwanzig')+.1,T('Dann hieß')-.05,WH);return f,c
+    g=S(t,a+2.0,a+3.4);f=river(t,cam3(t,(t4,(-20,5.2,2),(-11.5,.4,-16),46),(a,(-16.5,3.6,-3.5),(-11.5,.7,-16),44),(T('Dann hieß')-.5,(-14,4.6,.5),(-9,.2,-14.5),48),(T('Dann hieß')+.1,(-9,7.6,20),(-2,-3,-5),52),(t5+.1,(-1,-4,24),(1.5,-10,-2),56)),g,sp,lambda d:pour(d,t),sun=(.3,.8,.6));c=ctx(f)
+    year(c,'1877',460,t,t4+.1,a-.05);glow(c,'10 kg Farbstoff',150,W/2,330,t,T('zehn Kilo'),T('Dann hieß')+.1,DYE);return f,c
 def Eq(t):                                               # 60 hours on the map
     z=T('Zwölf');cam=zc(t,(t5,8.76,47.915,4600,10,0),(T('leuchtete'),8.80,47.885,5200,14,3),(z,8.835,47.862,5600,16,4),(z+1.,8.80,47.885,4300,8,1),(t6+.1,8.805,47.885,4500,8,-1));f=pm(cam,['don']);c=ctx(f);riv(c,cam,D1,t,13);dash(c,clipl(PP(cam,DRY)),12,.9,(236,222,190),(16,22))
     e=T('leuchtete');u=S(t,t5,e+.1);seepmap(c,cam,t,u=u);riv(c,cam,G_['aach'],t,13)
@@ -127,7 +126,7 @@ def Gq(t):                                               # two seas
     dotp(c,*cam(*AT)[:2],(30,170,70),t,t7-1);return f,c
 def Hq(t):                                               # the Rhine steals
     h=T('Heimlich');cam=zc(t,(t8,9.0,48.1,330,0,0),(h,8.85,47.93,1500,10,2),(t9+.1,8.80,47.89,4300,16,3));f=pm(cam,['don']);c=ctx(f);riv(c,cam,_l[_li-14:] if cam.z<900 else D1,t,13,.95);riv(c,cam,RH if cam.z<2500 else G_['aach'],t,13,.95) if cam.z<2500 else riv(c,cam,G_['aach'],t,13)
-    a=1-lz(cam,900,1700);lay(c,'Donau',92,*cam(9.75,48.42)[:2],t,t8+.1,T('klaut')-.02);lay(c,'Rhein',92,*cam(8.28,48.5)[:2],t,t8+.15,h)
+    a=1-lz(cam,900,1700);lay(c,'Donau',92,*cam(9.75,48.42)[:2],t,t8+.1,T('klaut')-.02);lay(c,'Rhein',92,*cam(8.28,48.5)[:2],t,t8+.1,T('klaut')-.02)
     x0,y0=cam(*IM)[:2];x1,y1=cam(*AT)[:2]
     if t<h+.6:arrow(c,(x0,y0),(mix(x0,x1,1.0),y1+40+90*a),RE,15,S(t,T('klaut')-.1,T('klaut')+.25))
     if t>h-.2:seepmap(c,cam,t,WAT,S(t,h-.2,h+.7),16);dotp(c,x0,y0,RE,t,h-.2);dotp(c,x1,y1,WAT,t,h+.4)

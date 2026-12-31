@@ -8,3 +8,4 @@ Scene code for the German map Shorts. No videos, pictures or sounds here.
 - texts/ : upload texts with English meaning.
 - Voice: ElevenLabs voice bAFkvitDGeDMmqo9gJzO, made with the workflow on scripts/germanmap-01..05.json.
 - The satellite cuts (maps/*.jpg, EOX Sentinel-2 cloudless 2016) and tt_rie.npz (terrain tiles) are not in the repo and must be fetched again.
+- Short 1: the salt sentence was cut from the recording. Knop's 1878 paper says 200 Centner (about 10 tonnes), poured in before the dye. The often repeated "20 tonnes" is wrong. words.json fits the cut recording.
