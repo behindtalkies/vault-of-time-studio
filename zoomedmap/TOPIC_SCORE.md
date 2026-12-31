@@ -106,3 +106,20 @@ What wins outside maps: people in danger, a hidden thing under your feet, a crim
 | D.B. Cooper | 6.2M, copies near 1K | 49 | 47 | 48 |
 
 Care: LA bank = history only, no how-to. Google Earth man = car seen in pictures from 2007, not all 22 years; no name, no address, no remains. Missouri = Springfield and Kansas City are two different places; no "1.4 billion pounds" claim. River, Brooklyn, 48 states and red light scripts are kept in reserve.
+
+## Batch 60 to 63 (1 Jan 2027). Fast scan method that worked
+In the owner's Chrome, on any youtube.com page, fetch `/results?search_query=...&sp=EgQIBBAJ` (this month, Shorts) or `EgQIBRAJ` (this year, Shorts) for many queries in one script and read `shortsLockupViewModel.accessibilityText`: it gives title, views and age. Sorting by popularity together with a date returns nothing. Scan 40+ queries with a floor of 80K views, then check each US case: best Short, its age, how many copies, what the copies get.
+What small channels get now: danger, hidden things and moved rivers 10K to 50K in days; plain place facts near 1K.
+
+| Topic | Proof this month | ChatGPT | Gemini | Average |
+|---|---|---|---|---|
+| Devil's Kettle (60) | 3.3M in 2 weeks, 2.1M, 27K, 16K | 93 | 92 | 92.5 |
+| Steamboat under a cornfield (61) | 263K in 9 days, 30K, few copies | 88 | 90 | 89 |
+| Hoover Dam, moving the river (62) | 2M in 3 weeks, 416K, 27K, 10K in 1 day | 89 | 88 | 88.5 |
+| Las Vegas third straw (63) | 33K in 5 days, 7.5K in 1 day; our best Short is Las Vegas | 79 | 79 | 79 |
+| Mann Gulch second fire | 30K, 27K in 2 days | 77 | 74 | 75.5 |
+| Glen Canyon Dam plywood | 50K, then 3K | 75 | 62 | 68.5 |
+| Arizona prisoners, dry river | 7K, 2K | 74 | not asked | 74 |
+| Lake Peigneur | 24K, very many copies | 68 | 42 | 55 |
+| Chicago flood 68, Niagara 65, USS Squalus 64, Greenbrier bunker 55 (ChatGPT only) | | | | |
+63 is one point under the 80 rule; taken because Las Vegas is our best subject so far.
