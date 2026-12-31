@@ -8,7 +8,7 @@ class P3:
     def H(s,x,y):
         x=clip(x,0,s.w-1.01);y=clip(y,0,s.h-1.01);i,j=int(x),int(y);a,b=x-i,y-j;p=s.Z;return (p[j,i]*(1-a)+p[j,i+1]*a)*(1-b)+(p[j+1,i]*(1-a)+p[j+1,i+1]*a)*b
     def view(s,cx,cy,cz,lx,ly,f=1500,hor=430):v=P3.__new__(P3);v.__dict__.update(s.__dict__);v.cx,v.cy,v.cz,v.f,v.hor=cx,cy,cz,f,hor;v.yaw=math.atan2(ly-cy,lx-cx);v.fx,v.fy=math.cos(v.yaw),math.sin(v.yaw);return v
-    def __call__(s,x,y,up=0,h=None):
+    def __call__(s,x,y,up=0,h=None):  # noqa
         h=s.H(x,y) if h is None else h;a,b=x-s.cx,y-s.cy;d=a*s.fx+b*s.fy;r=-a*s.fy+b*s.fx
         return None if d<3 else (W/2+r/d*s.f,s.hor-((h+up)*s.zs-s.cz)*s.f/d,d)
     def draw(s,t=0,hz=(520,1750),lev=-1e4):
