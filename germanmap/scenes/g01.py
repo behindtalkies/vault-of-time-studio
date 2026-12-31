@@ -1,4 +1,4 @@
-import size;size.tall(65.4)
+import size;size.tall(64.2)
 from gx import *
 T=lambda s,n=0,e=0:at(1,s,n,e)
 SOIL=(188,170,136);GRASS=(116,152,74);STONE=(206,198,180);DYE=(60,235,90);BLUE=(26,112,190)
