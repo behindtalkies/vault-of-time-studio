@@ -9,3 +9,7 @@ Kit: skill hindi-map-shorts. Copy the h0N files into kit/scenes. No media in thi
 
 ## Short 02 Shimla two seas (done, Gemini 9/10 GO)
 h02.py scenes, h02_sound.py, h02_thumb.py, land3d.py (3D land, needs terrw.c built as engine/terrw.so), h02_flow.py + h02_geo.py (drainage tracing, divide line checked against every river), h02_lines.json (all routes).
+
+## Short 03 Rameswaram (Gemini 8.3 GO, notes fixed) and Short 04 India island (Gemini 8.8 GO, notes fixed)
+searoad.py = drone road between two seas; island.py = old Earth with a movable India; voice.sh = one-step voice; patch.sh = redo only some frames.
+Topic choice by YouTube view counts (31 Dec 2026): Dhanushkodi 68M, India island 35M, longest train 13M, Lonar 12M, Kutch 10M; Alang only 35K (dropped).
