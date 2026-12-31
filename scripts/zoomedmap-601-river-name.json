@@ -1,0 +1,14 @@
+{
+ "title": "Zoomed Map 601 River Name",
+ "channel": "fullarc",
+ "series": "THE ZOOMED MAP",
+ "voice_tempo": 1.05,
+ "hook": "This is northern Minnesota, near Lake Superior.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "The Brool River comes down through the forest. Then it hits a big rock, and splits in two."
+  }
+ ],
+ "note": "Map Short 60, one sentence again, local way to say Brule"
+}
