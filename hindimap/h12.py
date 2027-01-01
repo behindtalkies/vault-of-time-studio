@@ -50,7 +50,7 @@ def BOWL(t):
         for i in range(9):                                 # wind passes over the bowl
             u=((t-52.7)*.62+i*.111)%1;a=S(t,52.7,53.2)*(1-S(t,54.9,55.6));y=DEL[1]-190+i*48;x0=DEL[0]-420+900*u;P_=[(x0+j*9,y+x0*.12+j*1.1+7*math.sin(j*.35+i)) for j in range(16)]
             for q in v.line(P_,150,slack=1.5):gline(c,q,(200,240,255),7,.75*a*math.sin(math.pi*u))
-        label2(c,'WIND CAN|SAVE DELHI',134,W/2,270,t,53.05,54.9,CYN);label2(c,'BUT WIND IS NOT|IN OUR HANDS',118,W/2,270,t,55.05,56.95,WH);hl(c,'SMOKE IS!',200,t,57.05,58.3,HOT,y=290);label2(c,"YOUR CITY'S|AQI TODAY?",140,W/2,280,t,58.4,99,YE);tagl(c,v,'DELHI',(77.21,28.63),t,52.7,99,YE,84,220)
+        label2(c,'WIND CAN|SAVE DELHI',134,W/2,270,t,53.05,54.9,CYN);label2(c,'BUT WIND IS NOT|IN OUR HANDS',118,W/2,270,t,55.05,56.95,WH);hl(c,'SMOKE IS!',200,t,57.05,58.3,HOT,y=290);label2(c,"YOUR CITY'S|AQI TODAY?",140,W/2,280,t,58.4,99,YE);tagl(c,v,'DELHI',(77.21,28.63),t,52.7,58.3,YE,84,220)
     return f,c
 # ---------- the city
 TW=town(1);HAZY=dict(sun=(-.45,-.62,.62),sunc=(.80,.68,.50),amb=(.46,.45,.45),top=(.42,.50,.60),hor=(.74,.68,.60),fog=.0011);WIN=dict(HAZY,sunc=(.60,.56,.52),amb=(.44,.47,.53),top=(.36,.44,.56),hor=(.62,.64,.68));CLR=dict(DAY,fog=.00025)
@@ -149,7 +149,7 @@ def TEN(t):
     k=S(t,38.0,39.6)
     if k>0:                                                # measuring line beside the building
         a,b=v(17.6,23,0),v(17.6,23,30*k);gline(c,[a[:2],b[:2]],YE,10);[path(c,[(p[0]-26,p[1]),(p[0]+26,p[1])]) or (c.set_line_width(9),rgb(c,YE,1),c.stroke()) for p in(a,b)]
-    n=int(clip((t-40.15)/1.35)*10+.01) if t>40.15 else 0
+    n=int(clip((t-40.15)/1.05)*10+.01) if t>40.15 else 0;n=min(n,10)
     for i in range(n):                                     # count the floors
         q=[v(19,25,.35+i*3.2),v(41,25,.35+i*3.2),v(41,25,2.95+i*3.2),v(19,25,2.95+i*3.2)]
         if all(q):path(c,q,True);rgb(c,(255,210,70),.40);c.fill_preserve();c.set_line_width(5);rgb(c,YE,.95);c.stroke();X=(q[1][0]+q[2][0])/2+8;Y=(q[1][1]+q[2][1])/2;su,w,h=text(str(i+1),40,WH if i<9 else YE,XB)[:3];c.set_source_surface(su,X+16,Y-h/2);c.paint()
@@ -169,7 +169,9 @@ def WINDY(t):
     if t>45.25:
         k=pop(t,45.3)*(1-S(t,49.55,49.75));q=S(t,46.95,48.75);n=int(round(mix(344,130,q)));r=min(1,(344-n)/214);cc=tuple(int(mix(a,b,r)) for a,b in zip((235,50,50),(250,205,40)))
         if k>.02:c.save();c.translate(W/2,330);c.scale(k,k);rr_(c,-330,-190,660,380,60);rgb(c,(12,20,34),.80);c.fill_preserve();c.set_line_width(12);rgb(c,cc,1);c.stroke();su,w_,h_=text('DELHI AQI',70,WH,XB)[:3];c.set_source_surface(su,-w_/2,-165);c.paint();su,w_,h_=text(str(n),230,cc,BK)[:3];c.set_source_surface(su,-w_/2,-h_/2+50);c.paint();c.restore()
-        label2(c,'IN JUST|2 DAYS',84,W/2,650,t,45.6,49.5,WH);label2(c,'CLEANEST|DECEMBER DAY',134,W/2,280,t,49.85,52.75,GR);hl(c,'IN 11 YEARS',112,t,50.2,52.75,WH,y=530)
+        K_=S(t,45.6,45.8)*(1-S(t,49.3,49.5))
+        if K_>0:rr_(c,W/2-250,560,500,180,40);rgb(c,(12,20,34),.72*K_);c.fill()
+        label2(c,'IN JUST|2 DAYS',78,W/2,650,t,45.6,49.5,WH,0);label2(c,'CLEANEST|DECEMBER DAY',134,W/2,280,t,49.85,52.75,GR);hl(c,'IN 11 YEARS',112,t,50.2,52.75,WH,y=530)
     return f,c
 CUT=[3.02,15.6,17.3,18.55,19.75,21.4,26.2,34.1,42.4,52.8]
 SCN=[HOOK,BOWL,CITY,CITY,CITY,CITY,SPLIT,LID,TEN,WINDY,BOWL]

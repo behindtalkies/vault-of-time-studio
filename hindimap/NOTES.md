@@ -38,3 +38,5 @@ voice.sh: always filter runs by branch (another chat's German voice was fetched 
 Clouds: noise balls (SPR), surf() already multiplies by alpha, never do it twice.
 Topic demand (YouTube, 1 Jan 2027): cloudburst 80M, Narmada backwards 13M, Aravalli + Delhi smog 13M, Kashmir to Kanyakumari 11M, bullet train under sea 5.8M, Zojila 1.2M, India coastline low. Left out: Medog dam and Aravalli court case (border, politics).
 Next: 16 Kashmir to Kanyakumari in 60 seconds, 17 Zojila tunnel (13.153 km, breakthrough 9 June 2026, about 70 percent done in Nov 2026).
+Shorts 16 (h16, NH 44) and 17 (h17, Zojila): made only with maps from earlier Shorts (s9maps, s4maps, s5maps, s2maps). Reusable: Taj Mahal, tiger(ph), forest+bridge, turbines, tunnel mouth and inside, snow slope, avalanche, cut-open mountain cutm(L,shafts), Qutub Minar.
+Chrome stopped saving new files into H:/Downloads on 1 Jan 2027 (blob downloads never arrive). Gemini shows an upload-rights notice: the owner has to press Agree himself.
