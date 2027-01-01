@@ -99,7 +99,7 @@ def RAIN(t):
 def sunc(c,x,y,r,t,al):
     g=C.RadialGradient(x,y,r*.2,x,y,r*3);g.add_color_stop_rgba(0,1,.95,.6,al);g.add_color_stop_rgba(.3,1,.86,.4,.5*al);g.add_color_stop_rgba(1,1,.8,.3,0);c.set_source(g);c.new_path();c.arc(x,y,r*3,0,7);c.fill();c.new_path();c.arc(x,y,r,0,7);rgb(c,(255,244,190),al);c.fill()
 def SHAD(t):
-    f,v=cutshot(t,kk(t,(36.55,-10,-70,26,-9,15),(40.2,18,-74,26,17,13),(46.25,24,-84,28,21,12)));c=ctx(f);sunc(c,W-170,620,62,t,S(t,39.6,41));rainc(c,v,t,1);cloudc(c,v,t,1,-2,1.2,dark=1);cloudc(c,v,t,S(t,36.8,38.2)*.55,0,.55,8,30,9,46);arrows(c,v,t,36.9,46.2,.5,1);label2(c,'PAST THE WALL,|CLOUDS ARE LIGHT',118,W/2,275,t,36.9,39.9,WH);label2(c,'AIR SINKS|AND WARMS',150,W/2,285,t,40.1,41.95,HOT);label2(c,'RAIN STOPS',170,W/2,290,t,42.1,43.7,RE);label2(c,'THE RAIN|SHADOW',180,W/2,300,t,43.95,46.3,YE);return f,c
+    f,v=cutshot(t,kk(t,(36.55,-10,-70,26,-9,15),(40.2,18,-74,26,17,13),(46.25,24,-84,28,21,12)));c=ctx(f);sunc(c,W-170,620,62,t,S(t,39.6,41));rainc(c,v,t,1);cloudc(c,v,t,1,-2,1.2,dark=1);cloudc(c,v,t,S(t,36.8,38.2)*.55,0,.55,8,30,9,46);arrows(c,v,t,36.9,46.2,.5,1);label2(c,'PAST THE WALL,|CLOUDS ARE LIGHT',118,W/2,275,t,36.9,39.9,WH);label2(c,'AIR SINKS|AND WARMS',150,W/2,285,t,40.1,41.95,HOT);label2(c,'MUCH LESS|RAIN',170,W/2,290,t,42.1,43.7,RE);label2(c,'THE RAIN|SHADOW',180,W/2,300,t,43.95,46.3,YE);return f,c
 KR=[(73.66,17.95),(73.86,17.96),(74.01,17.70),(74.18,17.29),(74.42,16.98),(74.60,16.80),(74.80,16.66),(75.15,16.57),(75.60,16.32),(75.90,16.33),(76.35,16.43),(76.75,16.30),(77.25,16.38),(77.75,16.33),(78.25,15.98),(78.90,16.09),(79.32,16.57),(79.75,16.72),(80.25,16.60),(80.62,16.50),(80.85,16.12),(80.92,15.80)]
 RK=RV.get('krishna') or KR
 def KRI(t):

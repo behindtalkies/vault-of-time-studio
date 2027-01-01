@@ -106,7 +106,7 @@ def ringm(u,zi,t,gr=0.):
     if u<.72:A.append(wat(-400,400,-200,420,0))
     else:
         for q in((-400,-26,-200,420),(26,400,-200,420),(-26,26,-200,-10),(-26,26,30,420)):A.append(wat(*q,0))
-        if zi>-2.55:A.append(wat(-25.5,25.5,-9.5,29.5,zi,(.26,.52,.54)))
+        if zi>-2.55:A.append(wat(-25.5,25.5,-9.5,29.5,zi,(.50,.56,.34)))
     return A
 _g=np.random.default_rng(7);REEDS=[]
 def reeds():

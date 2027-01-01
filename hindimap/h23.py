@@ -1,4 +1,4 @@
-import size;size.tall(53.3)
+import size;size.tall(57.9)
 from sea3d import *
 from g3d import *
 M=KIT+'data/s19maps/';M2=KIT+'data/s22maps/';QM={q['n']:q for d in(M,M2) for q in json.load(open(d+'meta.json'))};CYN,HOT=(60,210,255),(255,120,40);BA=Lay(KIT+'data/map_india.png',30,66,40,0);B=json.load(open(KIT+'data/india.json'));KL=(93.835,24.485)
@@ -93,20 +93,47 @@ def rainv(c,v,t,k):
         a=g.random(4);q=(t*(1.5+.7*a[2])+a[3])%1;p=(a[0]*(W+300)-150-60*q,q*(H*.66)+(-40));path(c,[p,(p[0]-9,p[1]+46+30*a[2])]);c.set_line_width(2.4+1.6*a[2]);rgb(c,(206,232,255),.50*k);c.stroke()
 DRYK=dict(DAYK,sunc=(1.16,1.0,.72),hor=(.95,.90,.78),top=(.36,.58,.82));WETK=dict(DAYK,sunc=(.72,.74,.80),hor=(.70,.76,.82),top=(.36,.46,.58))
 def SEAS(t):
-    dr=S(t,32.5,35.3);wt=S(t,39.5,41.6);z=-2.9*dr*(1-wt);L_=mixL(mixL(DAYK,DRYK,dr),WETK,S(t,39.1,39.8));f,c,v,d=scene(t,kk(t,(32.2,1.2,-10.2,.3,1.2,4,-1.1),(36.4,1.6,-9.6,-.6,1.6,4,-1.9),(41.95,-1.2,-11.4,.2,-1.2,4,-1.1)),z=z,deers=DE[:3],L_=L_,gl=S(t,36.6,37.3)*(1-S(t,39,39.4)));rk=S(t,39.2,39.8)
+    dr=S(t,32.5,35.3);wt=S(t,40.9,42.9);z=-2.9*dr*(1-wt);L_=mixL(mixL(DAYK,DRYK,dr),WETK,S(t,40.4,41.1));f,c,v,d=scene(t,kk(t,(32.2,1.2,-10.2,.3,1.2,4,-1.1),(36.4,1.6,-9.6,-.6,1.6,4,-1.9),(43.35,-1.2,-11.4,.2,-1.2,4,-1.1)),z=z,deers=DE[:3],L_=L_,gl=S(t,37.9,38.6)*(1-S(t,40.2,40.6)));rk=S(t,40.5,41.1)
     if rk>0:rainv(c,v,t,rk)
-    label2(c,'DRY SEASON:|WATER DROPS',140,W/2,280,t,32.5,34.6,HOT);label2(c,'THE MAT SITS|ON THE BED',140,W/2,280,t,34.75,36.55,YE);label2(c,'ROOTS FEED|FROM THE SOIL',136,W/2,280,t,36.7,39.1,GR);label2(c,'RAIN COMES...|IT FLOATS!',146,W/2,285,t,39.35,41.95,CYN);return f,c
-def BREA(t):
-    w=.5-.5*math.cos((t-41.95)/2.95*2*math.pi);z=-2.9*w;f,c,v,d=scene(t,kk(t,(41.95,-1.2,-11.4,.2,-1.2,4,-1.1),(47.95,-1.6,-12.6,.6,-1.6,4,-1.1)),z=z,deers=DE[:3]);label2(c,'DOWN...|AND UP',180,W/2,300,t,42.1,46.35,WH);label2(c,'LIKE|BREATHING!',180,W/2,300,t,46.45,47.95,YE);dn=math.sin((t-41.95)/2.95*2*math.pi)>0
-    for x in(8.2,):
-        p=v(0,-.05,TOP_+2.9);
-        for j in range(3):q=(t*1.4+j/3)%1;s=1 if dn else -1;c.save();c.translate(W-130,p[1]+s*(q*150-75));c.scale(1,s);path(c,[(-34,-16),(0,16),(34,-16)]);c.set_line_width(17);rgb(c,HOT if dn else CYN,math.sin(q*math.pi));c.stroke();c.restore()
-    return f,c
+    label2(c,'EARLIER, IN|DRY SEASON...',146,W/2,280,t,32.45,35.15,HOT);label2(c,'THE MAT SAT|ON THE BED',140,W/2,280,t,35.27,37.9,YE);label2(c,'ROOTS FED|FROM THE SOIL',136,W/2,280,t,38.0,40.5,GR);label2(c,'RAIN CAME...|IT FLOATED!',146,W/2,285,t,40.62,43.35,CYN);return f,c
+def barr():
+    m=Mesh();C_=(206,206,200)
+    for i in range(9):x=-24+6*i;m.box(x,0,-5,1.3,5.,8.2,C_);m.box(x,-2.6,-5,.9,1.4,6.2,(190,190,184))
+    for i in range(8):m.box(-21+6*i,.3,-5,4.7,.35,7.0,(60,110,160));m.box(-21+6*i,.3,2.0,4.7,.5,.25,(40,76,120))
+    m.box(0,.4,3.2,60,3.4,.55,(180,178,172))
+    for s in(-1.2,2.0):m.box(0,s,3.75,60,.12,.7,(232,226,210))
+    for i in range(9):m.box(-24+6*i,.6,3.75,1.5,1.5,1.7,(236,214,160));m.box(-24+6*i,.6,5.45,1.9,1.9,.25,(170,70,56))
+    for s in(-1,1):m.box(s*52,6,-5,46,40,7.6,(104,138,70))
+    return m.arr()
+BRG=barr();_hl=[q[-0:] for q in BD]
+def wsh(t,y0,y1,z,col,sp=1.,x=34):
+    X,Y=np.meshgrid(np.linspace(-x,x,60),np.linspace(y0,y1,50));Z=z+.10*np.sin(X*.9+t*2*sp+Y*.5)+.08*np.sin(Y*1.3-t*2.6*sp+X*.3);return sheet_(X,Y,Z,lambda T:np.tile(np.float32(col),(len(T),1)))
+def BAR(t):
+    u=S(t,43.35,48.0);lv=mix(-2.4,1.5,S(t,45.7,47.4));v=V3((mix(-15,-9,u),mix(-34,-30,u),mix(13,16,u)),(0,6,mix(-1,1.5,u)),1180,1150);f=v.draw(join(BRG,wsh(t,1,140,lv,(.22,.52,.70),1,60),wsh(t,-60,-.2,-3.4,(.30,.56,.66),1.6,60),moved(BD,0,60,-2)),DAYK,t,sb=(0,8,50),rock=2.);c=ctx(f);g=np.random.default_rng(3);P_=[]
+    for i in range(70):a=g.random(4);q=(t*.9+a[0])%1;x=-21+6*int(a[1]*8);P_.append((x+3.4*(a[2]-.5),-.6-4*q,-3.2+1.2*(1-q)*a[3],.35+.9*q,.55*(1-q)))
+    puffs(c,v,P_,(236,246,252),t);label2(c,'1983:|A BARRAGE',176,W/2,290,t,43.5,45.75,YE);label2(c,'THE LAKE WATER|STAYS HIGH',132,W/2,280,t,45.85,48.0,CYN);k=S(t,45.9,46.5)
+    for x in(-9,0,9):
+        for j in range(2):q=(t*.8+j*.5)%1;p=v(x,16,lv+.3+3.2*q);c.new_path();path(c,[(p[0]-36,p[1]+20),(p[0],p[1]-16),(p[0]+36,p[1]+20)]);c.set_line_width(16);rgb(c,WH,k*math.sin(math.pi*q));c.stroke()
+    lay(c,'Simple drawing',38,W/2,H-150,t,43.6,48.0,0,.85);return f,c
+_M0,_B0=MAT,BOT
+def THIN(t):
+    global MAT,BOT
+    k=mix(1,.62,S(t,50.3,51.9));v_=_M0[0].copy();z=v_[:,:,2];v_[:,:,2]=np.where(z<.1,TOP_+(z-TOP_)*k,z);MAT=[v_,*_M0[1:]];BOT=TOP_+(_B0-TOP_)*k
+    f,c,v,d=scene(t,kk(t,(47.95,-.4,-11.6,.4,-.4,4,-1.5),(52.6,1.0,-10.4,.2,1.0,4,-1.4)),z=0,deers=DE[:3]);a=S(t,48.3,49.0)*(1-S(t,50.2,50.5))
+    if a>0:
+        for x in(-2,1.5,5):p,q=v(x,-.05,BOT-.15),v(x,-.05,BED+.25);dashline2(c,p[:2],q[:2],a)
+    w=S(t,50.5,51.1)
+    if w>0:
+        x=-1.2;p,q=v(x,-.05,TOP_),v(x,-.05,BOT);gline(c,[p[:2],q[:2]],RE,16,w);[path(c,[(p[0]-30,y),(p[0]+30,y)]) or (c.set_line_width(11),rgb(c,RE,w),c.stroke()) for y in(p[1],q[1])]
+    MAT,BOT=_M0,_B0;label2(c,"NOW IT CAN'T|SIT LIKE BEFORE",130,W/2,280,t,48.15,50.42,WH);label2(c,'AND IS SLOWLY|GETTING THIN',140,W/2,280,t,50.52,52.6,RE);return f,c
+def dashline2(c,p,q,a):
+    c.save();c.set_dash([24,18],0);path(c,[p,q]);c.set_line_width(9);rgb(c,WH,.9*a);c.stroke();c.restore();x,y=(p[0]+q[0])/2,(p[1]+q[1])/2
+    for s in(-1,1):path(c,[(x-34,y-34*s),(x+34,y+34*s)]);c.set_line_width(15);rgb(c,RE,a);c.stroke()
 def pman(t):
     m=Mesh();s=math.sin(t*4.6)*.26;SK=(176,122,88)
     for k in(-1,1):m.tube([(0,.09*k,.86),(s*k*.5,.09*k,.45),(s*k,.10*k,.03)],.085,(50,60,90),n=6);m.tube([(0,.22*k,1.36),(-s*k*.5,.30*k,1.06),(-s*k*.9+.06,.28*k,.84)],.055,SK,n=6)
     m.cyl(0,0,.80,.17,.62,(236,92,50),n=10,r2=.21);m.box(-.20,0,.95,.18,.30,.42,(40,110,120));m.cyl(0,0,1.40,.065,.12,SK,n=6);m.ball(0,0,1.62,.135,.135,.165,(182,128,92),n=10,m=7);m.ball(-.02,0,1.69,.15,.15,.13,(30,24,22),n=10,m=6);return m.arr()
 def END(t):
-    x=-2.4+(t-47.95)*.62;f,c,v,d=scene(t,kk(t,(47.95,.2,-8.2,1.6,.4,2,-.1),(53.3,1.6,-10.6,1.4,1.4,2,-.6)),deers=(DE[1],DE[3]),extra=(moved(pman(t),x,1.7,TOP_),));label2(c,'WOULD YOU|WALK HERE?',160,W/2,295,t,48.15,99,YE);return f,c
-CUT=[4.95,10.15,17.85,25.45,32.2,47.95]
-SCN=[HOOK,MAPM,CUTS,FIFTH,DEER,lambda t:SEAS(t) if t<41.95 else BREA(t),END]
+    x=-2.4+(t-52.6)*.62;f,c,v,d=scene(t,kk(t,(52.6,.2,-8.2,1.6,.4,2,-.1),(57.9,1.6,-10.6,1.4,1.4,2,-.6)),deers=(DE[1],DE[3]),extra=(moved(pman(t),x,1.7,TOP_),));label2(c,'WOULD YOU|WALK HERE?',160,W/2,295,t,52.75,99,YE);return f,c
+CUT=[4.95,10.15,17.85,25.45,32.2,43.35,48.0,52.6]
+SCN=[HOOK,MAPM,CUTS,FIFTH,DEER,SEAS,BAR,THIN,END]

@@ -40,3 +40,10 @@ Topic demand (YouTube, 1 Jan 2027): cloudburst 80M, Narmada backwards 13M, Arava
 Next: 16 Kashmir to Kanyakumari in 60 seconds, 17 Zojila tunnel (13.153 km, breakthrough 9 June 2026, about 70 percent done in Nov 2026).
 Shorts 16 (h16, NH 44) and 17 (h17, Zojila): made only with maps from earlier Shorts (s9maps, s4maps, s5maps, s2maps). Reusable: Taj Mahal, tiger(ph), forest+bridge, turbines, tunnel mouth and inside, snow slope, avalanche, cut-open mountain cutm(L,shafts), Qutub Minar.
 Chrome stopped saving new files into H:/Downloads on 1 Jan 2027 (blob downloads never arrive). Gemini shows an upload-rights notice: the owner has to press Agree himself.
+
+## Shorts 18-27 (2 Jan 2027)
+Helpers: sea3d.py (draining sea), zk.py (labels L2, measuring line, map names), people.py (people, palms, rice, boats), beasts.py (shark, camel, crocodile, teeth).
+Cut-open ground is the style that works: build the block with Mesh quads at y=0, then draw water on the face with path().
+Fact fixes after the ChatGPT review: Keibul Lamjao mat no longer sits on the lake bed every year (Ithai barrage, 1983); Barren Island had more eruptions until 1832 before the long sleep; rain shadow = much less rain, not none.
+Gemini refuses video and file uploads since 2 Jan (text works). ChatGPT reads contact sheets + script file.
+Flat-shaded floors look like a chess board when the grid is coarse: use 180+ steps and low contrast.

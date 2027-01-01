@@ -54,9 +54,9 @@ def sandg():
     P_=np.stack([X,Y,Z],-1).astype(np.float32);a,b,c_,d=P_[:-1,:-1],P_[:-1,1:],P_[1:,1:],P_[1:,:-1];T=np.concatenate([np.stack([a,b,c_],2).reshape(-1,3,3),np.stack([a,c_,d],2).reshape(-1,3,3)]);n=len(T)//2;z=(T[:n].mean(1)[:,2]+T[n:].mean(1)[:,2])/2;cx=T[:n].mean(1);wet=np.clip(.5+.5*np.sin(cx[:,0]*.22+np.sin(cx[:,1]*.3)*1.4)*np.sin(cx[:,1]*.21+1)-z*2.5,0,1)[:,None];q=np.float32((.82,.70,.54))*(1-wet*.34)+np.float32((.60,.66,.70))*wet*.34;m=Mesh();m.add(T,np.concatenate([q,q]),0);return m.arr()
 SG=sandg();SUNY=dict(DAY,sun=(-.5,.35,.55),sunc=(1.05,.94,.76),amb=(.50,.54,.62),top=(.22,.50,.84),hor=(.96,.90,.80),fog=.0012)
 def WALK(t):
-    u=t-14.65;v=V3((-1.5+u*.42,-9.5+u*.5,2.5+u*.05),(1.2+u*.25,16,1.55),1250,1010);m=Mesh();fr=mix(-4,330,S(t,15.0,17.6)**1.6)
+    u=t-14.65;v=V3((-1.5+u*.42,-9.5+u*.5,2.5+u*.05),(1.2+u*.25,16,1.55),1250,1010);m=Mesh();fr=mix(-7.3,330,S(t,15.85,18.1)**1.8)
     C_=[(220,60,60),(40,120,210),(250,190,40),(60,160,90),(230,110,160),(240,240,240),(150,90,200)]
-    a_=S(t,16.3,17.2)
+    a_=S(t,16.8,17.6)
     for i,(x,y,f_,sp) in enumerate(((-1.35,-3.0,88,.75),(-.6,-2.6,89,.75),(1.5,-1.2,97,.62),(2.5,-.8,95,.62),(2.0,-1.0,96,.62),(.4,15,95,1.1),(-6,20,70,.9),(7,24,110,.9),(-3,33,90,1.),(5,42,90,1.),(-9,45,80,1.))):
         a=math.radians(f_);d=(t-16.)*sp;pman(m,x+math.cos(a)*d-math.cos(a)*(1-a_)*3,y+math.sin(a)*d-(1-a_)*22,C_[i%7],h=.66 if i==4 else 1,ph=t*6.4*sp+i*2,face=f_)
     A=[SG,moved(BT[0],6.6,13,.05,24),moved(BT[1],-7.5,16,.05,-32),moved(BT[2],11,31,.05,60)]
@@ -65,7 +65,10 @@ def WALK(t):
     y=fr;P=[v(x,y+1.6*math.sin(x*.05+t)+.5*math.sin(x*.4+t*2),.03) for x in np.linspace(-y*.75-16,y*.75+16,90)];Q=[v(x,1500,0) for x in np.linspace(1500,-1500,3)];P=[p for p in P if p]
     c.save();path(c,[p[:2] for p in P]+[q[:2] for q in Q if q]);c.close_path();g=C.LinearGradient(0,min(p[1] for p in Q if p),0,max(p[1] for p in P));g.add_color_stop_rgba(0,.52,.74,.88,1);g.add_color_stop_rgba(1,.24,.56,.74,.86);c.set_source(g);c.fill_preserve();c.clip();gg=np.random.default_rng(2)
     for i in range(70):q=y+(gg.random()**2)*260+1;p=v((gg.random()-.5)*q*1.6,q+math.sin(t*1.5+i),.03);l=900/max(p[2],1);path(c,[(p[0]-l*3,p[1]),(p[0]+l*3,p[1])]);c.set_line_width(max(1.2,l*.16));rgb(c,WH,.4);c.stroke()
-    c.restore();gline(c,[p[:2] for p in P],WH,max(3,110/y+2),.9)
+    for j in range(7):                                       # wave crests rolling in
+        q=y+2+60*((1-(t*.10+j/7)%1)**1.8);K=[v(x,q+.5*math.sin(x*.35+j*2+t),.03+.28*math.sin(math.pi*clip(1-(q-y)/62))) for x in np.linspace(-q*.9-14,q*.9+14,70)];K=[p[:2] for p in K if p];al=.75*math.sin(math.pi*clip(1-(q-y)/62))
+        if len(K)>2:path(c,K);c.set_line_width(clip(150/(q+10),2,16));rgb(c,WH,al);c.stroke();path(c,[(a,b+clip(170/(q+10),3,20)) for a,b in K]);c.set_line_width(clip(150/(q+10),2,16));rgb(c,(30,110,160),al*.5);c.stroke()
+    c.restore();gline(c,[p[:2] for p in P],WH,max(3,110/max(y,4)+2),.9)
     label2(c,'A MOMENT AGO:|WAVES',140,W/2,300,t,14.8,16.75,CYN);label2(c,'NOW: PEOPLE|WALKING',150,W/2,300,t,16.9,18.95,WH);label2(c,'ON THE|SEA FLOOR!',170,W/2,310,t,19.05,20.6,YE);return f,c
 # ---------- moon and tides
 def moonp(c,x,y,r):

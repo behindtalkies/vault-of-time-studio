@@ -102,7 +102,7 @@ def old(f,k):
     g=f[...,:3].astype(np.float32);l=g.mean(2,keepdims=True);s=l*np.float32((.70,.88,1.02))+np.float32((6,14,22));f[...,:3]=(g*(1-k)+s*k).clip(0,255)
 def PAST(t):
     f,v=shot(kk(t,(30.8,60,270,110,1250,760),(39.85,20,240,86,1250,780)),t);k=1-S(t,36.7,37.0);old(f,.85*k);c=ctx(f);e1=S(t,31.9,32.8)*(1-S(t,34.0,35.0));plume(c,v,t+3,e1,150,190);e2=S(t,37.05,37.9);plume(c,v,t+5,e2,180,230);lavaf(c,v,t,S(t,37.5,39.4))
-    label2(c,'FIRST RECORDED',116,W/2,215,t,31.1,34.3,WH);hl(c,'1787',330,t,32.0,34.3,YE,y=420);label2(c,'ASLEEP FOR|100+ YEARS',150,W/2,300,t,34.5,36.75,CYN)
+    label2(c,'FIRST RECORDED',116,W/2,215,t,31.1,33.3,WH);hl(c,'1787',330,t,32.0,33.3,YE,y=420);label2(c,'A FEW MORE|UNTIL 1832',146,W/2,290,t,33.35,34.45,YE);label2(c,'ASLEEP FOR|100+ YEARS',150,W/2,300,t,34.5,36.75,CYN)
     if 34.5<t<36.8:
         p=v(CX,CY,0);[glow(c,'Z',60+26*i,p[0]+60+70*i+8*math.sin(t*2+i),p[1]-60-105*i,t,34.8+.35*i,36.7,WH,-8) for i in range(3)]
     hl(c,'1991',330,t,37.0,38.35,HOT,y=330);label2(c,'IT WOKE UP!',170,W/2,300,t,38.5,39.85,RE)
