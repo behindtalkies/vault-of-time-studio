@@ -16,9 +16,9 @@ def road(c,q,w=14,t=0,al=1.,hd=False):
     if hd:x,y=q[-1];g=C.RadialGradient(x,y,2,x,y,w*4);g.add_color_stop_rgba(0,1,1,1,.95*al);g.add_color_stop_rgba(1,1,.8,.2,0);c.set_source(g);c.new_path();c.arc(x,y,w*4,0,7);c.fill()
 tg=lambda c,cam,s,p,t,a,b,col=YE,q=62,h=130,dx=0:tag3d(c,lambda *_:(*cam(*p)[:2],1),s,(0,0,0),t,a,b,col,q,h,dx)
 def HOOK(t):
-    cam=zc(t,(0,82.2,24.6,35,6,0),(3.9,81.9,24.4,37,8,0),(4.9,79.5,27.0,60,14,-2),(6.2,75.4,33.9,230,24,0),(7.3,74.9,34.25,420,30,0));f=paint(cam,[BA],fog=.3);c=ctx(f);area(c,cam,B['INDIA'],YL,.06,6,.85);q=[cam(*p)[:2] for p in RT if t<5.3 or p[1]>30.5];u=S(t,.15,1.9);road(c,part(q,u),16,t,1,t<2.2);tg(c,cam,'Kashmir',PL['Srinagar'],t,.1,4.9,CYN,66,90,-150);tg(c,cam,'Kanyakumari',PL['Kanyakumari'],t,1.0,4.9,CYN,66,110,-190)
+    cam=zc(t,(0,82.2,24.6,35,6,0),(3.9,81.9,24.4,37,8,0),(4.9,79.5,27.0,60,14,-2),(6.2,75.4,33.9,230,24,0),(7.3,74.9,34.25,420,30,0));f=paint(cam,[BA],fog=.3);c=ctx(f);area(c,cam,B['INDIA'],YL,.06,6,.85);q=[cam(*p)[:2] for p in RT if t<5.95 or p[1]>30.5];u=S(t,.15,1.9);road(c,part(q,u),16,t,1,t<2.2);tg(c,cam,'Kashmir',PL['Srinagar'],t,.1,4.9,CYN,66,90,-150);tg(c,cam,'Kanyakumari',PL['Kanyakumari'],t,1.0,4.9,CYN,66,110,-190)
     tg(c,cam,'Srinagar',PL['Srinagar'],t,5.6,99,YE,70,170)
-    hl(c,'JUST 1 ROAD!',170,t,1.45,2.75,YE,y=230);hl(c,'~4,000 KM',190,t,2.85,4.6,HOT,y=230);label2(c,'THE WHOLE TRIP|IN 1 MINUTE',124,W/2,250,t,4.8,7.1,WH);return f,c
+    hl(c,'JUST 1 ROAD!',170,t,1.45,2.75,YE,y=230);hl(c,'NH 44: ~4,000 KM',116,t,2.85,4.6,HOT,y=215);label2(c,'THE WHOLE TRIP|IN 1 MINUTE',124,W/2,250,t,4.8,7.1,WH);return f,c
 # ---------- real mountains between Srinagar and Jammu
 def pxy(n):m=QM[n];N=256*2**m['z'];return lambda lo,la:((lo+180)/360*N-m['x0'],(1-math.asinh(math.tan(math.radians(la)))/math.pi)/2*N-m['y0'])
 def grd(a,g=.58,s=1.45):f=a.astype(np.float32);f=255*(f/255)**g;l=f.mean(2,keepdims=True);f=l+(f-l)*s;return f*np.float32((.9,1.05,1.0))
@@ -253,7 +253,7 @@ def END(t):
     cam=zc(t,(55.2,78.0,14,80,16,0),(56.8,82.2,24.6,36,6,0),(62.3,82.0,24.4,37.5,8,0));f=paint(cam,[BA],fog=.3);c=ctx(f);area(c,cam,B['INDIA'],YL,.06,6,.85);q=[cam(*p)[:2] for p in RT];road(c,q,17,t)
     u=((t-56.7)/2.4)%1
     if t>56.7:x,y=part(q,max(.01,u))[-1];g=C.RadialGradient(x,y,2,x,y,70);g.add_color_stop_rgba(0,1,1,1,1);g.add_color_stop_rgba(1,1,.8,.2,0);c.set_source(g);c.new_path();c.arc(x,y,70,0,7);c.fill()
-    label2(c,'FROM SNOW|TO SEA',160,W/2,255,t,55.35,56.65,CYN);hl(c,'1 ROAD',210,t,56.75,57.75,YE,y=230);label2(c,'IS YOUR CITY|ON THIS ROAD?',132,W/2,245,t,57.9,99,YE)
+    label2(c,'FROM SNOW|TO SEA',160,W/2,255,t,55.35,56.65,CYN);label2(c,'1 ROAD:|NH 44',170,W/2,235,t,56.75,57.75,YE);label2(c,'IS YOUR CITY|ON THIS ROAD?',132,W/2,245,t,57.9,99,YE)
     for i,(s,h,dx) in enumerate((('Srinagar',70,150),('Jammu',40,-190),('Ludhiana',40,190),('Delhi',50,-200),('Agra',30,200),('Gwalior',20,-200),('Nagpur',50,200),('Hyderabad',40,-210),('Bengaluru',40,-190),('Madurai',50,190),('Kanyakumari',-60,-210))):tg(c,cam,s,PL[s],t,57.95+.15*i,99,CYN,40,h,dx)
     return f,c
 CUT=[7.3,10.9,15.1,19.6,20.95,23.1,28.45,40.8,43.5,47.15,51.75,55.2]

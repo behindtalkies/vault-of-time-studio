@@ -90,7 +90,7 @@ def crust(drop,op,t):
         xs=np.linspace(-70,70,57);ys=np.linspace(ya,yb,22);X,Y_=np.meshgrid(xs,ys);Z=hh(X,Y_)+dz;P_=np.stack([X,Y_,Z],-1).astype(np.float32);a,b_,c_,d=P_[:-1,:-1],P_[:-1,1:],P_[1:,1:],P_[1:,:-1];T=np.concatenate([np.stack([a,b_,c_],2).reshape(-1,3,3),np.stack([a,c_,d],2).reshape(-1,3,3)]);zz=T.mean(1)[:,2]-dz;m.add(T,np.where((zz>6)[:,None],np.float32((.60,.52,.40)),np.float32((.42,.58,.30))),5)
     return m
 def FAULT(t):
-    dr=13*S(t,27.0,29.3)+.25*math.sin(t*40)*(27.0<t<29.3);op=0;v=V3(tuple(K(t,(18.3,118,-92,66),(24,126,-70,64),(30.2,128,-46,54))),(0,0,-10),1150,1030);m=crust(dr,op,t);rv=S(t,29.0,29.9)
+    dr=13*S(t,27.0,29.3)+.25*math.sin(t*40)*(27.0<t<29.3);op=0;v=V3(tuple(K(t,(18.3,96,-132,84),(21.4,122,-98,70),(24,128,-66,62),(30.2,128,-40,52))),(0,0,-10),1150,1030);m=crust(dr,op,t);rv=S(t,29.0,29.9)
     if dr>9:m.quad((-70,-4.2,-dr+.3),(70,-4.2,-dr+.3),(70,4.2,-dr+.3),(-70,4.2,-dr+.3),(40,140,220),6)
     f=v.draw(m.arr(),dict(DAY,sun=(.55,-.45,.62),top=(.10,.16,.30),hor=(.34,.42,.56),fog=.0),t,sb=(0,0,105),rock=1.5);c=ctx(f);cr=S(t,24.2,26.2)*(1-S(t,27.6,28.4))
     if cr>0:
@@ -102,7 +102,7 @@ def FAULT(t):
     hl(c,"IT DOESN'T!",200,t,18.6,19.95,RE,y=280);label2(c,'IT HAS ITS|OWN PATH',150,W/2,270,t,20.1,22.0,CYN);label2(c,'CRORES OF|YEARS AGO...',140,W/2,265,t,22.2,24.0,WH);label2(c,'THE GROUND|CRACKED',160,W/2,280,t,24.4,26.8,HOT);label2(c,'AND THE MIDDLE|SANK!',150,W/2,275,t,27.15,29.15,RE);return f,c
 def RIFT(t):
     v=lv(LD,t,(29.1,*at(.42),-4,520,300,1150,820),(33.9,*at(.50),10,470,250,1150,820));f=v.draw(hz=(800,1900));c=ctx(f);riv(c,v,NP[(_d<.9)],NAR,t,20,S(t,31.4,31.9));x,y=at(.52);x1,y1=PX(77.95,23.05);x2,y2=PX(77.95,22.32)
-    tagp3(c,v,'VINDHYA',x1,y1,t,29.45,33.8,GR,72,230,60);tagp3(c,v,'SATPURA',x2,y2,t,30.2,33.8,PNK,72,120,-60);label2(c,'A LONG TRENCH|IN BETWEEN',126,W/2,260,t,30.75,32.25,CYN);label2(c,'A RIFT|VALLEY',190,W/2,300,t,32.4,33.85,YE);return f,c
+    tagp3(c,v,'VINDHYA (NORTH)',x1,y1,t,29.45,33.8,GR,72,230,60);tagp3(c,v,'SATPURA (SOUTH)',x2,y2,t,30.2,33.8,PNK,72,120,-60);label2(c,'A LONG TRENCH|IN BETWEEN',126,W/2,260,t,30.75,32.25,CYN);label2(c,'A RIFT|VALLEY',190,W/2,300,t,32.4,33.85,YE);return f,c
 PNK=(255,120,170)
 def FLY(t):
     u=mix(.05,.965,S(t,34.2,40.0));x,y=at(u);x2,y2=at(min(1,u+.05));a=math.degrees(math.atan2(y-y2,x-x2));a0=8+10*math.sin(u*7);v=LD.view(clip(x+235*math.cos(math.radians(a0)),6,z0.shape[1]-6),y+215*math.sin(math.radians(a0)),LD.H(x,y)*ZS+112,x-60,y,1100,860);f=v.draw(hz=(420,1250));c=ctx(f);n=int(np.searchsorted(_d,u));riv(c,v,list(NP[max(0,n-130):n+1])+[(x,y)],NAR,t,20);p=v(x,y,8)

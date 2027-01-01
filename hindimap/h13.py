@@ -91,7 +91,8 @@ def under(v,t,x,x2=None,sb=(0,0,120)):
     if x2 is not None:A.append(moved(TRb,x2,2.7,-22.0))
     return v.draw(join(*A),DUSK,t,sb=sb,rock=3.)
 def HOOK(t):
-    v=V3((-10+t*2.4,-66+t*1.6,2+t*.4),(0,0,-9.5),1500,1000);f=under(v,t,-14+t*44);c=ctx(f)
+    u=S(t,.55,1.75);w=S(t,2.7,5.6)
+    v=V3((mix(-9,-4,u)+w*22,mix(-24,-58,u)+w*13,mix(9.0,-7,u)+w*1.0),(mix(2,2,u)+w*12,mix(14,0,u),mix(4.2,-12.5,u)-w*1.0),mix(1180,1500,u),mix(1020,1000,u));f=under(v,t,-58+t*44);c=ctx(f)
     label2(c,'A BULLET TRAIN|UNDER THE SEA!',122,W/2,250,t,.05,2.7,CYN);hl(c,"INDIA'S FIRST",140,t,2.85,4.15,YE,y=250);hl(c,'IN MUMBAI',160,t,4.25,5.6,PNK,y=250);lay(c,'Not to scale',38,W-160,H-150,t,.3,5.6,0,.8);return f,c
 def via():                                                 # raised line on pillars across fields
     m=Mesh();g=np.random.default_rng(9)
@@ -108,12 +109,15 @@ def via():                                                 # raised line on pill
 VIA=via()
 def MAPR(t):
     if t<8.8:
-        cam=zc(t,(5.65,72.95,19.4,330,18,0),(8.9,72.95,21.1,205,10,0));f=paint(cam,[BA,B10],al=[1,1],fog=.4);c=ctx(f);area(c,cam,B['INDIA'],YL,.0,5,.55);u=S(t,5.85,8.35);P_=[cam(*p)[:2] for p in RT];gline(c,part(P_,u),CYN,13,1.);x,y=part(P_,u)[-1];c.new_path();c.arc(x,y,20,0,7);rgb(c,WH,1);c.fill()
+        cam=zc(t,(5.65,72.95,19.4,330,18,0),(8.9,72.95,22.0,196,10,0));f=paint(cam,[BA,B10],al=[1,1],fog=.4);c=ctx(f);area(c,cam,B['INDIA'],YL,.0,5,.55);u=S(t,5.85,8.35);P_=[cam(*p)[:2] for p in RT];gline(c,part(P_,u),CYN,13,1.);x,y=part(P_,u)[-1];c.new_path();c.arc(x,y,20,0,7);rgb(c,WH,1);c.fill()
         for i,(n,lo,la) in enumerate(ST):
             if n in('Mumbai','Ahmedabad','Surat','Vadodara'):
                 tag3d(c,lambda *_:(*cam(lo,la)[:2],1),n,(0,0,0),t,5.75 if n=='Mumbai' else 5.85+2.5*(i/10)**.9,8.85,YE if n in('Mumbai','Ahmedabad') else CYN,62,110,(170 if n!='Mumbai' else -190))
         k=int(round(mix(440,508,S(t,7.0,8.2))/2)*2);hl(c,f'{k} KM' if t>7.2 else 'MUMBAI TO AHMEDABAD',170 if t>7.2 else 100,t,5.85 if t<7.2 else 7.2,8.8,WH if t<7.2 else YE,y=240);return f,c
-    u=t-8.8;v=V3((-40+u*20,-62+u*4,30-u*2.5),(10+u*30,6,13),1250,1000);f=v.draw(join(VIA,moved(TR,-20+u*46,-2.7,14.3)),DAY,t,sb=(10+u*30,20,170));c=ctx(f);label2(c,'MOST OF IT RUNS|ON PILLARS',118,W/2,250,t,9.2,12.6,CYN);return f,c
+    u=t-8.8
+    if u<1.9:v=V3((-40+u*26,-62+u*8,30-u*6),(10+u*32,4,13),1250,1000)
+    else:z=u-1.9;v=V3((96+z*5,-15+z*1.5,21-z*.8),(40+z*18,-1.5,15.2),1150,1120)
+    f=v.draw(join(VIA,moved(TR,-20+u*46,-2.7,14.3)),DAY,t,sb=(10+u*30,20,170));c=ctx(f);label2(c,'MOST OF IT RUNS|ON PILLARS',118,W/2,250,t,9.2,12.6,CYN);return f,c
 def CREEK(t):
     if t<20:cam=zc(t,(12.6,72.90,19.075,2500,30,0),(14.6,72.955,19.10,3700,36,3),(18.7,72.97,19.105,4300,40,8))
     f=paint(cam,[BA,B10,B13],al=[1,1,1],fog=.5);c=ctx(f);P_=[cam(*p)[:2] for p in TN];n=len(P_);i0=int(n*uw);u=S(t,12.9,14.4)
