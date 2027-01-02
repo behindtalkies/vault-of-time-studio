@@ -135,7 +135,7 @@ def ERO(t):
         if t>32.5:
             g=np.random.default_rng(i)
             for j in range(16):q=(t*.35*(.7+.6*g.random())+g.random())%1;m_=q*(len(P)-1);e=int(m_);p=(mix(P[e][0],P[min(e+1,len(P)-1)][0],m_-e)+(g.random()-.5)*w*s,mix(P[e][1],P[min(e+1,len(P)-1)][1],m_-e)+(g.random()-.5)*w*s);c.new_path();c.arc(p[0],p[1],5+4*g.random(),0,7);rgb(c,(250,214,140),S(t,32.5,33)*.95);c.fill()
-    rainh(c,t,1-S(t,36.3,37.3),160) if t<37.3 else 0;L2(c,'RAIN ENTERS|THE CRACKS',t,a+.05,32.35,CYN);L2(c,'CARRIES SAND OUT,|GRAIN BY GRAIN',t,32.5,35.4,YE);L2(c,'CRACKS BECOME|TUNNELS!',t,35.5,b,WH);return f,c
+    rainh(c,t,1-S(t,36.3,37.3),160) if t<37.3 else 0;L2(c,'RAIN ENTERS|THE CRACKS',t,a+.05,32.35,CYN);L2(c,'IT DISSOLVES AND|CUTS THE ROCK',t,32.5,35.4,YE);L2(c,'CRACKS BECOME|TUNNELS!',t,35.5,b,WH);return f,c
 def SURV(t):
     a,b=CUT[5],CUT[6];v,y=walkcam(t,a,4,1.5);m=Mesh();Q=[]
     for i,(d,cc) in enumerate(((5.2,(220,70,50)),(7.4,(50,120,210)),(9.8,(240,180,50)))):yy=y+d+.2*math.sin(t+i);x=cpath(yy)+(-.35,.35,0)[i];caver(m,x,yy,.12,cc,88,t*5+i*2,.92);Q.append((x,yy,1.68))
@@ -171,11 +171,11 @@ def FOSS(t):
     u=S(t,a,46.4);v=V3((mix(-3.5,1.6,u),mix(-5.2,-6.6,u),mix(1.7,1.5,u)),(mix(-2.2,1.5,u),0,1.15),1040,1080);f=v.draw(join(WL,BN),WLL,t,sb=(0,0,10),rock=2.);lx=mix(-4,2.5,S(t,a,45.8));p=v(lx,0,1.3);yy,xx=np.mgrid[0:H:8,0:W:8].astype(np.float32);d=np.exp(-((xx-p[0])**2+(yy-p[1])**2)/(2*mix(300,620,S(t,45.4,46.6))**2));d=cv2.resize(d,(W,H))[...,None];g=f[...,:3].astype(np.float32);f[...,:3]=(g*(.16+1.15*d)).clip(0,255)
     k=S(t,46.5,47.2)
     if k>0:w=V3((mix(-1,1.2,S(t,46.5,b)),-10.5,3.4),(0,2,3.4),1120,1000);h=w.draw(join(FQ,moved(mosa(t,(120,164,176),(236,238,220)),mix(6.5,.6,S(t,46.4,b)),0,3.9+.25*math.sin(t*1.5),180+12*math.sin(t),1.12)),dict(SEA,fog=.022,sunc=(.95,1.05,1.0)),t,sb=(0,4,24),rock=2.);f[...,:3]=(f[...,:3].astype(np.float32)*(1-k)+h[...,:3].astype(np.float32)*k).clip(0,255)
-    c=ctx(f);L2(c,'AND WHAT WAS|INSIDE?',t,a+.05,44.2,WH);L2(c,'BONES OF A GIANT|SEA ANIMAL!',t,44.3,47.4,YE);L2(c,'ABOUT 7 CRORE|YEARS OLD!',t,47.5,b,CYN);lay(c,'Mosasaur (drawing)',40,W/2,H-150,t,44.4,b,0,.85);return f,c
+    c=ctx(f);L2(c,'AND WHAT WAS|INSIDE?',t,a+.05,44.2,WH);L2(c,'FOSSILS OF|SEA ANIMALS!',t,44.3,47.4,YE);L2(c,'ABOUT 7 CRORE|YEARS OLD!',t,47.5,b,CYN);lay(c,'Drawing. Reported as a mosasaur',40,W/2,H-150,t,44.4,b,0,.85);return f,c
 def THEN(t):
     a,b=CUT[7],CUT[8];u=S(t,a,b);lv=mix(-3,8.5,S(t,51.45,52.9));v=V3((mix(-16,10,u),-50,mix(15,18,u)),(0,9,4.5),1180,1100);X,Y=np.meshgrid(np.linspace(-90,90,90),np.linspace(-45,150,90));Z=lv+.16*np.sin(X*.4+t*2+Y*.2)+.14*np.sin(Y*.5-t*2.2);A=[HI]
     if lv>-2:A.append(sheet_(X,Y,Z,lambda T:np.repeat((np.float32((.16,.50,.66))*(1+.12*np.sin(T[:len(T)//2].mean(1)[:,0]*.6+T[:len(T)//2].mean(1)[:,1]*.5+t*2))[:,None])[None],2,0).reshape(-1,3).clip(0,1).astype(np.float32)))
-    f=v.draw(join(*A),DL,t,sb=(0,10,60),rock=1.5);c=ctx(f);L2(c,'TODAY:|A HILL',t,a+.05,51.5,WH);L2(c,'LONG AGO:|A SEASHORE!',t,51.6,b,CYN);return f,c
+    f=v.draw(join(*A),DL,t,sb=(0,10,60),rock=1.5);c=ctx(f);L2(c,'TODAY:|A HILL',t,a+.05,51.5,WH);L2(c,'LONG AGO:|THE SEA!',t,51.6,b,CYN);return f,c
 def END(t):
     a=CUT[8]
     if t<55.6:

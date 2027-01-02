@@ -45,7 +45,7 @@ def TWO(t):
         xs=np.linspace(60,105,181);al=alt(np.radians(xs),math.radians(y),s);i=np.where(al>-.6)[0];
         if len(i) and i[0]>0:o.append(cam(xs[i[0]],y)[:2])
     if len(o)>4:gline(c,o,(255,190,80),9,.95)
-    aclock(c,W/2,1500,135,ist,YE,pop(t,a+.3));glow(c,clk(ist)+' AM',96,W/2,1700,t,a+.35,b,WH,0);tgm(c,cam,'ARUNACHAL',AR,t,a+.5,b,YE,44,90,-60);tgm(c,cam,'GUJARAT',GJ,t,a+.9,b,(160,190,255),44,90,30);L2(c,'INDIA IS|SO WIDE...',t,a+.05,18.2,WH);L2(c,'SUNLIGHT CROSSES IT|IN ALMOST...',t,18.3,20.45,CYN,118);hl(c,'2 HOURS!',240,t,20.5,b,YE,y=285);return f,c
+    aclock(c,W/2,1500,135,ist,YE,pop(t,a+.3));glow(c,clk(ist)+' AM',96,W/2,1700,t,a+.35,b,WH,0);tgm(c,cam,'ARUNACHAL',AR,t,a+.5,b,YE,44,90,-60);tgm(c,cam,'GUJARAT',GJ,t,a+.9,b,(160,190,255),44,90,30);L2(c,'INDIA IS|SO WIDE...',t,a+.05,18.2,WH);L2(c,'SUNRISE GAP,|EAST TO WEST...',t,18.3,20.0,CYN);L2(c,'ALMOST|2 HOURS!',t,20.05,b,YE);return f,c
 def MATH(t):
     a,b=CUT[3],CUT[4];cam=zc(t,(a,82.5,20.5,33,0,0),(b,82.5,20.8,33.5,0,0));f,c=imap(t,cam,9.5);k=S(t,23.9,25.2)
     for i,lo in enumerate(range(68,99)):

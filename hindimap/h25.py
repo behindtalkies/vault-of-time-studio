@@ -84,9 +84,12 @@ def seaw(t,lv,add=0.,beasts_=1.,x=None):
 SEAB=sandblock(0.,wet=1.)
 def BACK(t):
     a,b=CUT[2],CUT[3];s=1-S(t,20.3,21.5);lv=mix(-1.5,5.2,S(t,21.55,23.1));u=S(t,a,b);v=V3((mix(-2.5,0,u),mix(-15.5,-14.5,u),mix(4.4,3.9,u)),(0,5,mix(1.1,1.5,u)),1180,1100);A=[sandblock(s,wet=S(t,21.5,22.3)) if s>0 else SEAB,TH]
-    if t<20.9:A.append(cam_(t,-3+.9*(t-a),5.5,1.25))
+    CM=cam_(t,-3+.9*(t-a),5.5,1.25) if t<20.35 else None
+    if t<19.7:A.append(CM)
     if lv>-1.2:A.append(waters(t,lv))
-    f=v.draw(join(*A),DES,t,sb=(0,4,24),rock=2.);c=ctx(f);front(c,v,t,lv,lambda x:rockz(x,0))
+    f=v.draw(join(*A),DES,t,sb=(0,4,24),rock=2.);q_=1-S(t,19.7,20.35)
+    if 19.7<=t<20.35:g_=v.draw(join(*A,CM),DES,t,sb=(0,4,24),rock=2.);f[...,:3]=(f[...,:3].astype(np.float32)*(1-q_)+g_[...,:3].astype(np.float32)*q_).clip(0,255)
+    c=ctx(f);front(c,v,t,lv,lambda x:rockz(x,0))
     if 20.3<t<21.8:
         g=np.random.default_rng(6);P_=[]
         for i in range(70):q=g.random(4);w=(t*1.1+q[0])%1;P_.append((-9+20*w+2*q[1],.5+12*q[2],.6+2.4*w*q[3]+1,.6+1.5*q[3],.5*math.sin(math.pi*w)*math.sin(math.pi*clip((t-20.3)/1.5))))

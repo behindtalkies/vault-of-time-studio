@@ -56,10 +56,13 @@ def stack(n,q=1.,drop=0.):
     for i in range(int(n)):o.append(moved(MN,MX,MY,z0+i*1.96,i*31,1.0))
     return join(*o) if o else None
 def HOOK(t):
-    p=S(t,.35,2.2);T1,T2,T3=A_[0],A_[1],A_[2]                       # fall starts, ends, pulled back
+    p=S(t,.25,1.75);T1,T2,T3=A_[0],A_[1],A_[2]                       # fall starts, ends, pulled back
     zt=0.;zb=float(base(MX))*ZK;u=S(t,T1,T2);w=S(t,T2+.05,T3);far_=((170,-330,150),(262,20,-30));d=S(t,T1-1.1,T1)
-    nr=((MX-3,MY-12,mix(3,zb+9,u)),(MX+2.3,MY,mix(-1.5,zb+4,u)));o=(mix(.0,1.,S(t,0,T1))*14,);fa=((200+o[0],-360,150),(318,20,-10));fb=((310,-440,60),(338,20,-46));pos=[mix(mix(a,b,d),c_,w) for a,b,c_ in zip(fa[0],nr[0],fb[0])];at=[mix(mix(a,b,d),c_,w) for a,b,c_ in zip(fa[1],nr[1],fb[1])];v=V3(pos,at,1150,mix(mix(1180,960,d),1120,w));st=stack(N_) if t>T1-1.4 else None
-    f=v.draw(join(block(pit=p),st),LV,t,sb=(0,0,1400),rock=2.);c=ctx(f);L2(c,'UNDER UP AND|BIHAR...',t,.05,1.75,WH);L2(c,'A GIANT|HOLE!',t,1.85,T1+.05,YE)
+    nr=((MX-3,MY-12,mix(3,zb+9,u)),(MX+2.3,MY,mix(-1.5,zb+4,u)));o=(mix(.0,1.,S(t,0,T1))*14,);fa=((225+o[0],-300,235),(300,25,-38));fb=((310,-440,60),(338,20,-46));pos=[mix(mix(a,b,d),c_,w) for a,b,c_ in zip(fa[0],nr[0],fb[0])];at=[mix(mix(a,b,d),c_,w) for a,b,c_ in zip(fa[1],nr[1],fb[1])];v=V3(pos,at,mix(1420,1150,max(d,w)),mix(mix(1090,960,d),1120,w));st=stack(N_) if t>T1-1.4 else None
+    f=v.draw(join(block(pit=p),st),LV,t,sb=(0,0,1400),rock=2.);c=ctx(f);k_=S(t,1.3,1.9)*(1-S(t,2.9,3.4))
+    if k_>0:
+        zb_=lambda x:float(base(x))*ZK;P_=[v(x,0,zb_(x)) for x in np.linspace(78,375,40)]+[v(375,0,0),v(375,70,0)]+[v(x,70,0) for x in np.linspace(375,78,20)];P_=[q[:2] for q in P_ if q];path(c,P_);c.close_path();c.set_line_width(9);rgb(c,YE,k_*(.65+.35*math.sin(t*9)));c.stroke()
+    L2(c,'UNDER UP AND|BIHAR...',t,.05,1.75,WH);L2(c,'A GIANT|HOLE!',t,1.85,T1+.05,YE)
     if T1<t<T2+.3:k=1+int(81*u);hl(c,f'{k}' if k<81 else '80+',250,t,T1+.1,T2+.3,YE,y=250);lay(c,'QUTUB MINARS',86,W*.60,410,t,T1+.15,T2+.3,0,1)
     L2(c,'80+ QUTUB|MINARS DEEP!',t,T2+.4,CUT[0],YE);note(c,t,.3,CUT[0]);return f,c
 def UPB(c,cam,t,k):

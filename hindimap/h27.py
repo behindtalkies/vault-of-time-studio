@@ -130,7 +130,7 @@ def NOLAKE(t):
     a,b=CUT[5],CUT[6];m=36.3
     if t<m and t>34.0:
         if GR_ is None:GR_=grainm()
-        u=S(t,34.0,m);v=V3((0,mix(-13,-9.5,u),0),(0,0,.25*u),1180,980);f=v.draw(GR_,dict(DK,sun=(-.5,-.7,.5),fog=0),t,sb=(0,0,10),rock=2.);c=ctx(f);g=np.random.default_rng(4)
+        u=S(t,34.0,m);v=V3((0,mix(-9.2,-7.6,u),0),(0,0,.25*u),1180,960);f=v.draw(GR_,dict(DK,sun=(-.5,-.7,.5),fog=0),t,sb=(0,0,10),rock=2.);c=ctx(f);g=np.random.default_rng(4)
         for i in range(60):a_=g.random(3);q=(t*.12+a_[1])%1;p=v(-3.5+7*a_[0],.9,-6+12*q);z=v.D[int(clip(p[1],0,H-1)),int(clip(p[0],0,W-1))]>p[2]-.6;z and (c.new_path(),c.arc(p[0],p[1],8+9*a_[2],0,7),c.set_line_width(4),rgb(c,WH,.8),c.stroke())
         L2(c,'WATER SITS BETWEEN|SAND GRAINS',t,34.1,m,YE,118);return f,c
     u=S(t,a,34.0) if t<34 else S(t,m,b);v=V3((0,-19 if t<34 else mix(-27,-23,u),2.2),(0,0,-2.0),1180,1060);f=v.draw(base(t),DK,t,sb=(0,8,34),rock=2.);c=ctx(f);frontsea(c,v,t);salt(c,v,t);lens(c,v,t)
