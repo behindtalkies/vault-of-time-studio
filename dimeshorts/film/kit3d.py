@@ -83,6 +83,14 @@ def fog(size,dens,col=(.8,.85,.9),z=40):
     m=bpy.data.materials.new('fog');m.use_nodes=True;n=m.node_tree.nodes;n.clear();o=n.new('ShaderNodeOutputMaterial');v=n.new('ShaderNodeVolumePrincipled');v.inputs['Density'].default_value=dens;v.inputs['Color'].default_value=(*col,1);m.node_tree.links.new(v.outputs[0],o.inputs['Volume']);return box('fog',(0,0,z/2-1),(size,size,z),m,None,0)
 def grid(f,x0,x1,y0,y1,nx,ny,m,name='g'):
     V=[(x0+(x1-x0)*i/nx,y0+(y1-y0)*j/ny) for j in range(ny+1) for i in range(nx+1)];return mesh(name,[(x,y,f(x,y)) for x,y in V],[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)],m,None,(0,0,0),0,True)
+def fist(P,sk,r=.0105,z=0.,d=1):                           # a hand closed round an upright stick at the origin; arm comes from below left, d=-1 from the right
+    c=[((-.055*d,-.020,z-.035),(-.030*d,-.008,z+.005),.034,.030),((-.030*d,-.006,z-.022),(-.026*d,-.004,z+.026),.026,.024)]
+    for i,zz in enumerate((.030,.010,-.010,-.029)):
+        R_=r+.0105-i*.0005;q=.0112-.0006*i;pts=[(R_*1.25*math.cos(a)*-d,R_*1.18*math.sin(a),z+zz-.002*j) for j,a in enumerate([math.radians(v) for v in(-35,-80,-125,-170,-215,-245)])]
+        pts=[(-.030*d,-.016,z+zz)]+pts
+        for a,b in zip(pts,pts[1:]):c.append((a,b,q,q*.96))
+    c+=[((-.040*d,-.022,z+.018),(-.018*d,-.030,z+.044),.0150,.0125),((-.018*d,-.030,z+.044),(.006*d,-.026,z+.047),.0122,.0100)]
+    return clay('fist',c,sk,P,.0026,5)
 def shot(p,q=95):
     s=bpy.context.scene;s.render.image_settings.file_format='JPEG';s.render.image_settings.quality=q;s.render.filepath=os.path.abspath(p);bpy.ops.render.render(write_still=True)
 def clay(name,parts,m,parent=None,vox=.012,smooth=6):       # melt simple balls and tapered limbs into one soft body (hands, arms, heads, animals)
