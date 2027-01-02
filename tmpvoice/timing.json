@@ -1,0 +1,47 @@
+{
+ "tempo": 1.05,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 3.937,
+   "text": "On D-Day, Nazi Germany had three hundred and thirty-six days left.",
+   "spoken": "On D-Day, Nazi Germany had three hundred and thirty-six days left."
+  },
+  {
+   "chapter": 1,
+   "start": 5.437,
+   "end": 29.061,
+   "text": "The Western Allies are coming from one side. The Soviets from the other. Between the two fronts: about eleven hundred miles. Watch that number.\n\nJune 1944. The Allies land in Normandy. It takes them seven weeks just to break out. But in the east, the Soviets smash the center of the German line. In a few weeks, twenty-eight German divisions are destroyed.",
+   "spoken": "The Western Allies are coming from one side. The Soviets from the other. Between the two fronts: about eleven hundred miles. Watch that number.\n\nJune 1944. The Allies land in Normandy. It takes them seven weeks just to break out. But in the east, the Soviets smash the center of the German line. In a few weeks, twenty-eight German divisions are destroyed."
+  },
+  {
+   "chapter": 1,
+   "start": 29.511,
+   "end": 48.229,
+   "text": "Mid-August: eight hundred and fifty miles. Paris is free on the twenty-fifth. Three weeks later, just six hundred. People say it could be over by Christmas.\n\nBut the advance is already slowing. Patton's tanks are running out of gas. There's plenty back in Normandy. The trucks just can't bring it fast enough.",
+   "spoken": "Mid-August: eight hundred and fifty miles. Paris is free on the twenty-fifth. Three weeks later, just six hundred. People say it could be over by Christmas.\n\nBut the advance is already slowing. Patton's tanks are running out of gas. There's plenty back in Normandy. The trucks just can't bring it fast enough."
+  },
+  {
+   "chapter": 1,
+   "start": 48.679,
+   "end": 76.063,
+   "text": "For three months, progress in the west is painfully slow. Then Hitler gambles. He sends some of his best tank divisions west. December sixteenth: the Battle of the Bulge. The Germans push fifty miles. The Americans fight back. And now, German tanks are running low on gas, too.\n\nJanuary twelfth. The Soviets attack. Three hundred miles in three weeks. They stop about forty miles from Berlin.",
+   "spoken": "For three months, progress in the west is painfully slow. Then Hitler gambles. He sends some of his best tank divisions west. December sixteenth: the Battle of the Bulge. The Germans push fifty miles. The Americans fight back. And now, German tanks are running low on gas, too.\n\nJanuary twelfth. The Soviets attack. Three hundred miles in three weeks. They stop about forty miles from Berlin."
+  },
+  {
+   "chapter": 1,
+   "start": 76.513,
+   "end": 102.531,
+   "text": "March seventh. At Remagen, American soldiers find a bridge over the Rhine, still standing. They run across. March fifteenth: three hundred and ten miles left. April first: two hundred. April fifteenth: eighty.\n\nJust ten days later, near a small town called Torgau, American soldiers meet Soviet soldiers. The gap is zero. Germany is cut in two.",
+   "spoken": "March seventh. At ray-mah-ghen, American soldiers find a bridge over the Rhine, still standing. They run across. March fifteenth: three hundred and ten miles left. April first: two hundred. April fifteenth: eighty.\n\nJust ten days later, near a small town called tor-gow, American soldiers meet Soviet soldiers. The gap is zero. Germany is cut in two."
+  },
+  {
+   "chapter": 1,
+   "start": 102.981,
+   "end": 109.043,
+   "text": "It took three hundred and twenty-three days to close that gap. And thirteen more to end the war in Europe.",
+   "spoken": "It took three hundred and twenty-three days to close that gap. And thirteen more to end the war in Europe."
+  }
+ ]
+}
