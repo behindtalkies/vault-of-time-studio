@@ -141,11 +141,19 @@ def welcome2(t,**k):return welcome(t,**k)
 def letter2(t,**k):return letter(t+4.13,**k)
 def letter(t,**k):                                         # desk by lamp light: a pouch of coins is pushed back, a city plan stays
     s=reset(sun_el=8,sun_az=200,sky=.05,exp=.95,energy=0,skycol=(.10,.16,.32),**k);table(False);pp=paper_mat();ink=mat('ink',(.05,.03,.02),.8,0,.1,5,0);rd=mat('redl',(.55,.03,.03),.6,0,.1,5,0)
-    P=grid(lambda x,y:.004+.0018*nz.noise((x*8,y*8,1)),-.26,.26,-.30,.30,60,60,pp,'plan');R=random.Random(9);L=[]
-    for i in range(7):x=-.22+i*.073+R.uniform(-.01,.01);L.append([(x,-.27,.0075),(x+R.uniform(-.03,.03),0,.0075),(x+R.uniform(-.04,.04),.27,.0075)])
-    for i in range(8):y=-.25+i*.072;L.append([(-.24,y,.0075),(0,y+R.uniform(-.03,.03),.0075),(.24,y+R.uniform(-.03,.03),.0075)])
-    for q in L:tube(q,.0011,ink)
-    tube([(-.25,.16,.0078),(-.13,.10,.0078),(-.06,.17,.0078),(.02,.05,.0078),(.10,.09,.0078),(.25,-.02,.0078)],.010,mat('riv',(.22,.33,.40),.7,0,.1,5,0)).scale=(1,1,.1)
+    P=grid(lambda x,y:.004+.0003*nz.noise((x*8,y*8,1)),-.26,.26,-.30,.30,60,60,pp,'plan');R=random.Random(9);X=[-.235+i*.047+R.uniform(-.006,.006) for i in range(11)];Y=[-.27+i*.044+R.uniform(-.005,.005) for i in range(12)];bl=mat('blk',(.50,.27,.14),.95,0,.15,30,.1);gr=mat('prk',(.22,.32,.13),.95,0,.15,30,.1)
+    pt=lambda i,j:Vector((X[i]+.016*math.sin(j*.55+.4),Y[j]+.014*math.sin(i*.5)+.006*i*.3,.0046));rv=lambda x:.10-.10*x+.045*math.sin(x*14)        # printed town plan: blocks, streets, a park, a river
+    for i in range(10):
+        for j in range(11):
+            q=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)];c=sum(q,Vector())/4
+            if abs(c.y-rv(c.x))<.030 or max(abs(v.x) for v in q)>.25 or max(abs(v.y) for v in q)>.255:continue
+            park=(i,j) in((2,3),(3,3),(7,6));V=[c+(v-c)*.80 for v in q]
+            if park or R.random()<.35:mesh('b',V,[(0,1,2,3)],gr if park else bl)
+            else:
+                m1=(V[0]+V[1])/2;m2=(V[3]+V[2])/2;e_=(V[1]-V[0])*.045;mesh('b',[V[0],m1-e_,m2-e_,V[3]],[(0,1,2,3)],bl);mesh('b',[m1+e_,V[1],V[2],m2+e_],[(0,1,2,3)],bl)
+    for a,b in(((-.248,-.288),(.248,-.288)),((.248,-.288),(.248,.288)),((.248,.288),(-.248,.288)),((-.248,.288),(-.248,-.288))):tube([(*a,.0048),(*b,.0048)],.0006,ink)
+    words('WARSZAWA',.030,ink,(0,.268,.0045),(0,0,0),None,.0001)
+    rv_=[(x,rv(x),.0047) for x in [-.246+.0123*k for k in range(41)]];mesh('riv',[(x,y+d,z) for d in(-.019,.019) for x,y,z in rv_],[(k,k+1,42+k,41+k) for k in range(40)],mat('riv',(.10,.22,.31),.6,0,.1,5,0))
     u=max(0,min(1,(t-1.5)/1.5));u=u*u*(3-2*u);lt=mat('pouch',(.20,.075,.035),.75,0,.4,18,.5);go=mat('coin',(.90,.60,.20),.24,1.,.2,40,.1);C=empty((.115+.27*u,-.10-.12*u,0));clay('pch',[((0,0,.032),(0,0,.045),.050,.046),((0,0,.06),(0,0,.095),.034,.018),((0,0,.098),(0,0,.118),.018,.030)],lt,C,.006,5);tube([(.021*math.cos(a),.021*math.sin(a),.094) for a in [2*math.pi*i/20 for i in range(21)]],.0028,mat('crd',(.5,.36,.16),.9,0,.2,20,.2),C)
     for i in range(9):a=R.uniform(0,6);q=R.uniform(.055,.085);cyl('cn',(q*math.cos(a),q*math.sin(a),.008+.0035*(i%2)),(q*math.cos(a)+.0003,q*math.sin(a),.0112+.0035*(i%2)),.0125,go,C,40,None,.0006)
     v=max(0,min(1,(t-5.35)/1.6));
