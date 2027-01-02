@@ -179,6 +179,55 @@ def medal(t,**k):                                          # gold medal turns on
             a=math.radians(-78+i*15)*s_+(-math.pi/2+math.pi/2 if s_>0 else math.pi);a=math.radians(-90)+s_*math.radians(14+i*13);x,y=.0470*math.cos(a),.0470*math.sin(a);o=ball((x,y,.0042),.0052,go2,M,(1,.42,.35),16);o.rotation_euler=(0,0,a+s_*1.0)
     cyl('bar',(0,.070,0),(0,.079,0),.004,go,M);lathe('ring',[(.0,0)],go,M) if 0 else None
     area((-.45,-.30,.55),(0,0,.08),8,.20,(1,.80,.55));area((.55,.2,.40),(0,0,.08),7,.25,(.45,.62,1.));area((0,-.6,.25),(0,0,.08),2.2,.5,(1,.85,.65));return s
+def school(t,**k):                                         # a hill-village schoolroom, 1860s: window light, slates, the teacher from behind at a wall map
+    s=reset(sun_el=27,sun_az=72,sky=.55,exp=.85,energy=13,suncol=(1,.80,.55),skycol=(.42,.56,.80),**k);random.seed(5)
+    wl=mat('mud',(.52,.38,.25),.95,0,.35,1.6,.5,(.36,.25,.16));wd=wood();st=mat('slate',(.045,.05,.055),.55,0,.3,9,.15);ch=mat('chalk',(.78,.77,.72),.95,0,.2,30,.3);fl=mat('floor',(.30,.20,.125),.95,0,.35,1.3,.6)
+    box('floor',(0,1,-.05),(7,8,.1),fl,None,0);box('back',(0,3.6,1.6),(7,.3,3.4),wl,None,0);box('left',(-2.5,1,1.6),(.3,8,3.4),wl,None,0)
+    for a in((0,1.,.35),(0,1.,2.75)):box('r',(2.3,a[1],a[2]),(.3,8,.9 if a[2]<1 else 1.3),wl,None,0)     # right wall with a long window
+    for y in(-2.4,.35,2.9):box('r2',(2.3,y,1.45),(.3,1.5,1.5),wl,None,0)
+    for y in(-.95,1.63):[box('bar',(2.3,y+d,1.45),(.05,.05,1.5),wd,None,.005) for d in(-.3,0,.3)]
+    for i in range(7):cyl('beam',(-2.6,-2+i*1.0,3.05),(2.4,-2+i*1.0,3.05),.075,wd,None,16)
+    box('ceil',(0,1,3.2),(7,8,.1),wd,None,0)
+    pp=paper_mat();mp=grid(lambda x,y:.006*math.sin(x*6)+.004*nz.noise((x*4,y*4,2)),-.82,.82,-.62,.62,60,50,pp,'map');mp.rotation_euler=(math.radians(90),0,0);mp.location=(-.35,3.42,1.72)
+    for z in(1.08,2.36):cyl('rod',(-1.23,3.40,z),(.53,3.40,z),.022,wd,None,16)
+    ink=mat('ink',(.05,.025,.015),.8,0,.1,5,0);L=[[(-.70,-.10),(-.5,.05),(-.28,.02),(-.05,.12),(.2,.08),(.45,.2),(.70,.17)],[(-.62,.38),(-.42,.33),(-.3,.42)],[(-.55,-.42),(-.32,-.28),(-.2,-.45),(0,-.30),(.18,-.48),(.45,-.34)],[(-.28,.02),(-.2,-.2),(-.32,-.28)]]
+    for q in L:tube([(x-.35,3.40,y+1.72) for x,y in q],.0055,ink)
+    for r in range(2):
+        for c in range(3):
+            x,y=-1.35+c*1.05,.2+r*1.05;box('desk',(x,y,.36),(.78,.36,.04),wd,None,.006);[box('leg',(x+a,y,.17),(.05,.30,.34),wd,None,.005) for a in(-.33,.33)]
+            o=box('sl',(x-.12,y,.392),(.30,.21,.012),st,None,.003);o.rotation_euler=(0,0,random.uniform(-.25,.25));f=box('fr',(x-.12,y,.390),(.34,.25,.010),wd,None,.003);f.rotation_euler=o.rotation_euler
+            for j in range(3):tube([(x-.23,y+.05-j*.045,.400),(x-.12,y+.055-j*.045,.400),(x-.03+.02*j,y+.05-j*.045,.400)],.0022,ch)
+            cyl('ch',(x+.17,y-.02,.388),(x+.23,y+.02,.388),.007,ch,None,12)
+    for i in range(5):box('bk',(1.62,2.2,.10+i*.055),(.34,.25,.05),mat('bk%d'%i,[(.25,.05,.04),(.07,.12,.16),(.28,.18,.07),(.10,.14,.07),(.20,.09,.05)][i],.7,0,.4,9,.2),None,.006,(0,0,i*.3-.5))
+    M=empty((.42,2.35,0));M.rotation_euler=(0,0,.22);man(M,0.,coat=(.30,.24,.17),hood=(.10,.085,.08),walk=0,stick=0,pack=0,seed=2);fog(7,.055,(1,.90,.75),3.3);return s
+def steps(t,**k):                                          # only boots and the hem of the coat: equal steps along a dusty trail
+    s=reset(sun_el=17,sun_az=-118,sky=.42,exp=.55,energy=7.,suncol=(1,.74,.48),skycol=(.32,.46,.74),**k);random.seed(8);yy=t*.78
+    g=mat('trail',(.42,.31,.21),.95,0,.35,2.2,.9,(.27,.19,.125));h=lambda x,y:.035*nz.noise((x*1.7,y*1.7,3))+.012*nz.noise((x*9,y*9,1))+.35*max(0,abs(x)-1.1)**1.3*(1+.5*nz.noise((x,y,7)))
+    FP=[(.105*(1 if i%2 else -1),-1.6+i*.50) for i in range(20)];FP=[(x,y) for x,y in FP if y<yy-.28]
+    def hh(x,y):
+        z=h(x,y)
+        for a,b in FP:
+            d=((x-a)/.062)**2+((y-b)/.15)**2
+            if d<2:z+=-.022*max(0,1-d)**.5 if d<1 else .007*(1-(d-1))
+        return z
+    grid(h,-30,30,4.2,70,160,160,g);grid(hh,-2.4,2.4,-2.6,4.3,300,440,g)
+    st=[mat('st%d'%i,c,.9,0,.4,7,.6) for i,c in enumerate([(.30,.27,.25),(.22,.19,.17),(.38,.33,.28)])]
+    for i in range(170):
+        x,y=random.uniform(-2.3,2.3),random.uniform(-2.3,9);r=random.uniform(.008,.03)*(2.6 if abs(x)>1. and random.random()<.25 else 1)
+        if abs(x)<.25:continue
+        o=ball((x,y,h(x,y)+r*.3),r,random.choice(st),None,(1,random.uniform(.7,1.3),random.uniform(.55,.8)),12);o.rotation_euler=(random.random(),random.random(),random.random()*6)
+    mt=mat('mts',(.40,.42,.50),1,0,.3,.01,.3,(.24,.27,.35));grid(lambda x,y:-2+70*max(0,.2+nz.noise((x*.006,y*.006,4))+.5*nz.noise((x*.015,y*.015,2)))*min(1,(y-70)/160),-420,420,70,520,200,120,mt)
+    P=empty((0,yy,h(0,yy)-.02));man(P,t*1.0,stick=1,pack=0);fog(900,.0009,(.95,.82,.68),120);return s
+def hand_night(t,**k):                                     # Lhasa: the same hand by lantern light; a stranger's shadow slides over it
+    s=reset(sun_el=8,sun_az=200,sky=.05,exp=.75,energy=0,skycol=(.05,.10,.26),**k);ms,br,st=beadset();P=empty((0,0,0));tr=.0009*math.sin(t*31)
+    P.location=(tr,0,tr);fingers_hand(P,SK(),0)
+    sl=mat('sleeve',(.24,.032,.028),.95,0,.35,30,.5,(.13,.016,.015),sheen=.3);lathe('cuff',[(.040,-.30),(.050,-.20),(.056,-.11),(.060,-.085),(.055,-.082),(.050,-.11)],sl,P,48,(0,0,0),1).rotation_euler=(0,math.radians(90),0)
+    Q=[];tx,ty,tz=.084,-.038,-.040
+    for i in range(121):ang=math.pi*(i/60-1);Q.append((tx-.006+.062*math.sin(ang)*(1-.18*math.cos(ang)),ty+.012*math.sin(ang),tz-.145+.145*math.cos(ang)))
+    loop(Q,.0104,ms,br,st,10,P)
+    wl=mat('wallw',(.50,.42,.33),.95,0,.35,1.5,.6,(.34,.27,.20));box('wall',(0,1.15,0),(5,.1,4),wl,None,0);lp=point((-.55,-.55,.42),9,(1,.56,.24),.03);area((.6,-.3,.5),(0,0,-.1),.9,.4,(.35,.52,1.))
+    dk=mat('dkman',(.02,.016,.015),1,0,.1,2,0);x=1.7-1.15*max(0,min(1,t/2.2));H_=empty((x-1.02,.62,-1.02));man(H_,0.,coat=(.055,.045,.06),hood=(.09,.05,.03),walk=0,stick=1,pack=0,seed=4);return s
+def stars(t,**k):return lhasa(t,**k)
 def last(t,**k):                                           # dawn, wide: a small man and a long line of footprints
     return snowpass(t+3.,**k)
 e=lambda u:u*u*(3-2*u)
@@ -190,6 +239,10 @@ def view(w,t,D):
     if w=='snowpass':cam((1.25-.3*v,-5.8+.95*t,1.55+.15*v),(.25,6+.3*t,2.45),32,6.0,4.5)
     if w=='lhasa':cam((-.25+.35*v,3.6+.5*v,10.75+.05*v),(.1,40,19.5+1.5*v),33,5.2,7)
     if w=='medal':cam((.03-.05*v,-.44+.03*v,.19),(0,0,.074),58,.45,4)
+    if w=='school':cam((-.95+.35*v,-2.15+.35*v,1.50),(.10,2.6,1.28),30,4.6,5)
+    if w=='steps':cam((.62-.10*v,-1.25+.78*t,.30),(-.03,.35+.78*t,.34),38,1.45,3.2)
+    if w=='hand_night':cam((.085-.02*v,-.50+.07*v,-.01),(.055,0,-.085),46,.44-.07*v,2.8)
+    if w=='stars':cam((-.75+.35*v,7.15+.1*v,10.62+.05*v),(.55-.1*v,11.5,11.05+.35*v),30,1.7,2.8)
     if w=='last':cam((3.5-1.0*v,-12.5+.95*t*.2,6.5+2.5*v),(.3,26,7.5+3*v),30,14,8)
 if __name__=='__main__':
     import time
