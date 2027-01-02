@@ -102,22 +102,33 @@ def snowmat():
     sn=mat('snow',(.82,.87,.94),.62,0,.05,.6,.35,(.70,.77,.88),sss=.05);n=sn.node_tree.nodes;l=sn.node_tree.links;b=n['Principled BSDF'];g=n.new('ShaderNodeNewGeometry');sp=n.new('ShaderNodeSeparateXYZ');nt=n.new('ShaderNodeTexNoise');nt.inputs['Scale'].default_value=.12;nt.inputs['Detail'].default_value=12;tc=n.new('ShaderNodeTexCoord');l.new(tc.outputs['Object'],nt.inputs['Vector'])
     ad=n.new('ShaderNodeMath');ad.operation='ADD';mu=n.new('ShaderNodeMath');mu.operation='MULTIPLY';mu.inputs[1].default_value=.42;rp=n.new('ShaderNodeValToRGB');rp.color_ramp.elements[0].position=.80;rp.color_ramp.elements[1].position=.96;mx=n.new('ShaderNodeMix');mx.data_type='RGBA'
     l.new(g.outputs['Normal'],sp.inputs[0]);l.new(nt.outputs[0],mu.inputs[0]);l.new(sp.outputs['Z'],ad.inputs[0]);l.new(mu.outputs[0],ad.inputs[1]);l.new(ad.outputs[0],rp.inputs[0]);old=b.inputs['Base Color'].links[0].from_socket;cs=[q for q in mx.inputs if q.type=='RGBA'];cs[0].default_value=(.05,.05,.062,1);l.new(old,cs[1]);l.new(rp.outputs[0],mx.inputs[0]);l.new([q for q in mx.outputs if q.type=='RGBA'][0],b.inputs['Base Color']);return sn
-def man(P,t,coat=(.22,.030,.027),hood=(.42,.21,.06),walk=1,stick=1,pack=1,seed=0,hem=0.,amp=1.):   # traveller from behind: thick long coat, fur hat, pack roll
-    sw=math.sin(t*5.0+seed)*walk;rb=mat('robe%d'%seed,coat,.95,0,.4,7,.5,tuple(v*.45 for v in coat),sheen=.35);hd=mat('hood%d'%seed,hood,.95,0,.4,30,.8,tuple(v*.45 for v in hood),sheen=.4);le=mat('lea%d'%seed,(.085,.045,.025),.6,0,.5,14,.35);sk=SK();fu=mat('fur%d'%seed,(.20,.14,.09),1,0,.6,70,1.,(.05,.035,.022),sheen=.5)
+def man(P,t,coat=(.22,.030,.027),hood=(.42,.21,.06),walk=1,stick=1,pack=1,seed=0,hem=0.,amp=1.,head='hat',fur=1,legs=None,belt=1,fat=1.):   # traveller from behind: thick long coat, fur hat, pack roll
+    sw=math.sin(t*5.0+seed)*walk;rb=mat('robe%d'%seed,coat,.95,0,.4,7,.5,tuple(v*.45 for v in coat),sheen=.35);hd=mat('hood%d'%seed,hood,.95,0,.4,30,.8,tuple(v*.45 for v in hood),sheen=.4);le=mat('lea%d'%seed,(.085,.045,.025),.6,0,.5,14,.35);sk=SK();fu=mat('fur%d'%seed,(.20,.14,.09),1,0,.6,70,1.,(.05,.035,.022),sheen=.5);lg=mat('leg%d'%seed,legs,.9,0,.3,20,.3) if legs else le
     N=72;V=[];up=lambda z:z if z>.92 else .92-(.92-z)*(.92-.10-hem)/.82;prof=[(.10,.37,.33),(.13,.375,.335),(.35,.335,.30),(.65,.295,.262),(.92,.262,.222),(1.0,.245,.205),(1.03,.245,.203),(1.12,.275,.215),(1.30,.292,.200),(1.40,.268,.180),(1.47,.205,.142),(1.53,.105,.100)]
     for z,rx,ry in prof:
         k0=max(0,1-z/1.02)
         for i in range(N):
             a=2*math.pi*i/N;k=1+(.060*math.sin(a*11+z*2+seed)+.045*math.sin(a*5+1)+.03*math.sin(a*17+z*5))*k0+.012*math.sin(z*26+a*2)*(1-k0);V.append((rx*k*math.cos(a)+.028*sw*k0,ry*k*math.sin(a)+.13*k0*sw*math.cos(a),up(z)))
     mesh('robe',V,[(j*N+i,j*N+(i+1)%N,(j+1)*N+(i+1)%N,(j+1)*N+i) for j in range(len(prof)-1) for i in range(N)],rb,P,(0,0,0),0,True,2)
-    lathe('belt',[(.258,1.0),(.268,1.01),(.268,1.045),(.258,1.055)],hd,P,48).scale=(1,.84,1)
-    lathe('hem',[(.372,.09+hem),(.385,.10+hem),(.385,.15+hem),(.372,.16+hem)],fu,P,48).scale=(1,.90,1)
+    if belt:lathe('belt',[(.258,1.0),(.268,1.01),(.268,1.045),(.258,1.055)],hd,P,48).scale=(1,.84,1)
+    if fur:lathe('hem',[(.372,.09+hem),(.385,.10+hem),(.385,.15+hem),(.372,.16+hem)],fu,P,48).scale=(1,.90,1)
     ball((0,.03,1.655),.108,sk,P,(.92,1,1.15));clay('neck',[((0,.02,1.48),(0,.03,1.60),.062,.058)],sk,P,.01)
-    lathe('hat',[(.118,1.665),(.135,1.68),(.138,1.735),(.122,1.752),(.112,1.755),(.100,1.80),(.055,1.845),(.0,1.853)],hd,P,48,(0,.03,0),1);lathe('brim',[(.118,1.66),(.143,1.668),(.150,1.70),(.143,1.732),(.118,1.738)],fu,P,48,(0,.03,0),1)
-    lathe('scarf',[(.085,1.47),(.125,1.475),(.135,1.505),(.120,1.54),(.085,1.545)],hd,P,48,(0,.02,0),1)
+    if head=='hat':
+        lathe('hat',[(.118,1.665),(.135,1.68),(.138,1.735),(.122,1.752),(.112,1.755),(.100,1.80),(.055,1.845),(.0,1.853)],hd,P,48,(0,.03,0),1);lathe('brim',[(.118,1.66),(.143,1.668),(.150,1.70),(.143,1.732),(.118,1.738)],fu,P,48,(0,.03,0),1)
+        lathe('scarf',[(.085,1.47),(.125,1.475),(.135,1.505),(.120,1.54),(.085,1.545)],hd,P,48,(0,.02,0),1)
+    if head=='turban':
+        for i in range(6):
+            o=lathe('tb',[(.096,-.024),(.124,-.016),(.132,0),(.124,.018),(.096,.026)],hd,P,48,(0,.03,1.70+i*.020),1);o.rotation_euler=(.10*math.sin(i*1.7),.20*(-1)**i,0);o.scale=(1.04-.05*i,1.12-.05*i,1)
+        ball((0,.03,1.79),.085,hd,P,(1,1.1,.7));clay('tail',[((0,-.10,1.72),(.01,-.16,1.50),.030,.026),((.01,-.16,1.50),(.0,-.19,1.22),.028,.036)],hd,P,.010)
+    if head in('hair','cap','bun','helmet','fedora'):
+        hr=mat('hair%d'%seed,(.030,.022,.018) if head!='grey' else (.5,.5,.5),.7,0,.4,60,.6);clay('hr',[((0,.000,1.690),(0,.030,1.715),.112,.104),((0,-.022,1.645),(0,-.030,1.600),.092,.066)],hr,P,.009,6)
+        if head=='bun':ball((0,-.115,1.66),.052,hr,P)
+        if head=='cap':lathe('cp',[(.112,1.700),(.122,1.706),(.140,1.765),(.120,1.800),(.0,1.806)],hd,P,48,(0,.02,0),1);ball((0,.135,1.712),.075,hd,P,(1,.9,.16))
+        if head=='helmet':lathe('hl',[(.170,1.700),(.166,1.706),(.128,1.722),(.126,1.775),(.095,1.825),(.0,1.845)],hd,P,48,(0,.02,0),1)
+        if head=='fedora':lathe('fd',[(.195,1.716),(.192,1.722),(.122,1.724),(.118,1.800),(.085,1.822),(.0,1.806)],hd,P,48,(0,.02,0),1)
     for s_ in(1,-1):
         e=(s_*.355,.06-.07*s_*sw,1.13);h=(s_*.335,.27+.07*s_*sw,.99 if s_>0 else .93);clay('arm',[((s_*.235,.0,1.40),e,.088,.074),(e,h,.074,.068)],rb,P,.016,8);clay('hnd',[(h,(h[0],h[1]+.05,h[2]-.01),.040,.034)],sk,P,.008)
-        y=.17*amp*s_*sw;lift=max(0,math.cos(t*5.0+seed)*s_)*.06*amp*walk;clay('boot',[((.105*s_,y-.03,.085+lift),(.105*s_,y*.6-.02,.30+hem*.7+lift),.066,.078),((.105*s_,y-.05,.055+lift),(.105*s_,y+.17,.045+lift),.056,.046)],le,P,.012)
+        y=.17*amp*s_*sw;lift=max(0,math.cos(t*5.0+seed)*s_)*.06*amp*walk;clay('leg',[((.105*s_,y-.03,.085+lift),(.100*s_,y*.6-.02,.30+hem*.95+lift),.066*fat,.080*fat)],lg,P,.012);clay('boot',[((.105*s_,y-.05,.055+lift),(.105*s_,y+.17,.045+lift),.056,.046)],le if not legs else le,P,.012)
     if pack:
         clay('sack',[((-.10,-.27,1.10),(.10,-.27,1.10),.135,.135),((-.09,-.26,1.30),(.09,-.26,1.30),.120,.120)],le,P,.016,10);cyl('roll',(-.27,-.25,1.46),(.27,-.25,1.46),.072,hd,P,32,None,.02)
         for x in(-.15,.15):tube([(x,-.16,1.46),(x,-.33,1.52),(x,-.41,1.3),(x,-.40,1.1),(x,-.3,.97)],.010,mat('strap%d%d'%(seed,x>0),(.05,.03,.02),.7,0,.2,9,.2),P)
