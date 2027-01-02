@@ -1,0 +1,11 @@
+import sys,os;sys.path.insert(0,os.path.abspath('engine'))
+src=open('scenes/germany.py').read();exec(compile(src[:src.index('# ---------- cuts')],'g','exec'))
+cam=Cam(12.4,51.6,50,9,-3);f=paint(cam,[BASE],fog=.15);front(f,cam,300,300,held=.66,wtint=.30)
+g=cv2.GaussianBlur(f[...,:3],(0,0),3);f[...,:3]=np.clip(f[...,:3]*1.35-g*.35+4,0,255);c=ctx(f)
+arr(c,cam,[(-1.5,49.0),(2.6,49.9),(7.4,50.4)],1,BW,74,1,.3);arr(c,cam,[(25.2,51.4),(21.6,51.6),(17.7,51.4)],1,AM,74,1,.3)
+gr=C.LinearGradient(0,0,0,760);gr.add_color_stop_rgba(0,.01,.03,.07,.86);gr.add_color_stop_rgba(.7,.01,.03,.07,.55);gr.add_color_stop_rgba(1,.01,.03,.07,0);c.set_source(gr);c.rectangle(0,0,W,760);c.fill()
+def big(s,px,y,col,rot=-2):
+    a=text(s,px,col,XB);k=min(1,980/(a[1]-2*max(36,px//3)));c.save();c.translate(W/2,y);c.rotate(math.radians(rot));c.scale(k,k);c.set_source_surface(a[0],-a[1]/2,-a[2]/2);c.paint();c.restore()
+big('336 DAYS',330,300,WH)
+c.save();c.translate(W/2,545);c.rotate(math.radians(-2));rgb(c,(0,0,0),.45);c.rectangle(-452,-74,912,168);c.fill();rgb(c,(255,208,20),1);c.rectangle(-460,-84,920,168);c.fill();a=ImageFont.truetype(XB,122);im=Image.new('L',(1100,190));d=ImageDraw.Draw(im);d.text((550,95),'TO COLLAPSE',font=a,fill=255,anchor='mm');m=np.array(im);o=np.zeros((190,1100,4),np.uint8);o[...,3]=m;o[...,:3]=(20,14,10);s_=surf(np.ascontiguousarray(o));k=840/a.getlength('TO COLLAPSE');c.scale(min(1,k),min(1,k));c.set_source_surface(s_,-550,-95);c.paint();c.restore()
+mark(c);c._s.flush();cv2.imwrite(sys.argv[1],f[...,:3],[cv2.IMWRITE_JPEG_QUALITY,94])
