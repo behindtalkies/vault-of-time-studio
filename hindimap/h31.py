@@ -73,8 +73,12 @@ def MEAS(t):
     n=S(t,14.9,16.2);val=.30*n+.035*math.sin(t*5)*n;k=pop(t,14.5,.4);k>.05 and (c.save(),c.translate(W/2,800),c.scale(k,k),gauge(c,0,0,205,val,t),c.restore());lay(c,'MAGNETIC FIELD',46,W/2,1060,t,14.8,b,0,1)
     L2(c,'SCIENTISTS|MEASURED IT',t,a+.1,17.45,WH);L2(c,'RESULT:|NORMAL!',t,17.55,b,GR);return f,c
 def SURV(t):
-    a,b=CUT[3],CUT[4];u=S(t,a,b);m=Mesh();z=lambda y:G0*y;tripod(m,-1.,10,z(10),q=1.2);pman(m,-1.0,8.9,z(8.9),(226,110,50),face=90,arm=.9);m.box(1.0,52,z(52),.28,.10,3.6,(255,255,255));[m.box(1.0,51.93,z(52)+.4*i,.30,.06,.2,RE) for i in range(9)];pman(m,1.9,52,z(52),(60,120,200),face=180,arm=1.);v=V3((mix(-4.6,-3.0,u),mix(1.5,4.0,u),mix(3.0,3.3,u)),(.2,30,3.5),1180,1120);f=v.draw(join(LA,RO,m.arr()),LD,t,sb=(0,18,50),rock=1.);c=ctx(f);p,q=v(-1.,10.3,z(10)+1.79),v(1.0,52,z(52)+1.9);k=S(t,21.9,22.7);k>0 and gline(c,[p[:2],(mix(p[0],q[0],k),mix(p[1],q[1],k))],(255,50,50),7,.95)
-    L2(c,'THEN THEY|MEASURED THE ROAD',t,a+.1,23.0,WH);L2(c,'...AND THE|SECRET CAME OUT!',t,23.1,b,YE);return f,c
+    a,b,m_=CUT[3],CUT[4],TM
+    if t<m_:
+        u=S(t,a,m_);v=V3((mix(4.6,2.6,u),mix(-7,0,u),mix(4.4,4.0,u)),(-.4,40,4.9),1180,1080);f=v.draw(join(LA,RO,BX,tiltcar(1,-1.9,14,G0)),LD,t,sb=(0,30,80),rock=1.);c=ctx(f);k=S(t,a+.5,a+1.1)
+        for x in(-4.1,4.1):P=[v(x,y,G0*y+.1) for y in np.linspace(3,230,40)];gline(c,[p[:2] for p in P if p],YE,13,k*(.75+.25*math.sin(t*9)))
+        L2(c,'THE REAL SECRET:|THE ROAD!',t,a+.1,m_,YE);return f,c
+    u=S(t,m_,b);x=mix(-20,6,clip((t-m_)/2.4)**1.5);v=V3((x*.5,-44,9),(x*.5,5,1.5-.0575*x),1180,1080);f=v.draw(join(DN,scar(1,x,-.115)),SV,t,sb=(0,8,60),rock=1.);c=ctx(f);p,q=v(x+6,0,-.115*(x+6)+1.),v(x+15,0,-.115*(x+15)+1.);arr2(c,p[:2],q[:2],30,RE,.95);L2(c,'IT GOES|SLIGHTLY DOWN!',t,m_+.03,b,RE);note(c,t,m_,b,'Simple drawing, slope exaggerated');return f,c
 # ---------- side view: the cut-open road. x along the road (0..70 stands for 350 m)
 SV=dict(LD,fog=.0012)
 def hillb(x,y):return 26*np.exp(-((y-95)/30)**2)*(1.05+.55*np.sin(x*.055+1)+.25*np.sin(x*.14))+4*np.exp(-((y-40)/16)**2)*(1+np.sin(x*.11))
@@ -93,9 +97,9 @@ def scar(k,x,s,y=3.,sc=2.1,d=1):
     v,n,c,m,u=moved(CARS[k],0,0,0,0 if d>0 else 180,sc);v=v.copy();v[...,2]+=v[...,0]*s;return [v+np.float32((x,y,s*x+.12)),n,c,m,u]
 def PROF(t):
     a,b=CUT[4],CUT[5];u=S(t,a,b);x=mix(-24,16,clip((t-27.2)/5.2)**1.5) if t>27.2 else -24;v=V3((mix(-2,1,u),-62,mix(13,11,u)),(0,6,1.5),1180,1080);f=v.draw(join(DN,scar(1,x,-.115)),SV,t,sb=(0,10,80),rock=1.);c=ctx(f);P=lambda X,z=0.:v(X,0,z)[:2]
-    k=S(t,a+.3,26.6);zt=-.115*-24;meas(c,v,(-24,0,zt+6.5),(24,0,zt+6.5),k,WH,11,24);lay(c,'350 M',92,W/2,P(0,zt+6.5)[1]-64,t,26.3,b,0,1)
-    k=S(t,27.3,28.0);k>0 and (dashline(c,[P(-24,zt),(mix(P(-24,zt)[0],P(24,zt)[0],k),mix(P(-24,zt)[1],P(24,zt)[1],k))],8,CYN));k=S(t,27.9,28.6);meas(c,v,(24,0,zt),(24,0,-.115*24),k,RE,13,24);lay(c,'10 M',96,P(20,0)[0]-20,P(20,-5.6)[1]+40,t,28.3,b,0,1)
-    L2(c,'IN 350 METRES...',t,a+.05,27.2,WH,128,250);L2(c,'THE ROAD GOES|10 M DOWN!',t,27.3,29.5,YE);L2(c,'LOOKS LIKE UP.|IT IS DOWN!',t,29.58,b,RE);note(c,t,a+.1,b,'Simple drawing, slope exaggerated');return f,c
+    k=S(t,26.95,27.8);zt=-.115*-24;meas(c,v,(-24,0,zt+6.5),(24,0,zt+6.5),k,WH,11,24);lay(c,'350 M',92,W/2,P(0,zt+6.5)[1]-64,t,27.5,b,0,1)
+    k=S(t,27.9,28.5);k>0 and (dashline(c,[P(-24,zt),(mix(P(-24,zt)[0],P(24,zt)[0],k),mix(P(-24,zt)[1],P(24,zt)[1],k))],8,CYN));k=S(t,28.4,28.95);meas(c,v,(24,0,zt),(24,0,-.115*24),k,RE,13,24);lay(c,'10 M',96,P(20,0)[0]-20,P(20,-5.6)[1]+40,t,28.75,b,0,1)
+    L2(c,'A SIMILAR ROAD IN|OMAN, MEASURED:',t,a+.05,TO,WH);L2(c,'IN 350 METRES,|10 M DOWN!',t,TO+.05,29.85,YE);L2(c,'LOOKS LIKE UP.|IT IS DOWN!',t,29.95,b,RE);note(c,t,a+.1,b,'Hashir Hill, Oman. Simple drawing, slope exaggerated');return f,c
 # ---------- the brain and the horizon
 def plain():
     X,Y=np.meshgrid(np.linspace(-900,900,60),np.concatenate([np.linspace(-20,200,60),np.linspace(220,4000,50)]));Z=0*X-.08
@@ -126,5 +130,6 @@ def TILT(t):
 def ROLL(t):
     a,b=CUT[7],CUT[8];u=S(t,a,b);x=mix(-18,22,clip((t-a)/3.1)**1.4);v=V3((x*.6-2,mix(-34,-30,u),mix(8,7,u)),(x*.6,4,1.5-.115*x*.6),1180,1080);f=v.draw(join(DN,scar(1,x,-.115)),SV,t,sb=(0,8,60),rock=1.);c=ctx(f);p,q=v(x+6,0,-.115*(x+6)+1.),v(x+15,0,-.115*(x+15)+1.);p and q and arr2(c,p[:2],q[:2],30,RE,.95);L2(c,'NOT CLIMBING...',t,a+.05,49.15,WH,140,250);L2(c,'IT IS JUST|ROLLING DOWN!',t,49.28,b,YE);note(c,t,a+.1,b,'Simple drawing, slope exaggerated');return f,c
 def END(t):f,c,v,p=HOOK(t,CUT[8]-1.2,54.,True);L2(c,'HAVE YOU SEEN|THIS PLACE?',t,CUT[8]+.1,99,YE);return f,c
-CUT=[4.8,9.35,14.1,21.03,25.3,32.8,41.38,47.3,50.6]
+TM,TO=22.58,26.86
+CUT=[4.8,9.35,14.1,21.03,24.78,32.95,41.38,47.3,50.6]
 SCN=[H0,MAPL,MAG,MEAS,SURV,PROF,BRAIN,TILT,ROLL,END]
