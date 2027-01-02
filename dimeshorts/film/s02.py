@@ -1,5 +1,6 @@
 """3D shots of Short 02, the Good Maharaja"""
 from s01 import *
+from figures import *
 FONT=os.path.dirname(os.path.abspath(__file__))+'/Inter-ExtraBold.otf'
 def words(s,size,m,loc,rot,parent=None,depth=.004,align='CENTER'):
     cu=bpy.data.curves.new('tx','FONT');cu.body=s;cu.size=size;cu.extrude=depth;cu.align_x=align;cu.align_y='CENTER'
@@ -55,17 +56,32 @@ def kids_row(P0,n,sc=.64,seed=0,face=0,**kw):
     for i,(x,y,z) in enumerate(P0[:n]):
         P=empty((x,y,z));q=sc*R.uniform(.82,1.12);P.scale=(q,q,q);P.rotation_euler=(0,0,face+R.uniform(-.25,.25));man(P,kw.get('t',0)+i*.7,coat=kw.get('cols',C)[i%6],hood=C[(i+2)%6],walk=kw.get('walk',0),stick=0,pack=0,seed=20+i+seed*10,hem=kw.get('hem',.34),head=['cap','hair','bun','hair','cap','bun'][i%6],fur=0,legs=kw.get('legs',(.10,.09,.085)),belt=0,fat=.8);o.append(P)
     return o
-def orphans(t,**k):                                        # children from behind on a cold station platform, small suitcases
-    s=reset(sun_el=10,sun_az=8,sky=.55,exp=.55,energy=5.5,suncol=(1,.72,.48),skycol=(.40,.50,.68),**k);random.seed(3)
-    sn=mat('sn',(.70,.74,.82),.85,0,.15,1.1,.5,(.50,.52,.58));grid(lambda x,y:.03*nz.noise((x*.9,y*.9,1))+.01*nz.noise((x*5,y*5,2)),-14,14,-5,40,200,240,sn)
-    P=[(-1.15,1.2,0),(-.48,.95,0),(.18,1.15,0),(.86,.90,0),(1.50,1.3,0),(-.85,2.1,0),(.50,2.2,0),(1.2,2.3,0),(-1.7,2.0,0)];kids_row(P,9,.66,1);lt=[mat('case%d'%i,c,.6,0,.4,9,.3) for i,c in enumerate([(.16,.075,.035),(.10,.06,.04),(.22,.14,.07)])]
-    for i,(x,y) in enumerate([(-.82,.80),(.52,.72),(1.18,.62)]):box('cs',(x,y,.16),(.34,.13,.25),lt[i],None,.02,(0,0,.1*i));tube([(x-.06,y,.285),(x-.05,y,.325),(x+.05,y,.325),(x+.06,y,.285)],.009,lt[i])
-    ir=mat('iron',(.055,.05,.05),.6,.7,.4,5,.4);wd=mat('wag',(.17,.085,.055),.85,0,.45,2.5,.5,stretch=(1,1,6));tr=mat('ties',(.08,.06,.05),.95,0,.4,4,.5)
-    for c in range(3):
-        x0=-8.5+c*8.4;box('wg',(x0,8,2.05),(7.8,2.6,2.5),wd,None,.05);box('wr',(x0,8,3.42),(8.0,2.9,.22),ir,None,.08);box('dr',(x0,6.66,1.95),(1.9,.08,2.1),ir,None,.02)
-        for i in range(14):box('pl',(x0-3.7+i*.57,6.68,2.05),(.05,.05,2.5),ir,None,0)
-        for i in(-2.8,-1.9,1.9,2.8):cyl('wh',(x0+i,6.9,.48),(x0+i,6.76,.48),.44,ir,None,32)
-    box('rl',(0,6.9,.06),(60,.08,.12),ir,None,0);fog(60,.010,(.86,.84,.86),9);return s
+def orphans(t,**k):                                        # children hand in hand on a snowy platform, backs to us, low sun and steam
+    s=reset(sun_el=8,sun_az=14,sky=.34,exp=.75,energy=8.,suncol=(1,.66,.38),skycol=(.30,.40,.60),**k);R=random.Random(3)
+    sn=mat('sn',(.72,.76,.86),.75,0,.10,1.1,.5,(.55,.58,.68));F=[(R.uniform(-1.6,1.6),R.uniform(-1.6,.7)) for _ in range(34)]
+    def g(x,y):
+        z=.03*nz.noise((x*.9,y*.9,1))+.012*nz.noise((x*5,y*5,2))+.004*nz.noise((x*22,y*22,4))
+        for a,b in F:
+            d=((x-a)/.045)**2+((y-b)/.10)**2
+            if d<1:z-=.028*(1-d)**.6
+        return z
+    grid(g,-3.2,3.2,-3.4,4.4,420,500,sn);grid(lambda x,y:.03*nz.noise((x*.9,y*.9,1))-.02,-60,60,4.2,60,120,90,sn)
+    st=dict(t=t,walk=0);H_=.60
+    kid((-.02,1.0,.0),1.38,1,girl=1,lh=(-.262,.04,.60),rh=(.262,.04,.60),**st);kid((.475,1.02,0),1.06,0,hatk='cap',lh=(-.215,.025,.755),case=1,tilt=.10,**st);kid((-.495,1.02,0),.98,2,girl=1,hatk='beret',rh=(.222,.025,.815),tilt=-.16,**st)
+    kid((-1.10,1.30,0),1.30,3,hatk='cap',case=1,**st);kid((1.16,1.36,0),1.34,4,girl=1,hatk='beret',lh=(-.18,.05,.60),**st);kid((.86,2.05,0),1.22,5,**st);kid((-.72,2.15,0),1.36,6,hatk='cap',**st);kid((.14,2.5,0),1.26,7,girl=1,**st);kid((-1.75,2.2,0),1.2,8,girl=1,case=1,**st);kid((1.85,2.4,0),1.28,9,hatk='cap',case=1,**st)
+    ir=mat('iron',(.045,.042,.045),.5,.7,.4,5,.4);wd=mat('wag',(.20,.075,.045),.8,0,.5,2.5,.6,stretch=(1,1,6))
+    for c in range(3):                                     # goods wagons at an angle, going away to the left
+        x0=-3.4-c*4.9;y0=7.6+c*7.1;W_=empty((x0,y0,0));W_.rotation_euler=(0,0,math.radians(124.6))
+        box('wg',(0,0,2.05),(7.6,2.6,2.4),wd,W_,.04);box('wr',(0,0,3.34),(7.8,2.9,.16),ir,W_,.07);lathe('rf',[(1.50,0),(1.42,.16),(1.05,.34),(0,.42)],ir,W_,64,(0,0,3.38)).scale=(2.6,.97,1);box('dr',(0,-1.34,1.95),(1.9,.07,2.05),wd,W_,.02);box('sn',(0,0,3.46),(7.7,2.7,.06),sn,W_,.03)
+        for i in range(27):box('pl',(-3.7+i*.285,-1.325,2.05),(.020,.03,2.35),ir,W_,0)
+        for i in(-3.72,-1.02,1.02,3.72):box('fr',(i,-1.37,2.05),(.10,.07,2.42),ir,W_,.01)
+        box('bar',(0,-1.40,1.9),(2.2,.04,.07),ir,W_,.01);box('und',(0,0,.80),(7.7,2.2,.16),ir,W_,.02)
+        for i in(-2.9,-2.0,2.0,2.9):cyl('wh',(i,-1.02,.46),(i,-.90,.46),.46,ir,W_,40);cyl('hb',(i,-1.10,.46),(i,-1.0,.46),.10,ir,W_,20)
+    bk=mat('bark',(.05,.04,.035),.95,0,.5,5,1.)
+    for i in range(9):tree((3.5+i*1.9+R.uniform(-.5,.5),16+R.uniform(0,14),0),R.uniform(7,11),bk,None,i,0,.16)
+    for i in range(5):cyl('tp',(4.6+i*.5,6.5+i*8,0),(4.6+i*.5,6.5+i*8,6.4),.09,bk,None,12);box('tc',(4.6+i*.5,6.5+i*8,6.0),(1.5,.09,.11),bk,None,.01)
+    for a in(-.6,.6):tube([(4.6+a+i*.05,6.5+i*.8,6.08-.45*(1-((i%10)/5-1)**2)) for i in range(41)],.012,bk)
+    fog(90,.017,(.95,.86,.80),12);return s
 def truck(P,t,seed=0):                                     # 1940s army lorry with a canvas back
     od=mat('od%d'%seed,(.095,.105,.055),.6,.1,.4,3,.25,(.055,.055,.032));cv=mat('cv%d'%seed,(.27,.245,.155),.95,0,.3,4,.7,(.17,.15,.095));bk=mat('blk%d'%seed,(.018,.018,.018),.85,0,.3,8,.4);gl=mat('gls%d'%seed,(.05,.06,.07),.06,0,.1,1,0);lm=mat('lmp%d'%seed,(1,.82,.5),.4,0,0,1,0,None,26)
     prism_=lambda prof,y0,y1,m,b=.04:mesh('p',[(x,y0,z) for x,z in prof]+[(x,y1,z) for x,z in prof],[tuple(range(len(prof))),tuple(range(len(prof),2*len(prof)))[::-1]]+[(i,len(prof)+i,len(prof)+(i+1)%len(prof),(i+1)%len(prof)) for i in range(len(prof))],m,P,(0,0,0),b)
@@ -105,22 +121,24 @@ def camp(t,**k):                                           # white single-storey
     for i in range(20):x,y=R.uniform(-42,42),R.uniform(-4,54);palm3((x,y,h(x,y)),R.uniform(6,10),tk,lf,i,t)
     x,y=0,1.5;cyl('fp',(x,y,10.5),(x,y,20.5),.06,wl,None,12);V=[(x+.05+3.0*i/16,y+.18*math.sin(i*.7-t*6)*i/16,20.3-2*j) for j in(0,.5,1) for i in range(17)]
     for j,m in((0,mat('fw',(.85,.85,.85),.8,0,.05,3,0)),(1,mat('fr',(.62,.02,.05),.8,0,.1,3,0))):mesh('fl',V,[(j*17+i,j*17+i+1,(j+1)*17+i+1,(j+1)*17+i) for i in range(16)],m,None,(0,0,0),0,True)
-    kids_row([(R.uniform(-9,9),R.uniform(-1,5),0) for _ in range(12)],0);P=[(-5,1.,0),(-4.2,1.9,0),(3.,.4,0),(4.1,1.2,0),(5.2,.2,0),(-1.8,2.4,0),(1.6,2.8,0),(-7,2.6,0)];P=[(a,b,h(a,b)) for a,b,_ in P];kids_row(P,8,.66,2,1.2,t=t*1.2,walk=1,cols=[(.72,.70,.64),(.60,.62,.66),(.70,.62,.50),(.74,.72,.70),(.50,.58,.64),(.70,.66,.58)],legs=(.30,.17,.10),hem=.42);return s
+    P=[(-5,1.,0),(-4.2,1.9,0),(3.,.4,0),(4.1,1.2,0),(5.2,.2,0),(-1.8,2.4,0),(1.6,2.8,0),(-7,2.6,0)];P=[(a,b,h(a,b)) for a,b,_ in P];[kid(p,1.15+.2*R.random(),i,t*1.2,1,girl=i%2,summer=1,face=1.0+.5*math.sin(i)) for i,p in enumerate(P)];return s
 def welcome(t,**k):                                        # the Maharaja from behind, children in front of him, evening sun by the sea
     s=reset(sun_el=12,sun_az=14,sky=.60,exp=.45,energy=6.,suncol=(1,.70,.42),skycol=(.34,.48,.76),**k);g=mat('sand',(.58,.43,.27),.95,0,.25,1.2,.6);grid(lambda x,y:.06*nz.noise((x*.5,y*.5,1))+.012*nz.noise((x*6,y*6,1)),-20,20,-5,16,240,220,g);sea(15.5,600,-260,260,-.05,t,.5)
-    M=empty((.10,0,0));M.rotation_euler=(0,0,.06);man(M,0.,coat=(.80,.76,.66),hood=(.68,.10,.08),walk=0,stick=0,pack=0,seed=1,hem=.22,head='turban',fur=0,legs=(.75,.73,.68),belt=0,fat=.9)
-    go=mat('gold',(.85,.56,.18),.3,1.,.2,20,.1);lathe('sash',[(.262,1.00),(.272,1.01),(.272,1.06),(.262,1.07)],go,M,48).scale=(1,.84,1)
-    P=[(-1.25,2.3,0),(-.62,2.0,0),(.02,2.5,0),(.72,2.05,0),(1.35,2.4,0),(-.95,3.1,0),(-.25,3.3,0),(.50,3.2,0),(1.1,3.3,0)];kids_row(P,9,.66,3,math.pi)
+    raja((.06,0,0),.03,lh=(-.368,.03,.775),rh=(.36,.03,.70));S_=dict(summer=1)
+    kid((-.548,.06,0),1.18,2,girl=1,rh=(.248,-.005,.805),tilt=-.05,**S_);kid((.655,.05,0),1.00,0,lh=(-.235,.01,.835),tilt=.20,**S_)
+    for i,(x,y,h_,g_) in enumerate([(-1.08,.35,1.30,0),(1.14,.42,1.34,1),(-1.58,.10,1.10,1),(1.66,.20,1.16,0),(-.84,1.15,1.28,1),(.98,1.25,1.22,0),(-1.9,1.1,1.3,0),(2.05,1.2,1.3,1)]):kid((x,y,0),h_,i+3,girl=g_,hatk='cap' if i==3 else None,face=.12*math.sin(i*2),t=t*.2,**S_)
     tk=mat('ptr',(.26,.20,.14),.95,0,.4,6,.7);lf=mat('plf',(.085,.20,.045),.6,0,.35,3,.1,(.05,.11,.03));palm3((-3.9,7.5,0),7.5,tk,lf,3,t);palm3((4.3,9,0),8.4,tk,lf,5,t);palm3((6.2,8,0),7,tk,lf,8,t);fog(200,.0016,(1,.80,.62),30);return s
 def football(t,**k):                                       # a leather ball rolls past; children run behind it
     s=reset(sun_el=19,sun_az=-50,sky=.62,exp=.35,energy=6.,suncol=(1,.78,.52),skycol=(.32,.50,.82),**k);random.seed(2);g=mat('dust',(.55,.40,.25),.95,0,.3,2.2,.9,(.40,.28,.17));grid(lambda x,y:.03*nz.noise((x*1.1,y*1.1,1))+.010*nz.noise((x*8,y*8,1)),-9,9,-2.2,10,300,300,g);grid(lambda x,y:-.05,-60,60,9.8,22,4,4,g);sea(22,500,-260,260,-.2,t,.6)
     lt=mat('lth',(.36,.17,.07),.55,0,.4,10,.3,(.22,.10,.045));sm=mat('sm',(.07,.04,.025),.9,0,.2,9,0);x=-.95+t*.75;B=empty((x,.15,.125));b=ball((0,0,0),.115,lt,B,(1,1,1),48)
     for a in range(3):
         for o in(-.055,0,.055):q=math.sqrt(.1155**2-o*o);E=empty();E.parent=B;tube([(q*math.cos(w),q*math.sin(w),o) for w in [2*math.pi*i/24 for i in range(25)]],.0016,sm,E,3);E.rotation_euler=((math.pi/2,0,0),(0,math.pi/2,0),(0,0,0))[a]
-    B.rotation_euler=(.2,t*.75/.115,.3);P=[(-2.0+t*1.0,1.9,0),(-1.05+t*1.1,2.7,0),(.1+t*.95,2.3,0),(1.2+t*.9,3.4,0),(-.4+t*1.0,3.9,0)];kids_row(P,5,.66,4,-math.pi/2,t=t*1.5,walk=1,cols=[(.72,.70,.64),(.60,.62,.66),(.70,.62,.50),(.74,.72,.70),(.50,.58,.64),(.70,.66,.58)],legs=(.30,.17,.10),hem=.42)
+    B.rotation_euler=(.2,t*.75/.115,.3);[kid(p,h_,i,t*1.9+i,1.7,girl=g_,summer=1,face=f_,hatk='cap' if i==3 else None) for i,(p,h_,g_,f_) in enumerate([((-1.25+t*.62,1.25+t*.25,0),1.16,0,-.95),((-.35+t*.42,2.05+t*.5,0),1.24,1,-.60),((.55+t*.35,1.75+t*.7,0),1.10,0,-.35),((1.45+t*.20,2.9+t*.4,0),1.30,0,-.2),((-1.0+t*.5,3.3+t*.3,0),1.28,1,-.8)])]
     wl=mat('wl',(.74,.70,.62),.9,0,.18,.8,.3);rf=mat('tile',(.44,.15,.075),.9,0,.35,1.2,.7)
     for x0 in(-9,7):box('hs',(x0,13,1.5),(11,5,3),wl,None,.04);mesh('rf',[(x0-6,9.9,2.9),(x0+6,9.9,2.9),(x0+6,13,4.7),(x0-6,13,4.7)],[(0,1,2,3)],rf)
     return s
+def welcome2(t,**k):return welcome(t,**k)
+def letter2(t,**k):return letter(t+4.13,**k)
 def letter(t,**k):                                         # desk by lamp light: a pouch of coins is pushed back, a city plan stays
     s=reset(sun_el=8,sun_az=200,sky=.05,exp=.95,energy=0,skycol=(.10,.16,.32),**k);table(False);pp=paper_mat();ink=mat('ink',(.05,.03,.02),.8,0,.1,5,0);rd=mat('redl',(.55,.03,.03),.6,0,.1,5,0)
     P=grid(lambda x,y:.004+.0018*nz.noise((x*8,y*8,1)),-.26,.26,-.30,.30,60,60,pp,'plan');R=random.Random(9);L=[]
@@ -128,9 +146,9 @@ def letter(t,**k):                                         # desk by lamp light:
     for i in range(8):y=-.25+i*.072;L.append([(-.24,y,.0075),(0,y+R.uniform(-.03,.03),.0075),(.24,y+R.uniform(-.03,.03),.0075)])
     for q in L:tube(q,.0011,ink)
     tube([(-.25,.16,.0078),(-.13,.10,.0078),(-.06,.17,.0078),(.02,.05,.0078),(.10,.09,.0078),(.25,-.02,.0078)],.010,mat('riv',(.22,.33,.40),.7,0,.1,5,0)).scale=(1,1,.1)
-    u=max(0,min(1,(t-.6)/1.3));u=u*u*(3-2*u);lt=mat('pouch',(.20,.075,.035),.75,0,.4,18,.5);go=mat('coin',(.90,.60,.20),.24,1.,.2,40,.1);C=empty((.115+.27*u,-.10-.12*u,0));clay('pch',[((0,0,.032),(0,0,.045),.050,.046),((0,0,.06),(0,0,.095),.034,.018),((0,0,.098),(0,0,.118),.018,.030)],lt,C,.006,5);tube([(.021*math.cos(a),.021*math.sin(a),.094) for a in [2*math.pi*i/20 for i in range(21)]],.0028,mat('crd',(.5,.36,.16),.9,0,.2,20,.2),C)
+    u=max(0,min(1,(t-1.5)/1.5));u=u*u*(3-2*u);lt=mat('pouch',(.20,.075,.035),.75,0,.4,18,.5);go=mat('coin',(.90,.60,.20),.24,1.,.2,40,.1);C=empty((.115+.27*u,-.10-.12*u,0));clay('pch',[((0,0,.032),(0,0,.045),.050,.046),((0,0,.06),(0,0,.095),.034,.018),((0,0,.098),(0,0,.118),.018,.030)],lt,C,.006,5);tube([(.021*math.cos(a),.021*math.sin(a),.094) for a in [2*math.pi*i/20 for i in range(21)]],.0028,mat('crd',(.5,.36,.16),.9,0,.2,20,.2),C)
     for i in range(9):a=R.uniform(0,6);q=R.uniform(.055,.085);cyl('cn',(q*math.cos(a),q*math.sin(a),.008+.0035*(i%2)),(q*math.cos(a)+.0003,q*math.sin(a),.0112+.0035*(i%2)),.0125,go,C,40,None,.0006)
-    v=max(0,min(1,(t-2.1)/1.0));
+    v=max(0,min(1,(t-5.35)/1.6));
     if v>0:tube([(-.06+.035*math.cos(a),-.03+.030*math.sin(a),.0085) for a in [-1.2+2*math.pi*v*i/40 for i in range(41)]],.0022,rd)
     br=mat('lb',(.75,.48,.16),.25,1.,.3,20,.1);lathe('lamp',[(.0,0),(.05,0),(.05,.008),(.018,.016),(.012,.10),(.030,.115),(.034,.14),(.0,.14)],br,None,60,(-.24,.34,0));lathe('glsl',[(.020,.14),(.032,.17),(.026,.21),(.018,.26)],mat('gl',(1,.80,.5),.1,0,0,1,0,None,2.5),None,48,(-.24,.34,0));point((-.24,.30,.24),8+.4*math.sin(t*9),(1,.62,.30),.03);area((.5,-.5,.7),(0,0,0),5,.5,(.45,.60,1.));area((0,.4,.9),(0,0,0),5,.4,(1,.74,.48));return s
 def chair(t,**k):                                          # an empty palace chair at a window over the sea, curtain moves
@@ -151,8 +169,8 @@ _v1=view
 def view(w,t,D):
     u=max(0,min(1,t/D));v=e(u)
     C=dict(square=lambda:cam((-.95+.55*v,-2.75+.45*v,1.66+.12*v),(.0,.1,2.22),50,2.75,2.2),square2=lambda:cam((.75-.25*v,-1.95-1.0*v,1.95-.25*v),(0,.1,2.28+.10*v),46,2.1+.9*v,2.4),
-     orphans=lambda:cam((-.35+.35*v,-2.75+.35*v,1.18),(.0,3,1.10),34,3.9,3.5),convoy=lambda:cam((2.3-.4*v,-6.4,1.55+.1*v),(-.2,16,2.0),40,16,6),
-     camp=lambda:cam((-6+4*v,-17+2*v,21.5+1.2*v),(1,26,9.5),30,26,8),welcome=lambda:cam((-.95+.35*v,-3.55+.35*v,1.42),(.12,2.0,1.22),36,3.7,3.5),
+     orphans=lambda:cam((-.22+.25*v,-2.05+.35*v,.80),(.02,1.6,.90),38,3.0,2.2),convoy=lambda:cam((2.3-.4*v,-6.4,1.55+.1*v),(-.2,16,2.0),40,16,6),
+     camp=lambda:cam((-6+4*v,-17+2*v,21.5+1.2*v),(1,26,9.5),30,26,8),welcome=lambda:cam((-.85+.35*v,-3.75+.55*v,1.30),(.08,2.0,1.16),36,3.7,3.5),welcome2=lambda:cam((1.45-.35*v,-1.75,.72+.05*v),(.10,1.2,1.10),33,1.9,2.6),letter2=lambda:cam((-.10+.03*v,-.34+.04*v,.36-.04*v),(-.055,-.02,.01),42,.46,2.6),
      football=lambda:cam((-.55+t*.45,-1.85,.30),(-.45+t*.62,1.2,.52),34,2.05,3.2),letter=lambda:cam((.02,-.52+.08*v,.62-.03*v),(.02,-.01,.01),40,.80,3.6),
      chair=lambda:cam((-1.15+.35*v,-1.35+.35*v,1.36),(.10,2.6,.98),32,3.5,4.0))
     if w in C:C[w]()
