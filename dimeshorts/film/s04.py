@@ -83,7 +83,7 @@ def shelf(x,y,z,w,rot,R,wd,cols):                          # one bay of a librar
                 for q in(.18,.30,.80):box('g',(x0-th/2-.0015,-.1465,z0+.016+hh*q),(th*.98,.004,.005),M_('gold4',(.80,.56,.22),.3,1.,.2,20,.1),P,0)
 def english(loc,face=0,lh=None,rh=None,t=0,walk=0,hat=1,pack=0,h=1.80):  # grey-haired visitor, seen from behind: linen shirt, soft hat
     P=worker(loc,10 if hat else 11,face,lh,rh,t,walk,h);return P
-def library(t,**k):                                        # a man at the book shelves of an old library, lamp light and dust
+def library(t,two=0,**k):                                        # a man at the book shelves of an old library, lamp light and dust
     s=reset(sun_el=24,sun_az=70,sky=.10,exp=1.05,energy=0,skycol=(.20,.28,.42),**k);R=random.Random(2);wd=mat('oak',(.17,.080,.036),.45,0,.45,6,.3,stretch=(5,5,1));cols=[mat('bc%d'%i,c,.65,0,.35,14,.25) for i,c in enumerate([(.19,.045,.032),(.060,.085,.050),(.045,.058,.105),(.21,.125,.060),(.10,.055,.032),(.25,.20,.135),(.13,.03,.05)])]
     fl=mat('fl',(.20,.105,.050),.28,0,.4,4,.1,stretch=(8,1,1));box('f',(0,3,-.05),(8,16,.1),fl,None,0)
     for i in range(6):
@@ -91,7 +91,7 @@ def library(t,**k):                                        # a man at the book s
     for x in(-1.0,0,1.0):shelf(x*.98,9.9,0,.98,0,R,wd,cols)
     box('c',(0,4,4.1),(6,16,.1),mat('cl',(.30,.25,.19),.9),None,0);gw=mat('glo',(1,.74,.42),.5,0,0,1,0,None,14)
     for i in range(3):ball((0,2.2+i*3.1,2.95),.11,gw);cyl('c',(0,2.2+i*3.1,3.05),(0,2.2+i*3.1,4.1),.008,wd,None,8);point((0,2.2+i*3.1,2.75),62,(1,.70,.40),.12)
-    P=worker((.10,2.05,0),5,-.35,lh=(-.06,.33,1.24),rh=(.17,.35,1.25),h=1.80);bk=empty((.055,.37,1.30));bk.parent=P;bk.rotation_euler=(math.radians(50),0,0);box('bb',(0,0,0),(.30,.21,.012),cols[0],bk,.003);pg=mat('pgs',(.80,.70,.52),.9,0,.1,20,.1)
+    P=worker((.10,2.05,0),5,-.35,lh=(-.06,.33,1.24) if two else None,rh=(.17,.35,1.25) if two else (.30,.30,1.10),h=1.80);bk=empty((.055,.37,1.30) if two else (.30,.36,1.16));bk.parent=P;bk.rotation_euler=(math.radians(50),0,0);box('bb',(0,0,0),(.30,.21,.012),cols[0],bk,.003);pg=mat('pgs',(.80,.70,.52),.9,0,.1,20,.1)
     ik=mat('ink2',(.10,.075,.055),.85)
     for s_ in(1,-1):
         o=box('pg',(.072*s_,0,.014),(.138,.195,.018),pg,bk,.006,(0,.14*s_,0));V=[];F=[]
@@ -103,7 +103,7 @@ def library(t,**k):                                        # a man at the book s
     for i in range(420):
         x,y,z=R.uniform(-1.2,1.2),R.uniform(-.6,6),(R.uniform(0,3)+.05*t*(1+R.random())+.05*math.sin(t+i))%3;r=R.uniform(.0008,.0022);n=len(V);V+=[(x-r,y,z-r),(x+r,y,z-r),(x,y,z+r)];F.append((n,n+1,n+2))
     mesh('du',V,F,pt);fog(18,.020,(1,.86,.66),4.0);return s
-def library2(t,**k):return library(t+3,**k)
+def library2(t,**k):return library(t+3,1,**k)
 def sack(c,q,m,rot=0,open_=0):
     P=empty(c);P.rotation_euler=(0,0,rot);P.scale=(q,q,q);PR=[(0,0),(.24,.005),(.305,.05),(.325,.16),(.315,.32),(.295,.48),(.262,.60),(.200,.69)]+([(.165,.715),(.175,.735),(.150,.735),(.145,.70),(0,.69)] if open_ else [(.110,.745),(.055,.775),(.050,.800),(.085,.850),(.120,.905),(.095,.915),(.0,.860)]);N=72
     V=[(r_*(1+.05*math.sin(a*2+rot)+(.035*math.sin(a*9+z*5+rot*3)+.02*math.sin(a*17))*(.3+z)+.05*nz.noise((math.cos(a)*1.5,math.sin(a)*1.5,z*4+rot*7)))*math.cos(a)*1.08,r_*(1+.05*nz.noise((math.cos(a)*1.5,math.sin(a)*1.5,z*4+rot*7))+(.035*math.sin(a*9+z*5+rot*3)+.02*math.sin(a*17))*(.3+z))*math.sin(a)*.86,z+(.03*math.sin(a+rot) if z>.3 else 0)) for r_,z in PR for a in [2*math.pi*i/N for i in range(N)]];mesh('sk',V,[(j*N+i,j*N+(i+1)%N,(j+1)*N+(i+1)%N,(j+1)*N+i) for j in range(len(PR)-1) for i in range(N)],m,P,(0,0,0),0,True,1)
