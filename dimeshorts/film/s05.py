@@ -27,7 +27,7 @@ def vav(t,mud=None,near=0,figs=1,flood=None,far=1,lawn=(.50,.38,.24),y0=-2,**k):
         for s in(1,-1):grid(lambda x,y:.03+.05*nz.noise((x*.4,y*.4,1)),s*W0 if s>0 else -70,70 if s>0 else -W0,-30,110,60,120,gd)
         grid(lambda x,y:.02+.05*nz.noise((x*.4,y*.4,1)),-W0,W0,-30,-.02,30,30,gd);grid(lambda x,y:.02+.05*nz.noise((x*.4,y*.4,1)),-W0,W0,yE+4.6,110,30,60,gd);grid(lambda x,y:-.05,-600,600,109,900,2,2,gd)
     for i in range(LV_):                                   # steps down and landings
-        z=-i*ST;n=13
+        z=-i*ST;n=20
         for j in range(n):box('s',(0,i*LL+(j+.5)*.30,z-(j+1)*ST/n+.0),(2*halfw(i)+.2,.34,ST/n+.35),(st1,st2,m)[(i*2+j)%3],None,.012);box('ns',(0,i*LL+(j+.5)*.30-.165,z-(j+1)*ST/n+ST/n/2+.178),(2*halfw(i)+.2,.075,.014),dk5,None,0)
         box('ld',(0,i*LL+n*.30+(LL-n*.30)/2,z-ST-.13),(2*halfw(i)+.2,LL-n*.30+.05,.30),st2,None,.012)
         for s in(1,-1):                                    # side walls: one storey lower, one ledge narrower
@@ -63,7 +63,7 @@ def vav(t,mud=None,near=0,figs=1,flood=None,far=1,lawn=(.50,.38,.24),y0=-2,**k):
     if flood is not None:
         w=water((.20,.125,.065),1,t=t,rough=.16,sc=1.3);seaf(lambda x,y:flood+.5*wave(x,y*1.2,t*1.5,.22),-9,9,y0-3,yE+4.5,200,520,w,lambda x,y,z:max(0,nz.noise((x*.5,y*.5-t*1.3,t*.4)))*.8+max(0,(abs(x)-halfw(0)*.86)/1.6)*.6)
 def bake(o):                                               # freeze the soft modifiers once, so hundreds of copies can share one mesh
-    dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));o.modifiers.clear();o.data=me;return o
+    dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));o.modifiers.clear();o.data=me;me.transform(o.rotation_euler.to_matrix().to_4x4());o.rotation_euler=(0,0,0);return o
 def day(el=32,az=-40,**k):return reset(sun_el=el,sun_az=az,sky=.62,exp=.28,energy=6.2,suncol=(1,.80,.56),skycol=(.36,.54,.84),**k)
 def vav1(t,**k):s=day(38,-28,**k);vav(t);return s
 def descend(t,**k):s=day(52,-22,**k);vav(t);return s
@@ -144,7 +144,7 @@ def face5(t,**k):                                          # a carved figure com
     mesh('cr',V,F,mm);area((-1.6,-2.6,2.6),(0,0,1.1),95,1.0,(1,.78,.55));fog(30,.004,(1,.82,.62),8);return s
 def dig(t,**k):                                            # the earth goes down and the storeys come out
     s=day(36,-30,**k);z=-.9-15.5*e(min(1,t/5.4));vav(t,mud=z);fog(200,.0035,(1,.84,.64),25);return s
-def vav2(t,**k):s=reset(sun_el=24,sun_az=-20,sky=.62,exp=.50,energy=7.5,suncol=(1,.66,.38),skycol=(.32,.46,.76),**k);vav(t);fog(260,.0016,(1,.78,.54),25);return s
+def vav2(t,**k):s=reset(sun_el=24,sun_az=-20,sky=.62,exp=.30,energy=7.0,suncol=(1,.66,.38),skycol=(.32,.46,.76),**k);vav(t);fog(260,.0016,(1,.78,.54),25);return s
 def sheet5(P,flip=0):                                      # a plain lavender sheet with "100" and a drawn stepwell: stands for the note, not a copy of it
     pm=mat('lav',(.50,.40,.62),.85,0,.10,26,.10,(.43,.34,.56));ik=mat('lik',(.16,.09,.26),.8,0,.1,9,0);w,h=.166,.078;V=[];N=40
     for j in range(13):
