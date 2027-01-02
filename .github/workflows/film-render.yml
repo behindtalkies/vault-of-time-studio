@@ -1,0 +1,43 @@
+name: Film render
+# Renders Blender shots on many machines at once (film34/shots.py). Started by a push to a film/ branch.
+on:
+  push:
+    branches: ['film/**']
+    paths: ['film34/go.txt']
+permissions:
+  contents: write
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [B 0/1, D 0/3, D 1/3, D 2/3, E 0/3, E 1/3, E 2/3, F 0/3, F 1/3, F 2/3, G 0/2, G 1/2, H 0/2, H 1/2, I 0/2, I 1/2, J 0/4, J 1/4, J 2/4, J 3/4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null; pip install -q bpy==5.3.1
+      - working-directory: film34
+        run: |
+          set -- ${{ matrix.part }}
+          RES=864x1536 SPP=26 OUT=$PWD/out/ python3 shots.py $1 $2 2>&1 | grep -v "cycles  \|Sample" | tail -40
+          test -n "$(ls out/$1/*.jpg)"; echo "N=$1-${2%%/*}" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with: {name: 'f-${{ env.N }}', path: film34/out/, retention-days: 3}
+  collect:
+    needs: frames
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: got, merge-multiple: true}
+      - run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+          mkdir res; cp got/*.json res/ || true
+          for s in B D E F G H I J; do ls got/$s | wc -l; ffmpeg -nostdin -v error -y -framerate 30 -pattern_type glob -i "got/$s/*.jpg" -c:v libx264 -crf 9 -preset medium -pix_fmt yuv420p res/$s.mp4 || true; done; ls -la res
+          git config user.name film; git config user.email film@users.noreply.github.com
+          git checkout --orphan tmp/film34; git rm -rfq . ; git add -f res; git commit -qm "Short 34 film shots"; git push -f origin tmp/film34
