@@ -35,21 +35,21 @@ def table(ppr=True):
     wd=wood();box('table',(0,0,-.03),(3,3,.06),wd,None,.004)
     for i in range(-6,7):box('gap',(i*.21,0,.0005),(.003,3,.002),mat('gap%d'%i,(.01,.006,.004),1,0,.1,1,0),None,0)
     if ppr:
-        pp=paper_mat();P=grid(lambda x,y:.004+.006*nz.noise((x*7,y*7,1))+.03*max(0,(abs(x)/.33)-.82)**1.5*3*(1 if x>0 else .5),-.33,.33,-.24,.24,90,70,pp,'paper');P.rotation_euler=(0,0,.16);return P
+        pp=paper_mat();P=grid(lambda x,y:.006+.0022*nz.noise((x*7,y*7,1))+.03*max(0,(abs(x)/.33)-.82)**1.5*3*(1 if x>0 else .5),-.33,.33,-.24,.24,90,70,pp,'paper');P.rotation_euler=(0,0,.16);return P
 def beads_table(t,**k):                                    # HOOK: the string lies on a hand-drawn sheet, a lamp flame moves
-    s=reset(sun_el=8,sun_az=200,sky=.03,exp=.55,energy=0,skycol=(.10,.16,.32),**k);table();ms,br,st=beadset()
+    s=reset(sun_el=8,sun_az=200,sky=.05,exp=1.0,energy=0,skycol=(.10,.16,.32),**k);table();ms,br,st=beadset()
     P=[]
     for i in range(181):
         a=2*math.pi*i/180;r=.158+.018*math.sin(a*2+.6)+.008*math.sin(a*5);P.append((r*math.cos(a)*1.0,-.02+r*1.12*math.sin(a),.0165))
     loop(P,.0105,ms,br,st)
-    ink=mat('ink',(.035,.015,.01),.7,0,.1,5,0);q=[(-.24+.04*i,.03+.05*math.sin(i*.9)+.008*i,.0125) for i in range(13)]
-    for a,b in zip(q,q[1:]):A,B=Vector(a),Vector(b);tube([A.lerp(B,.1),A.lerp(B,.7)],.0013,ink)
-    for i in range(6):
-        x,y=-.17+i*.066,.155+.012*math.sin(i*2)
-        for a,b in(((x-.026,y),(x,y+.04)),((x,y+.04),(x+.026,y))):tube([(*a,.0125),(*b,.0125)],.0013,ink)
+    ink=mat('ink',(.035,.015,.01),.7,0,.1,5,0);q=[(-.10+.017*i,-.05+.030*math.sin(i*.9)+.006*i,.0098) for i in range(13)]
+    for a,b in zip(q,q[1:]):A,B=Vector(a),Vector(b);tube([A.lerp(B,.1),A.lerp(B,.72)],.0012,ink)
+    for i in range(5):
+        x,y=-.085+i*.042,.045+.008*math.sin(i*2)
+        for a,b in(((x-.018,y),(x,y+.028)),((x,y+.028),(x+.018,y)),((x+.003,y+.022),(x+.008,y+.004))):tube([(*a,.0098),(*b,.0098)],.0011,ink)
     for p in(q[0],q[-1]):ball(p,.0055,mat('red',(.5,.03,.02),.5,0,.1,5,0),None,(1,1,.35))
-    f=1+.10*math.sin(t*11)+.07*math.sin(t*17.3+1);cup=mat('clay',(.34,.13,.06),.8,0,.3,20,.4);L=empty((-.30,.30,0));lathe('diya',[(.0,.004),(.030,.004),(.052,.020),(.058,.032),(.054,.032),(.046,.020),(.0,.012)],cup,L)
-    ball((0,0,.052),.0095,mat('fl',(1,.50,.12),.5,0,.0,1,0,None,60),L,(.8,.8,2.1*f));point((-.30,.30,.085),3.1*f,(1,.56,.24),.016);area((.9,-.7,.8),(0,0,0),3.2,.5,(.35,.52,1.))
+    f=1+.10*math.sin(t*11)+.07*math.sin(t*17.3+1);cup=mat('clay',(.34,.13,.06),.8,0,.3,20,.4);L=empty((-.245,.235,.006));lathe('diya',[(.0,.004),(.030,.004),(.052,.020),(.058,.032),(.054,.032),(.046,.020),(.0,.012)],cup,L)
+    lathe('flame',[(.0,.030),(.0045,.034),(.0068,.041),(.0055,.050),(.0025,.060*f),(.0,.068*f)],mat('fl',(1,.42,.08),.5,0,.0,1,0,None,14),L,24,(.004*math.sin(t*9),0,0),1);point((-.245,.235,.095),4.6*f,(1,.60,.28),.012);area((.5,-.5,.7),(0,0,0),5,.5,(.45,.60,1.));area((-.1,.5,.9),(0,0,0),5,.4,(1,.74,.48))
     return s
 def hand_beads(t,**k):                                     # a hand moves one bead: one bead = 100 steps
     s=reset(sun_el=22,sun_az=-70,sky=.20,exp=.35,energy=3.6,skycol=(.30,.45,.75),**k);ms,br,st=beadset();P=empty((0,0,0));u=(t*1.0)%1.;u=u*u*(3-2*u)
@@ -82,7 +82,7 @@ def wheel_open(t,**k):                                     # prayer wheel: lid l
         for i in range(40):a=2*math.pi*i/40;ball((.0505*math.cos(a),.0505*math.sin(a),z),.0024,br,R,(1,1,1),12)
     lid=empty((0,0,.096));lid.parent=R;lid.location=(.085*u,-.0*u,.096+.075*math.sin(u*math.pi*.62));lid.rotation_euler=(0,1.15*u,0)
     lathe('lid',[(.0,.034),(.006,.033),(.008,.026),(.014,.020),(.034,.012),(.052,.005),(.056,.0),(.056,-.004),(.050,-.004),(.046,.0),(.0,.010)],br,lid,96);ball((0,0,.039),.0075,mat('stone',(.02,.20,.24),.12,0,.3,40,0),lid)
-    cyl('stick',(0,0,-.16),(0,0,.155),.0095,wd,W,40,.0085);cyl('ring',(0,0,.143),(0,0,.155),.016,br,W,40)
+    cyl('stick',(0,0,.02),(0,0,.155),.0095,wd,W,40,.0085);lathe('stand',[(.0,0),(.062,0),(.066,.006),(.062,.013),(.030,.019),(.020,.032),(.0155,.046),(.0,.046)],wd,W,80);cyl('ring',(0,0,.143),(0,0,.155),.016,br,W,40)
     w=max(0,min(1,(t-1.5)/1.1));w=w*w*(3-2*w);T=empty((0,0,.030+.060*w));T.parent=R
     V=[];n=150
     for j in(0,1):
@@ -91,7 +91,7 @@ def wheel_open(t,**k):                                     # prayer wheel: lid l
     for j in range(7):
         pts=[((.0369)*math.cos(a),(.0369)*math.sin(a),.012+j*.0085) for a in [(-2.4+i*.11) for i in range(16+j%3*3)]];
         for m_ in range(0,len(pts)-2,3):tube(pts[m_:m_+2],.0006,ink,T)
-    area((-.42,-.34,.52),(0,0,.20),7.5,.22,(1,.66,.36));area((.5,.4,.45),(0,0,.2),6,.4,(.35,.52,1.));area((.1,-.6,.05),(0,0,.2),1.3,.4,(1,.7,.45));return s
+    area((-.42,-.34,.52),(0,0,.20),7.5,.22,(1,.66,.36));area((.5,.4,.45),(0,0,.2),6,.4,(.35,.52,1.));area((.1,-.6,.05),(0,0,.2),1.3,.4,(1,.7,.45));box('back',(0,.9,.5),(4,.05,2),mat('wallb',(.10,.05,.03),.9,0,.4,1.2,.3),None,0);return s
 def height(x,y):
     r=0;a=1.;f=.0034
     for o in range(8):r+=a*(1-abs(nz.noise((x*f,y*f,o*3.1+2)))*1.9);a*=.5;f*=2.05
@@ -122,14 +122,14 @@ def man(P,t,coat=(.22,.030,.027),hood=(.42,.21,.06),walk=1,stick=1,pack=1,seed=0
         for x in(-.15,.15):tube([(x,-.16,1.46),(x,-.33,1.52),(x,-.41,1.3),(x,-.40,1.1),(x,-.3,.97)],.010,mat('strap%d%d'%(seed,x>0),(.05,.03,.02),.7,0,.2,9,.2),P)
     if stick:cyl('staff',(.385,.40+.07*sw,0),(.345,.31+.05*sw,1.66),.017,mat('stf',(.16,.085,.04),.7,0,.4,9,.3,stretch=(3,3,1)),P,14,.014)
 def snowpass(t,**k):                                       # he walks up the pass, footprints behind him
-    s=reset(sun_el=13,sun_az=-108,sky=.34,exp=.25,energy=5.2,suncol=(1,.70,.42),skycol=(.22,.38,.72),**k);sn=snowmat();yy=t*.95
+    s=reset(sun_el=21,sun_az=-128,sky=.62,exp=.95,energy=7.5,suncol=(1,.76,.52),skycol=(.26,.42,.74),**k);sn=snowmat();yy=t*.95
     grid(lambda x,y:height(x,y)-.30,-480,480,26,920,460,430,sn);grid(lambda x,y:height(x,y)-.03,-80,80,-14,46,300,120,sn)
     F=[(.11*(1 if i%2 else -1)+.02*math.sin(i*3),-7.6+i*.37) for i in range(60)];F=[(x,y) for x,y in F if y<yy-.35]
     def near(x,y):
         z=height(x,y)
         for a,b in F:
             dx,dy=(x-a)/.075,(y-b)/.16;d=dx*dx+dy*dy
-            if d<2.4:z+=-.12*max(0,1-d)**.6 if d<1 else .025*(1-(d-1)/1.4)
+            if d<2.4:z+=-.085*max(0,1-d)**.5 if d<1 else .018*(1-(d-1)/1.4)
         return z
     grid(near,-2.6,2.6,-8,7,300,760,sn);P=empty((0,yy,height(0,yy)-.05));man(P,t);fog(1900,.00042,(.74,.80,.94),240);return s
 def temple(c,w,d,h,P,white,red,win,gold,lv=3):
@@ -142,7 +142,7 @@ def temple(c,w,d,h,P,white,red,win,gold,lv=3):
         for i in range(n):
             X=x+(i-(n-1)/2)*ww/n*.94;Y=y-d/2*(1-.10*zz/h);box('fr',(X,Y-.02,z+zz),(1.35,.25,1.9),mat('blk',(.02,.015,.015),.8,0,.1,1,0) if 'blk' not in bpy.data.materials else bpy.data.materials['blk'],P,.02);box('w',(X,Y-.12,z+zz-.05),(.85,.2,1.35),win if (i*7+r*3+int(x))%5<2 else bpy.data.materials['blk'],P,.01);box('aw',(X,Y-.35,z+zz+1.0),(1.6,.7,.16),red,P,.02)
 def lhasa(t,**k):                                          # night: a great white palace on the hill, he watches the stars from a roof
-    s=reset(sun_el=34,sun_az=-60,sky=.16,exp=.95,energy=.55,suncol=(.55,.70,1.),skycol=(.045,.09,.26),**k);P=empty();random.seed(3)
+    s=reset(sun_el=38,sun_az=-146,sky=.34,exp=1.55,energy=1.5,suncol=(.56,.72,1.),skycol=(.040,.085,.25),**k);P=empty();random.seed(3)
     wh=mat('white',(.62,.58,.52),.9,0,.22,.35,.3);rd=mat('maroon',(.20,.032,.026),.9,0,.3,.8,.3);wi=mat('win',(1,.52,.16),.5,0,0,1,0,None,7.);go=mat('gold',(.85,.55,.16),.28,1.,.2,3,.05);rk=mat('rock',(.16,.135,.12),.95,0,.4,.10,1.,(.07,.06,.055))
     hill=lambda x,y:62*math.exp(-((x/95)**2+((y-250)/46)**2)*1.25)*(1+.10*nz.noise((x*.04,y*.04,1)))+1.6*nz.noise((x*.12,y*.12,3));grid(hill,-320,320,60,420,300,170,rk)
     grid(lambda x,y:-4+max(0,y-420)*.42*max(0,.55+1.1*nz.noise((x*.0035,y*.0035,5)))+18*nz.noise((x*.02,y*.02,8))*min(1,max(0,(y-420)/200)),-1100,1100,410,1500,240,130,mat('mtn',(.10,.12,.18),1,0,.3,.02,.5))
@@ -155,9 +155,9 @@ def lhasa(t,**k):                                          # night: a great whit
         if abs(x)<9 and y<90:continue
         temple((x,y,hill(x,y)-.5),w,random.uniform(6,10),h,P,wh,rd,wi,go,1)
     Y=-.2;rf=mat('roofm',(.24,.18,.13),.95,0,.3,1.2,.5);box('rf',(0,6,8.9),(30,20,.5),rf,None,.05);box('pw',(0,15.6,9.45),(30,.5,.7),wh,None,.06);box('pw2',(0,15.6,9.86),(30,.66,.14),rd,None,.03)
-    M=empty((.75,8.2,9.15));man(M,0.,walk=0,stick=0,pack=0);br=mat('br2',(.8,.52,.17),.25,1.,.2,20,.05)
+    M=empty((.62,8.6,9.15));man(M,0.,walk=0,stick=0,pack=0);br=mat('br2',(.8,.52,.17),.25,1.,.2,20,.05)
     bw=lathe('bowl',[(.0,.0),(.07,.0),(.13,.05),(.155,.10),(.145,.10),(.12,.055),(.0,.02)],mat('bowlw',(.20,.085,.04),.4,0,.4,12,.2),None,64,(-.35,8.9,9.62));box('cr',(-.35,8.9,9.38),(.7,.6,.47),mat('crate',(.20,.11,.055),.8,0,.5,5,.3,stretch=(1,8,1)),None,.02);lathe('merc',[(.0,.062),(.128,.062)],mat('merc',(.8,.85,.95),.03,1.,0,1,0),None,64,(-.35,8.9,9.62))
-    lan=point((-1.25,8.6,9.55),14,(1,.55,.22),.05);ball((-1.25,8.6,9.5),.07,mat('lamp',(1,.52,.16),.5,0,0,1,0,None,18));r=random.Random(5)
+    lan=point((-.95,9.15,9.86),9,(1,.55,.22),.04);ball((-.86,9.1,9.68),.035,mat('lamp',(1,.50,.14),.5,0,0,1,0,None,9),None,(.7,.7,1.5));r=random.Random(5)
     st=mat('star',(.85,.92,1),.5,0,0,1,0,None,26.)
     me=bpy.data.meshes.new('st');bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1);bm.to_mesh(me);bm.free();me.materials.append(st)
     for i in range(900):
@@ -184,12 +184,12 @@ def last(t,**k):                                           # dawn, wide: a small
 e=lambda u:u*u*(3-2*u)
 def view(w,t,D):
     u=max(0,min(1,t/D));v=e(u)
-    if w=='beads_table':cam((.10-.10*v,-.30-.16*v,.27+.33*v),(-.01*v-.02,-.03+.03*v,.01),42,.40+.28*v,3.2)
+    if w=='beads_table':cam((.02,-.40-.18*v,.22+.50*v),(0,-.085+.095*v,.01),44-2*v,.38+.42*v,3.6)
     if w=='hand_beads':cam((.075-.02*v,-.50+.05*v,.02-.01*v),(.055,0,-.085),50,.44-.05*v,3.2)
     if w=='wheel_open':cam((-.06+.08*v,-.52+.06*v,.44+.05*v),(.012,0,.17+.035*v),46,.56,4.0)
     if w=='snowpass':cam((1.25-.3*v,-5.8+.95*t,1.55+.15*v),(.25,6+.3*t,2.45),32,6.0,4.5)
     if w=='lhasa':cam((-.25+.35*v,3.6+.5*v,10.75+.05*v),(.1,40,19.5+1.5*v),33,5.2,7)
-    if w=='medal':cam((.03-.05*v,-.34+.03*v,.17),(0,0,.072),58,.35,4)
+    if w=='medal':cam((.03-.05*v,-.44+.03*v,.19),(0,0,.074),58,.45,4)
     if w=='last':cam((3.5-1.0*v,-12.5+.95*t*.2,6.5+2.5*v),(.3,26,7.5+3*v),30,14,8)
 if __name__=='__main__':
     import time
