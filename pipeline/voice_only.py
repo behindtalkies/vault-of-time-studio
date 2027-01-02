@@ -17,7 +17,14 @@ ch, script, work = sys.argv[1:4]
 CH = channels.CHANNELS[ch]
 os.makedirs(f"{work}/a", exist_ok=True)
 a = json.load(open(script, encoding="utf-8"))
-vid = os.environ.get(CH["voice_env"]) or CH["voice_default"]
+vid = a.get("voice_id") or os.environ.get(CH["voice_env"]) or CH.get("voice_default")
+if a.get("voice_name"):  # a script may name its narrator: find the id in the ElevenLabs library (read only)
+    import urllib.parse
+    _v = lib.http("GET", f"{lib.XI}/shared-voices?" + urllib.parse.urlencode({"search": a["voice_name"].split(" - ")[0], "language": "hi", "page_size": 50}),
+                  {"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}).get("voices", [])
+    print("library voices:", [(v["name"], v["voice_id"]) for v in _v][:20], flush=True)
+    vid = next((v["voice_id"] for v in _v if v["name"].strip().lower() == a["voice_name"].lower()), vid)
+print("voice id:", vid, flush=True)
 secs = [("Opening", a["hook"])] + [(c["title"], c["text"]) for c in a["chapters"]]
 units = []  # (chapter, text)
 for si, (_, t) in enumerate(secs):
