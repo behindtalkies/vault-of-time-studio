@@ -1,0 +1,26 @@
+{
+ "tempo": 1.1,
+ "parts": [
+  {
+   "chapter": 0,
+   "start": 0.0,
+   "end": 4.74,
+   "text": "Pepsi was invented in a small-town pharmacy. In New Bern, North Carolina.",
+   "spoken": "Pepsi was invented in a small-town pharmacy. In New Bern, North Carolina."
+  },
+  {
+   "chapter": 1,
+   "start": 6.24,
+   "end": 39.928,
+   "text": "Pepsi was invented in a small-town pharmacy. In New Bern, North Carolina.\n\nGatorade? A Florida college football team.\n\nKFC? A gas station in Kentucky.\n\nCrayola crayons? Easton, Pennsylvania.\n\nJell-O? The little town of Le Roy, New York.\n\nKellogg's Corn Flakes? A health spa in Michigan.\n\nHarley-Davidson? A backyard shed in Milwaukee.\n\nSpam? Austin. No, not Texas. Minnesota.\n\nKool-Aid? Hastings, Nebraska.",
+   "spoken": "Pepsi was invented in a small-town pharmacy. In New Bern, North Carolina.\n\nGatorade? A Florida college football team.\n\nKFC? A gas station in Kentucky.\n\nCrayola crayons? Easton, Pennsylvania.\n\nJell-O? The little town of Le Roy, New York.\n\nKellogg's Corn Flakes? A health spa in Michigan.\n\nHarley-Davidson? A backyard shed in Milwaukee.\n\nSpam? Austin. No, not Texas. Minnesota.\n\nKool-Aid? Hastings, Nebraska."
+  },
+  {
+   "chapter": 1,
+   "start": 40.378,
+   "end": 70.19,
+   "text": "Pizza Hut? Two brothers in Wichita, with six hundred dollars from their mom.\n\nThe first Walmart? Rogers, Arkansas.\n\nDr Pepper? Another pharmacy. In Waco, Texas.\n\nMicrosoft? Not Seattle. Albuquerque, New Mexico.\n\nDoritos? Disneyland. Yes, really.\n\nRiveted blue jeans? A tailor in Reno, Nevada.\n\nAnd that Nike sole? It came out of a waffle iron, in Oregon.\n\nSo, which one did we miss?",
+   "spoken": "Pizza Hut? Two brothers in Wichita, with six hundred dollars from their mom.\n\nThe first Walmart? Rogers, Arkansas.\n\nDr Pepper? Another pharmacy. In Waco, Texas.\n\nMicrosoft? Not Seattle. Albuquerque, New Mexico.\n\nDoritos? Disneyland. Yes, really.\n\nRiveted blue jeans? A tailor in Reno, Nevada.\n\nAnd that Nike sole? It came out of a waffle iron, in Oregon.\n\nSo, which one did we miss?"
+  }
+ ]
+}
