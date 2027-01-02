@@ -2,7 +2,7 @@
 from kit3d import *
 def paper_mat():return mat('paper',(.60,.45,.27),.92,0,.25,1.6,.25,(.42,.29,.15))
 def wood():return mat('wood',(.16,.075,.036),.5,0,.5,2.2,.25,(.06,.026,.013),stretch=(1,9,1))
-SK=lambda:mat('skin',(.36,.175,.095),.5,0,.12,9,.12,(.30,.14,.075),sss=.12)
+SK=lambda:mat('skin',(.31,.160,.095),.62,0,.20,55,.35,(.245,.118,.068),sss=.06)
 def beadset(cols=((.22,.07,.024),(.27,.095,.034),(.16,.05,.02))):
     return [mat('bd%d'%i,c,.26,0,.5,26,.10,tuple(v*.42 for v in c),stretch=(1,1,4)) for i,c in enumerate(cols)],mat('brass',(.78,.50,.15),.24,1.,.25,20,.06),mat('cord',(.34,.03,.03),.9,0,.3,60,.3)
 def loop(P,rs,ms,brass,st,big=10,parent=None):           # beads along a closed or open list of points, spaced by their own size
@@ -102,7 +102,7 @@ def snowmat():
     sn=mat('snow',(.82,.87,.94),.62,0,.05,.6,.35,(.70,.77,.88),sss=.05);n=sn.node_tree.nodes;l=sn.node_tree.links;b=n['Principled BSDF'];g=n.new('ShaderNodeNewGeometry');sp=n.new('ShaderNodeSeparateXYZ');nt=n.new('ShaderNodeTexNoise');nt.inputs['Scale'].default_value=.12;nt.inputs['Detail'].default_value=12;tc=n.new('ShaderNodeTexCoord');l.new(tc.outputs['Object'],nt.inputs['Vector'])
     ad=n.new('ShaderNodeMath');ad.operation='ADD';mu=n.new('ShaderNodeMath');mu.operation='MULTIPLY';mu.inputs[1].default_value=.42;rp=n.new('ShaderNodeValToRGB');rp.color_ramp.elements[0].position=.80;rp.color_ramp.elements[1].position=.96;mx=n.new('ShaderNodeMix');mx.data_type='RGBA'
     l.new(g.outputs['Normal'],sp.inputs[0]);l.new(nt.outputs[0],mu.inputs[0]);l.new(sp.outputs['Z'],ad.inputs[0]);l.new(mu.outputs[0],ad.inputs[1]);l.new(ad.outputs[0],rp.inputs[0]);old=b.inputs['Base Color'].links[0].from_socket;cs=[q for q in mx.inputs if q.type=='RGBA'];cs[0].default_value=(.05,.05,.062,1);l.new(old,cs[1]);l.new(rp.outputs[0],mx.inputs[0]);l.new([q for q in mx.outputs if q.type=='RGBA'][0],b.inputs['Base Color']);return sn
-def man(P,t,coat=(.22,.030,.027),hood=(.42,.21,.06),walk=1,stick=1,pack=1,seed=0,hem=0.):   # traveller from behind: thick long coat, fur hat, pack roll
+def man(P,t,coat=(.22,.030,.027),hood=(.42,.21,.06),walk=1,stick=1,pack=1,seed=0,hem=0.,amp=1.):   # traveller from behind: thick long coat, fur hat, pack roll
     sw=math.sin(t*5.0+seed)*walk;rb=mat('robe%d'%seed,coat,.95,0,.4,7,.5,tuple(v*.45 for v in coat),sheen=.35);hd=mat('hood%d'%seed,hood,.95,0,.4,30,.8,tuple(v*.45 for v in hood),sheen=.4);le=mat('lea%d'%seed,(.085,.045,.025),.6,0,.5,14,.35);sk=SK();fu=mat('fur%d'%seed,(.20,.14,.09),1,0,.6,70,1.,(.05,.035,.022),sheen=.5)
     N=72;V=[];up=lambda z:z if z>.92 else .92-(.92-z)*(.92-.10-hem)/.82;prof=[(.10,.37,.33),(.13,.375,.335),(.35,.335,.30),(.65,.295,.262),(.92,.262,.222),(1.0,.245,.205),(1.03,.245,.203),(1.12,.275,.215),(1.30,.292,.200),(1.40,.268,.180),(1.47,.205,.142),(1.53,.105,.100)]
     for z,rx,ry in prof:
@@ -117,7 +117,7 @@ def man(P,t,coat=(.22,.030,.027),hood=(.42,.21,.06),walk=1,stick=1,pack=1,seed=0
     lathe('scarf',[(.085,1.47),(.125,1.475),(.135,1.505),(.120,1.54),(.085,1.545)],hd,P,48,(0,.02,0),1)
     for s_ in(1,-1):
         e=(s_*.355,.06-.07*s_*sw,1.13);h=(s_*.335,.27+.07*s_*sw,.99 if s_>0 else .93);clay('arm',[((s_*.235,.0,1.40),e,.088,.074),(e,h,.074,.068)],rb,P,.016,8);clay('hnd',[(h,(h[0],h[1]+.05,h[2]-.01),.040,.034)],sk,P,.008)
-        y=.17*s_*sw;lift=max(0,math.cos(t*5.0+seed)*s_)*.06*walk;clay('boot',[((.105*s_,y-.03,.085+lift),(.105*s_,y*.6-.02,.30+hem*.7+lift),.066,.078),((.105*s_,y-.05,.055+lift),(.105*s_,y+.17,.045+lift),.056,.046)],le,P,.012)
+        y=.17*amp*s_*sw;lift=max(0,math.cos(t*5.0+seed)*s_)*.06*amp*walk;clay('boot',[((.105*s_,y-.03,.085+lift),(.105*s_,y*.6-.02,.30+hem*.7+lift),.066,.078),((.105*s_,y-.05,.055+lift),(.105*s_,y+.17,.045+lift),.056,.046)],le,P,.012)
     if pack:
         clay('sack',[((-.10,-.27,1.10),(.10,-.27,1.10),.135,.135),((-.09,-.26,1.30),(.09,-.26,1.30),.120,.120)],le,P,.016,10);cyl('roll',(-.27,-.25,1.46),(.27,-.25,1.46),.072,hd,P,32,None,.02)
         for x in(-.15,.15):tube([(x,-.16,1.46),(x,-.33,1.52),(x,-.41,1.3),(x,-.40,1.1),(x,-.3,.97)],.010,mat('strap%d%d'%(seed,x>0),(.05,.03,.02),.7,0,.2,9,.2),P)
@@ -143,8 +143,8 @@ def temple(c,w,d,h,P,white,red,win,gold,lv=3):
         for i in range(n):
             X=x+(i-(n-1)/2)*ww/n*.94;Y=y-d/2*(1-.10*zz/h);box('fr',(X,Y-.02,z+zz),(1.35,.25,1.9),mat('blk',(.02,.015,.015),.8,0,.1,1,0) if 'blk' not in bpy.data.materials else bpy.data.materials['blk'],P,.02);box('w',(X,Y-.12,z+zz-.05),(.85,.2,1.35),win if (i*7+r*3+int(x))%5<2 else bpy.data.materials['blk'],P,.01);box('aw',(X,Y-.35,z+zz+1.0),(1.6,.7,.16),red,P,.02)
 def lhasa(t,**k):                                          # night: a great white palace on the hill, he watches the stars from a roof
-    s=reset(sun_el=38,sun_az=-146,sky=.24,exp=1.05,energy=1.15,suncol=(.56,.72,1.),skycol=(.030,.070,.22),**k);P=empty();random.seed(3)
-    wh=mat('white',(.62,.58,.52),.9,0,.22,.35,.3);rd=mat('maroon',(.20,.032,.026),.9,0,.3,.8,.3);wi=mat('win',(1,.52,.16),.5,0,0,1,0,None,7.);go=mat('gold',(.85,.55,.16),.28,1.,.2,3,.05);rk=mat('rock',(.16,.135,.12),.95,0,.4,.10,1.,(.07,.06,.055))
+    s=reset(sun_el=38,sun_az=-146,sky=.22,exp=.80,energy=.95,suncol=(.56,.72,1.),skycol=(.030,.070,.22),**k);P=empty();random.seed(3)
+    wh=mat('white',(.62,.58,.52),.9,0,.22,.35,.3);rd=mat('maroon',(.20,.032,.026),.9,0,.3,.8,.3);wi=mat('win',(1,.46,.12),.5,0,0,1,0,None,3.2);go=mat('gold',(.85,.55,.16),.28,1.,.2,3,.05);rk=mat('rock',(.16,.135,.12),.95,0,.4,.10,1.,(.07,.06,.055))
     hill=lambda x,y:62*math.exp(-((x/95)**2+((y-250)/46)**2)*1.25)*(1+.10*nz.noise((x*.04,y*.04,1)))+1.6*nz.noise((x*.12,y*.12,3));grid(hill,-320,320,60,420,300,170,rk)
     grid(lambda x,y:-4+max(0,y-420)*.42*max(0,.55+1.1*nz.noise((x*.0035,y*.0035,5)))+18*nz.noise((x*.02,y*.02,8))*min(1,max(0,(y-420)/200)),-1100,1100,410,1500,240,130,mat('mtn',(.10,.12,.18),1,0,.3,.02,.5))
     for x,w,h in((-62,34,22),(-34,30,30),(34,30,30),(62,34,22),(0,44,36)):temple((x,212-abs(x)*.05,40-abs(x)*.16),w,26,h,P,wh,rd,wi,go,4)
@@ -162,7 +162,7 @@ def lhasa(t,**k):                                          # night: a great whit
     st=mat('star',(.85,.92,1),.5,0,0,1,0,None,26.)
     me=bpy.data.meshes.new('st');bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1);bm.to_mesh(me);bm.free();me.materials.append(st)
     for i in range(900):
-        a=r.uniform(-.75,.75);e=r.uniform(.14,1.1);R_=3000;o=link(bpy.data.objects.new('s',me));o.location=(R_*math.sin(a)*math.cos(e),R_*math.cos(a)*math.cos(e),R_*math.sin(e));c=r.uniform(.9,2.6)*(2.0 if r.random()<.06 else 1)*(1+.18*math.sin(t*4+i));o.scale=(c,c,c)
+        a=r.uniform(-.75,.75);e=r.uniform(.14,1.1);R_=3000;o=link(bpy.data.objects.new('s',me));o.location=(R_*math.sin(a)*math.cos(e),R_*math.cos(a)*math.cos(e),R_*math.sin(e));c=r.uniform(.6,1.7)*(1.9 if r.random()<.05 else 1)*(1+.18*math.sin(t*4+i));o.scale=(c,c,c)
     return s
 def medal(t,**k):                                          # gold medal turns on dark cloth
     s=reset(sun_el=8,sun_az=200,sky=.05,exp=.5,energy=0,skycol=(.10,.15,.30),**k);go=mat('goldm',(.95,.62,.20),.20,1.,.18,30,.05);go2=mat('gold2',(.80,.48,.13),.34,1.,.2,40,.08)
@@ -181,7 +181,7 @@ def medal(t,**k):                                          # gold medal turns on
     cyl('bar',(0,.070,0),(0,.079,0),.004,go,M);lathe('ring',[(.0,0)],go,M) if 0 else None
     area((-.45,-.30,.55),(0,0,.08),8,.20,(1,.80,.55));area((.55,.2,.40),(0,0,.08),7,.25,(.45,.62,1.));area((0,-.6,.25),(0,0,.08),2.2,.5,(1,.85,.65));return s
 def school(t,**k):                                         # a hill-village schoolroom, 1860s: window light, slates, the teacher from behind at a wall map
-    s=reset(sun_el=27,sun_az=72,sky=1.4,exp=1.25,energy=22,suncol=(1,.80,.55),skycol=(.52,.64,.84),**k);random.seed(5)
+    s=reset(sun_el=27,sun_az=72,sky=1.0,exp=.95,energy=22,suncol=(1,.80,.55),skycol=(.52,.64,.84),**k);random.seed(5)
     wl=mat('mud',(.52,.38,.25),.95,0,.35,1.6,.5,(.36,.25,.16));wd=wood();st=mat('slate',(.045,.05,.055),.55,0,.3,9,.15);ch=mat('chalk',(.78,.77,.72),.95,0,.2,30,.3);fl=mat('floor',(.30,.20,.125),.95,0,.35,1.3,.6)
     box('floor',(0,1,-.05),(7,8,.1),fl,None,0);box('back',(0,3.6,1.6),(7,.3,3.4),wl,None,0);box('left',(-2.5,1,1.6),(.3,8,3.4),wl,None,0)
     for a in((0,1.,.35),(0,1.,2.75)):box('r',(2.3,a[1],a[2]),(.3,8,.9 if a[2]<1 else 1.3),wl,None,0)     # right wall with a long window
@@ -200,9 +200,9 @@ def school(t,**k):                                         # a hill-village scho
             for j in range(3):tube([(x-.23,y+.05-j*.045,.400),(x-.12,y+.055-j*.045,.400),(x-.03+.02*j,y+.05-j*.045,.400)],.0022,ch)
             cyl('ch',(x+.17,y-.02,.388),(x+.23,y+.02,.388),.007,ch,None,12)
     for i in range(5):box('bk',(1.62,2.2,.10+i*.055),(.34,.25,.05),mat('bk%d'%i,[(.25,.05,.04),(.07,.12,.16),(.28,.18,.07),(.10,.14,.07),(.20,.09,.05)][i],.7,0,.4,9,.2),None,.006,(0,0,i*.3-.5))
-    M=empty((.42,2.35,0));M.rotation_euler=(0,0,.22);man(M,0.,coat=(.30,.24,.17),hood=(.10,.085,.08),walk=0,stick=0,pack=0,seed=2);fog(7,.012,(1,.90,.75),3.3);area((-1.2,-2.2,2.7),(0,2.5,1.2),90,1.6,(1,.86,.68));area((1.9,1.2,2.2),(-.3,3.4,1.6),45,.8,(1,.88,.70));return s
+    M=empty((.42,2.35,0));M.rotation_euler=(0,0,.22);man(M,0.,coat=(.050,.060,.105),hood=(.055,.045,.045),walk=0,stick=0,pack=0,seed=2);fog(7,.006,(1,.90,.75),3.3);area((-1.2,-2.2,2.7),(0,2.5,1.2),90,1.6,(1,.86,.68));area((1.9,1.2,2.2),(-.3,3.4,1.6),45,.8,(1,.88,.70));return s
 def steps(t,**k):                                          # only boots and the hem of the coat: equal steps along a dusty trail
-    s=reset(sun_el=17,sun_az=-118,sky=.42,exp=.55,energy=7.,suncol=(1,.74,.48),skycol=(.32,.46,.74),**k);random.seed(8);yy=t*.78
+    s=reset(sun_el=17,sun_az=-118,sky=.42,exp=.55,energy=7.,suncol=(1,.74,.48),skycol=(.32,.46,.74),**k);random.seed(8);yy=t*.84
     g=mat('trail',(.42,.31,.21),.95,0,.35,2.2,.9,(.27,.19,.125));h=lambda x,y:.035*nz.noise((x*1.7,y*1.7,3))+.012*nz.noise((x*9,y*9,1))+.35*max(0,abs(x)-1.1)**1.3*(1+.5*nz.noise((x,y,7)))
     FP=[(.105*(1 if i%2 else -1),-1.6+i*.50) for i in range(20)];FP=[(x,y) for x,y in FP if y<yy-.28]
     def hh(x,y):
@@ -218,7 +218,7 @@ def steps(t,**k):                                          # only boots and the 
         if abs(x)<.25:continue
         o=ball((x,y,h(x,y)+r*.3),r,random.choice(st),None,(1,random.uniform(.7,1.3),random.uniform(.55,.8)),12);o.rotation_euler=(random.random(),random.random(),random.random()*6)
     mt=mat('mts',(.40,.42,.50),1,0,.3,.01,.3,(.24,.27,.35));grid(lambda x,y:-2+70*max(0,.2+nz.noise((x*.006,y*.006,4))+.5*nz.noise((x*.015,y*.015,2)))*min(1,(y-70)/160),-420,420,70,520,200,120,mt)
-    P=empty((0,yy,h(0,yy)-.02));man(P,t*1.0,stick=1,pack=0,hem=.26);fog(900,.0009,(.95,.82,.68),120);return s
+    P=empty((0,yy,h(0,yy)-.02));man(P,t*.62,stick=1,pack=0,hem=.27,amp=1.75);fog(900,.0009,(.95,.82,.68),120);return s
 def hand_night(t,**k):                                     # Lhasa: the same hand by lantern light; a stranger's shadow slides over it
     s=reset(sun_el=8,sun_az=200,sky=.10,exp=1.15,energy=0,skycol=(.06,.12,.30),**k);ms,br,st=beadset();P=empty((0,0,0));tr=.0009*math.sin(t*31)
     P.location=(tr,0,tr);fingers_hand(P,SK(),0)
@@ -242,7 +242,7 @@ def view(w,t,D):
     if w=='lhasa':cam((-.25+.35*v,3.6+.5*v,10.75+.05*v),(.1,40,19.5+1.5*v),33,5.2,7)
     if w=='medal':cam((.03-.05*v,-.44+.03*v,.19),(0,0,.074),58,.45,4)
     if w=='school':cam((-.95+.35*v,-2.15+.35*v,1.50),(.10,2.6,1.28),30,4.6,5)
-    if w=='steps':cam((.95-.12*v,-1.85+.78*t,.26),(-.02,.25+.78*t,.40),40,2.25,3.2)
+    if w=='steps':cam((.95-.12*v,-1.85+.84*t,.26),(-.02,.25+.84*t,.40),40,2.25,3.2)
     if w=='hand_night':cam((.085-.02*v,-.50+.07*v,-.01),(.055,0,-.085),46,.44-.07*v,2.8)
     if w=='stars':cam((-.55+.25*v,6.05+.15*v,10.72+.05*v),(.30-.05*v,11.5,11.15+.35*v),32,2.7,3.2)
     if w=='last':cam((3.5-1.0*v,-12.5+.95*t*.2,6.5+2.5*v),(.3,26,7.5+3*v),30,14,8)
