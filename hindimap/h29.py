@@ -141,7 +141,7 @@ def SURV(t):
     for i,(d,cc) in enumerate(((5.2,(220,70,50)),(7.4,(50,120,210)),(9.8,(240,180,50)))):yy=y+d+.2*math.sin(t+i);x=cpath(yy)+(-.35,.35,0)[i];caver(m,x,yy,.12,cc,88,t*5+i*2,.92);Q.append((x,yy,1.68))
     f=v.draw(join(TU,m.arr()),CAVE,t,sb=(0,1,14),rock=2.);c=ctx(f)
     for x,yy,z in Q:torch(c,v,x,yy+.3,z,1.7,.5)
-    p,q=v(cpath(y+2.2)+.25,y+2.2,1.0),v(cpath(y+14),y+14,1.2);k=S(t,a+.4,a+1.);p and q and gline(c,[p[:2],(mix(p[0],q[0],k),mix(p[1],q[1],k))],(255,60,60),5,.9);n=int(24583*S(t,a+.6,b-.9));L2(c,'2018: A TEAM|MEASURES IT',t,a+.05,40.3,WH);L2(c,'25 DAYS...',t,40.4,41.6,CYN,180,270);hl(c,f'{n:,} M'.replace('24,583','24,583'),170,t,41.65,b,YE,y=270);return f,c
+    p,q=v(cpath(y+2.2)+.25,y+2.2,1.0),v(cpath(y+14),y+14,1.2);k=S(t,a+.4,a+1.);p and q and gline(c,[p[:2],(mix(p[0],q[0],k),mix(p[1],q[1],k))],(255,60,60),5,.9);n=int(24583*S(t,a+.6,b-.7));L2(c,'2018: A TEAM|GOES IN',t,a+.05,39.62,WH);L2(c,'25 DAYS...',t,39.7,41.2,CYN,180,270);hl(c,f'{n:,} M'.replace('24,583','24,583'),170,t,41.27,b,YE,y=270);return f,c
 # ---------- bones in the wall, then the animal
 def mosa(t,col=(70,104,120),belly=(206,214,206)):
     yf=lambda x:.42*math.sin(x*.9+t*3)*clip((1.2-x)/3.,0,1.3);P=[(4.2,.05,.05,0),(3.9,.20,.13,0),(3.2,.30,.22,.02),(2.5,.42,.34,.05),(2.0,.36,.32,.03),(1.2,.52,.50,0),(0,.58,.56,0),(-1.2,.44,.46,0),(-2.4,.27,.34,.03),(-3.6,.16,.28,.06),(-4.8,.08,.24,.05),(-5.4,.03,.10,.1)];m=_bd(P,yf,col,belly)

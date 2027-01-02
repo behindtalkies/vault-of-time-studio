@@ -111,7 +111,7 @@ def wsh(t,y0,y1,z,col,sp=1.,x=34):
 def BAR(t):
     u=S(t,43.35,48.0);lv=mix(-2.4,1.5,S(t,45.7,47.4));v=V3((mix(-15,-9,u),mix(-34,-30,u),mix(13,16,u)),(0,6,mix(-1,1.5,u)),1180,1150);f=v.draw(join(BRG,wsh(t,1,140,lv,(.22,.52,.70),1,60),wsh(t,-60,-.2,-3.4,(.30,.56,.66),1.6,60),moved(BD,0,60,-2)),DAYK,t,sb=(0,8,50),rock=2.);c=ctx(f);g=np.random.default_rng(3);P_=[]
     for i in range(70):a=g.random(4);q=(t*.9+a[0])%1;x=-21+6*int(a[1]*8);P_.append((x+3.4*(a[2]-.5),-.6-4*q,-3.2+1.2*(1-q)*a[3],.35+.9*q,.55*(1-q)))
-    puffs(c,v,P_,(236,246,252),t);label2(c,'1983:|A BARRAGE',176,W/2,290,t,43.5,45.75,YE);label2(c,'THE LAKE WATER|STAYS HIGH',132,W/2,280,t,45.85,48.0,CYN);k=S(t,45.9,46.5)
+    puffs(c,v,P_,(236,246,252),t);label2(c,'THEN CAME|A BARRAGE',176,W/2,290,t,43.5,45.75,YE);label2(c,'THE LAKE WATER|STAYS HIGH',132,W/2,280,t,45.85,48.0,CYN);k=S(t,45.9,46.5)
     for x in(-9,0,9):
         for j in range(2):q=(t*.8+j*.5)%1;p=v(x,16,lv+.3+3.2*q);c.new_path();path(c,[(p[0]-36,p[1]+20),(p[0],p[1]-16),(p[0]+36,p[1]+20)]);c.set_line_width(16);rgb(c,WH,k*math.sin(math.pi*q));c.stroke()
     lay(c,'Simple drawing',38,W/2,H-150,t,43.6,48.0,0,.85);return f,c
