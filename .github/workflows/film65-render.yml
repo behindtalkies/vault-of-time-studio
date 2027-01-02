@@ -1,0 +1,42 @@
+name: Film render 65
+# Renders the 3D frames of Zoomed Map Short 65 on many machines. Started by a push to film/short65.
+on:
+  push:
+    branches: ['film/short65']
+    paths: ['film65/go.txt']
+permissions:
+  contents: write
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 > /dev/null; pip install -q bpy==5.3.1
+      - working-directory: film65
+        run: |
+          RW=864 RH=1536 SPP=22 python3 world.py ${{ matrix.part }} 1410 20 out 2>&1 | grep -E "^F |Error|error|line"
+          test -n "$(ls out/*.jpg)"
+      - uses: actions/upload-artifact@v4
+        with: {name: 'f-${{ matrix.part }}', path: film65/out/, retention-days: 3}
+  collect:
+    needs: frames
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: got, merge-multiple: true}
+      - run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+          mkdir res; ls got | wc -l
+          ffmpeg -nostdin -v error -y -framerate 30 -start_number 0 -i got/%05d.jpg -c:v libx264 -crf 11 -preset slow -pix_fmt yuv420p res/w.mp4; ls -la res
+          git config user.name film; git config user.email film@users.noreply.github.com
+          git checkout --orphan tmp/film65; git rm -rfq . ; git add -f res; git commit -qm "Short 65 film shots"; git push -f origin tmp/film65
