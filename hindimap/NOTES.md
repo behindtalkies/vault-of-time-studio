@@ -47,3 +47,10 @@ Cut-open ground is the style that works: build the block with Mesh quads at y=0,
 Fact fixes after the ChatGPT review: Keibul Lamjao mat no longer sits on the lake bed every year (Ithai barrage, 1983); Barren Island had more eruptions until 1832 before the long sleep; rain shadow = much less rain, not none.
 Gemini refuses video and file uploads since 2 Jan (text works). ChatGPT reads contact sheets + script file.
 Flat-shaded floors look like a chess board when the grid is coarse: use 180+ steps and low contrast.
+
+## Short 33 Dhanushkodi (2 Jan 2027): first Short built on real drone video
+- Owner feedback: the earlier Short failed on hook and look; the drone view is what lifts views. First 3 s = real drone, about two thirds of the video is real footage.
+- Clips: Pexels 18560009, 18560011, 18560013, 18347614 (4K, free licence). `h33_clips.py` cuts and grades them to 1080x1920 picture sequences; the container can reach videos.pexels.com directly.
+- `h33_track.py` follows the sand frame by frame (optical flow, affine) and saves the matrices. `Gr(M)` in h33.py places houses, rails, train and ship on the ground so they stay locked while the drone moves.
+- `flood()` slides the real waves inland over the drawn town. Same shot is used three times: before, storm, morning after.
+- Anything drawn on real video carries a small "recreation" label.
