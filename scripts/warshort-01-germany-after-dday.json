@@ -1,0 +1,18 @@
+{
+ "title": "War Short 01 Germany After D-Day",
+ "channel": "fullarc",
+ "series": "WAR MAP SHORTS",
+ "voice_tempo": 1.05,
+ "say": {
+  "Remagen": "Ray-mah-ghen",
+  "Torgau": "Tor-gow"
+ },
+ "hook": "On D-Day, Nazi Germany had three hundred and thirty-six days left.",
+ "chapters": [
+  {
+   "title": "Short",
+   "text": "The Western Allies are coming from one side. The Soviets from the other. Between the two fronts: about eleven hundred miles. Watch that number.\nJune 1944. The Allies land in Normandy. It takes them seven weeks just to break out. But in the east, the Soviets smash the center of the German line. In a few weeks, twenty-eight German divisions are destroyed.\nMid-August: eight hundred and fifty miles. Paris is free on the twenty-fifth. Three weeks later, just six hundred. People say it could be over by Christmas.\nBut the advance is already slowing. Patton's tanks are running out of gas. There's plenty back in Normandy. The trucks just can't bring it fast enough.\nFor three months, progress in the west is painfully slow. Then Hitler gambles. He sends some of his best tank divisions west. December sixteenth: the Battle of the Bulge. The Germans push fifty miles. The Americans fight back. And now, German tanks are running low on gas, too.\nJanuary twelfth. The Soviets attack. Three hundred miles in three weeks. They stop about forty miles from Berlin.\nMarch seventh. At Remagen, American soldiers find a bridge over the Rhine, still standing. They run across. March fifteenth: three hundred and ten miles left. April first: two hundred. April fifteenth: eighty.\nJust ten days later, near a small town called Torgau, American soldiers meet Soviet soldiers. The gap is zero. Germany is cut in two.\nIt took three hundred and twenty-three days to close that gap. And thirteen more to end the war in Europe."
+  }
+ ],
+ "note": "World War map Short 1. Script scored 9.1 by ChatGPT 6.3, 2 Jan 2027; its last two corrections applied."
+}
