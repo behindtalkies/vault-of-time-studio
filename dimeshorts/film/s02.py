@@ -125,7 +125,7 @@ def camp(t,**k):                                           # white single-storey
 def welcome(t,**k):                                        # the Maharaja from behind, children in front of him, evening sun by the sea
     s=reset(sun_el=12,sun_az=14,sky=.60,exp=.45,energy=6.,suncol=(1,.70,.42),skycol=(.34,.48,.76),**k);g=mat('sand',(.58,.43,.27),.95,0,.25,1.2,.6);grid(lambda x,y:.06*nz.noise((x*.5,y*.5,1))+.012*nz.noise((x*6,y*6,1)),-20,20,-5,16,240,220,g);sea(15.5,600,-260,260,-.05,t,.5)
     raja((.06,0,0),.03,lh=(-.368,.03,.775),rh=(.36,.03,.70));S_=dict(summer=1)
-    kid((-.548,.06,0),1.18,2,girl=1,rh=(.248,-.005,.805),tilt=-.05,**S_);kid((.655,.05,0),1.00,0,lh=(-.235,.01,.835),tilt=.20,**S_)
+    kid((-.548,.06,0),1.18,2,girl=1,rh=(.248,-.005,.805),tilt=-.05,**S_);kid((.612,.05,0),1.00,0,lh=(-.235,.01,.835),tilt=.20,**S_)
     for i,(x,y,h_,g_) in enumerate([(-1.08,.35,1.30,0),(1.14,.42,1.34,1),(-1.58,.10,1.10,1),(1.66,.20,1.16,0),(-.84,1.15,1.28,1),(.98,1.25,1.22,0),(-1.9,1.1,1.3,0),(2.05,1.2,1.3,1)]):kid((x,y,0),h_,i+3,girl=g_,hatk='cap' if i==3 else None,face=.12*math.sin(i*2),t=t*.2,**S_)
     tk=mat('ptr',(.26,.20,.14),.95,0,.4,6,.7);lf=mat('plf',(.085,.20,.045),.6,0,.35,3,.1,(.05,.11,.03));palm3((-3.9,7.5,0),7.5,tk,lf,3,t);palm3((4.3,9,0),8.4,tk,lf,5,t);palm3((6.2,8,0),7,tk,lf,8,t);fog(200,.0016,(1,.80,.62),30);return s
 def football(t,**k):                                       # a leather ball rolls past; children run behind it
