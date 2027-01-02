@@ -2,7 +2,7 @@
 from kit3d import *
 def paper_mat():return mat('paper',(.60,.45,.27),.92,0,.25,1.6,.25,(.42,.29,.15))
 def wood():return mat('wood',(.16,.075,.036),.5,0,.5,2.2,.25,(.06,.026,.013),stretch=(1,9,1))
-SK=lambda:mat('skin',(.31,.160,.095),.62,0,.20,55,.35,(.245,.118,.068),sss=.06)
+SK=lambda:mat('skin',(.32,.165,.098),.58,0,.16,26,.055,(.265,.130,.075),sss=.08)
 def beadset(cols=((.22,.07,.024),(.27,.095,.034),(.16,.05,.02))):
     return [mat('bd%d'%i,c,.26,0,.5,26,.10,tuple(v*.42 for v in c),stretch=(1,1,4)) for i,c in enumerate(cols)],mat('brass',(.78,.50,.15),.24,1.,.25,20,.06),mat('cord',(.34,.03,.03),.9,0,.3,60,.3)
 def loop(P,rs,ms,brass,st,big=10,parent=None):           # beads along a closed or open list of points, spaced by their own size
